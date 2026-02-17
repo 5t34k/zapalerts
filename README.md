@@ -26,6 +26,7 @@ Access Zap Alerts at **[zapsonstream.com](https://zapsonstream.com)**.
 1. Paste your npub
 2. Customize your alerts and widgets
 3. Add the browser source URLs to OBS
+4. Import your settings file
 
 Watch the **[quick start video here.](https://primal.net/e/nevent1qqs0yyputj245779c693gzdrg54w8gcvaxlh39tpveuxfsttncuvsrgxp0tsn)**
 
