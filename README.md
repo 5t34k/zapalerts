@@ -27,7 +27,7 @@ Access Zap Alerts at **[zapsonstream.com](https://zapsonstream.com)**.
 2. Customize your alerts and widgets
 3. Add the browser source URLs to OBS
 
-Watch the **[quick start video here.]([https://zapsonstream.com](https://primal.net/e/nevent1qqs0yyputj245779c693gzdrg54w8gcvaxlh39tpveuxfsttncuvsrgxp0tsn))**.
+Watch the **[quick start video here.]([https://zapsonstream.com](https://primal.net/e/nevent1qqs0yyputj245779c693gzdrg54w8gcvaxlh39tpveuxfsttncuvsrgxp0tsn))**
 
 
 
