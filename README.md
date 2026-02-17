@@ -39,6 +39,4 @@ No downloads. No accounts. No API keys.
 
 Built by **5t34k**
 
-**Lightning:** zap@5t34k.com
-
 [Nostr profile](https://primal.net/p/nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6)
