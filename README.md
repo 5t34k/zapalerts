@@ -27,13 +27,9 @@ Access Zap Alerts at **[zapsonstream.com](https://zapsonstream.com)**.
 2. Customize your alerts and widgets
 3. Add the browser source URLs to OBS
 
-No downloads. No accounts. No API keys.
+Watch the **[quick start video here.]([https://zapsonstream.com](https://primal.net/e/nevent1qqs0yyputj245779c693gzdrg54w8gcvaxlh39tpveuxfsttncuvsrgxp0tsn))**.
 
-## Built With
 
-- **Nostr** - Decentralized protocol for real-time zap events
-- **Bitcoin Lightning** - Instant, zero-fee payments
-- **Vanilla JavaScript** - No frameworks, no build process
 
 ## Author
 
