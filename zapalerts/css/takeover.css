@@ -1,0 +1,663 @@
+/* Screen Takeover & Hype Meter Widget Styles */
+
+/* ---- Takeover Overlay ---- */
+
+.takeover-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+    pointer-events: none;
+    display: none;
+    overflow: hidden;
+}
+
+.takeover-overlay.active {
+    display: block;
+}
+
+/* Content layer (image, text, spotlight) */
+.takeover-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+    z-index: 2;
+}
+
+/* Left/right layouts */
+.takeover-content.takeover-layout-left,
+.takeover-content.takeover-layout-right {
+    flex-direction: row;
+    align-items: center;
+}
+
+/* Left: image before text */
+.takeover-content.takeover-layout-left > .takeover-image {
+    order: 0;
+}
+.takeover-content.takeover-layout-left > .takeover-text {
+    order: 1;
+}
+.takeover-content.takeover-layout-left > .takeover-spotlight {
+    order: 2;
+}
+
+/* Right: text before image */
+.takeover-content.takeover-layout-right > .takeover-image {
+    order: 2;
+}
+.takeover-content.takeover-layout-right > .takeover-text {
+    order: 0;
+}
+.takeover-content.takeover-layout-right > .takeover-spotlight {
+    order: 1;
+}
+
+/* Above text: image before text (explicit) */
+.takeover-content.takeover-layout-above > .takeover-image {
+    order: -1;
+}
+.takeover-content.takeover-layout-above > .takeover-text {
+    order: 1;
+}
+.takeover-content.takeover-layout-above > .takeover-spotlight {
+    order: 0;
+}
+
+/* Below text: image after text */
+.takeover-content.takeover-layout-below > .takeover-image {
+    order: 2;
+}
+.takeover-content.takeover-layout-below > .takeover-text {
+    order: 0;
+}
+.takeover-content.takeover-layout-below > .takeover-spotlight {
+    order: -1;
+}
+
+.takeover-text {
+    font-size: 48px;
+    font-weight: bold;
+    color: #FFFFFF;
+    text-shadow: 0 0 20px rgba(0,0,0,0.8), 2px 2px 4px rgba(0,0,0,0.6);
+    animation: takeover-text-enter 0.5s ease-out;
+}
+
+.takeover-image {
+    max-width: 80vw;
+    max-height: 60vh;
+    object-fit: contain;
+    animation: takeover-text-enter 0.5s ease-out;
+}
+
+/* Background image: centered in viewport behind content */
+.takeover-image-bg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 100vw;
+    max-height: 100vh;
+    animation: takeover-bg-enter 0.5s ease-out;
+}
+
+@keyframes takeover-bg-enter {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.3);
+    }
+    60% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+/* Spotlight */
+.takeover-spotlight {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    animation: takeover-text-enter 0.6s ease-out;
+}
+
+.takeover-spotlight-pic {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #FFD700;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+}
+
+.takeover-spotlight-name {
+    font-size: 36px;
+    font-weight: bold;
+    color: #FFD700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+.takeover-spotlight-amount {
+    font-size: 48px;
+    font-weight: bold;
+    color: #FFFFFF;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.4), 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+/* ---- Effect: Flash ---- */
+
+/* Screen shake applied to the overlay */
+.takeover-shake {
+    animation: takeover-screen-shake 0.6s ease-out;
+}
+
+@keyframes takeover-screen-shake {
+    0% { transform: translate(0, 0); }
+    10% { transform: translate(-8px, 4px); }
+    20% { transform: translate(6px, -6px); }
+    30% { transform: translate(-4px, 8px); }
+    40% { transform: translate(8px, -2px); }
+    50% { transform: translate(-6px, -4px); }
+    60% { transform: translate(4px, 6px); }
+    70% { transform: translate(-2px, -8px); }
+    80% { transform: translate(6px, 2px); }
+    90% { transform: translate(-4px, -2px); }
+    100% { transform: translate(0, 0); }
+}
+
+/* Initial bright burst — fills screen then fades */
+.flash-burst {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    animation: flash-burst-anim forwards;
+}
+
+@keyframes flash-burst-anim {
+    0% { opacity: 0; }
+    8% { opacity: 0.95; }
+    30% { opacity: 0.5; }
+    100% { opacity: 0; }
+}
+
+/* Radial glow from center */
+.flash-radial {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200vmax;
+    height: 200vmax;
+    transform: translate(-50%, -50%) scale(0);
+    border-radius: 50%;
+    animation: flash-radial-anim forwards ease-out;
+}
+
+@keyframes flash-radial-anim {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 0.9; }
+    40% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.6; }
+    100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
+}
+
+/* Edge vignette pulse */
+.flash-vignette {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    animation: flash-vignette-anim forwards ease-in-out;
+}
+
+@keyframes flash-vignette-anim {
+    0% { opacity: 0; }
+    20% { opacity: 0.8; }
+    60% { opacity: 0.4; }
+    100% { opacity: 0; }
+}
+
+/* Stroboscopic secondary flashes */
+.flash-strobe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    animation: flash-strobe-anim forwards;
+}
+
+@keyframes flash-strobe-anim {
+    0% { opacity: 0; }
+    15% { opacity: 0.7; }
+    25% { opacity: 0; }
+    40% { opacity: 0.5; }
+    50% { opacity: 0; }
+    65% { opacity: 0.3; }
+    75% { opacity: 0; }
+    100% { opacity: 0; }
+}
+
+/* Hot white core flash */
+.flash-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120vmax;
+    height: 120vmax;
+    transform: translate(-50%, -50%) scale(0);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 70%);
+    animation: flash-core-anim 0.4s ease-out forwards;
+}
+
+@keyframes flash-core-anim {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+    30% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.8; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* Light ray streaks */
+.flash-ray {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3px;
+    transform-origin: center bottom;
+    animation: flash-ray-anim forwards ease-out;
+}
+
+@keyframes flash-ray-anim {
+    0% { opacity: 0.9; height: 0; }
+    30% { opacity: 0.8; height: 60vh; }
+    100% { opacity: 0; height: 80vh; }
+}
+
+/* ---- Effect: Confetti ---- */
+
+/* Cannon burst particles — launched upward then fall with gravity */
+.confetti-particle {
+    position: absolute;
+    will-change: transform, opacity;
+}
+
+/* Glitter sparkles — tiny bright dots that twinkle */
+.confetti-sparkle {
+    position: absolute;
+    border-radius: 50%;
+    animation: confetti-sparkle-anim forwards ease-in-out;
+}
+
+@keyframes confetti-sparkle-anim {
+    0% { transform: scale(0); opacity: 0; }
+    20% { transform: scale(1.5); opacity: 1; }
+    40% { transform: scale(0.5); opacity: 0.6; }
+    60% { transform: scale(1.2); opacity: 1; }
+    80% { transform: scale(0.3); opacity: 0.4; }
+    100% { transform: scale(0); opacity: 0; }
+}
+
+/* Streamer ribbons — long thin fluttering pieces */
+.confetti-streamer {
+    position: absolute;
+    border-radius: 2px;
+    will-change: transform, opacity;
+}
+
+/* Initial cannon flash at bottom */
+.confetti-cannon-flash {
+    position: absolute;
+    bottom: 0;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    animation: confetti-cannon-flash-anim 0.4s ease-out forwards;
+}
+
+@keyframes confetti-cannon-flash-anim {
+    0% { transform: translate(-50%, 50%) scale(0.3); opacity: 0.8; }
+    100% { transform: translate(-50%, 50%) scale(2); opacity: 0; }
+}
+
+/* ---- Effect: Lightning ---- */
+
+/* Full-screen illumination flash synced to bolt strikes */
+.lightning-screen-flash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    animation: lightning-screen-flash-anim ease-out forwards;
+}
+
+@keyframes lightning-screen-flash-anim {
+    0% { opacity: 0; }
+    5% { opacity: 1; }
+    15% { opacity: 0.3; }
+    25% { opacity: 0.7; }
+    40% { opacity: 0.1; }
+    100% { opacity: 0; }
+}
+
+/* SVG bolt container */
+.lightning-bolt-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Electric spark at bolt impact points */
+.lightning-spark {
+    position: absolute;
+    border-radius: 50%;
+    animation: lightning-spark-anim ease-out forwards;
+}
+
+@keyframes lightning-spark-anim {
+    0% { transform: scale(0); opacity: 1; }
+    40% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(0.2); opacity: 0; }
+}
+
+/* Ambient electric glow at top of screen */
+.lightning-ambient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 40%;
+    animation: lightning-ambient-anim ease-in-out forwards;
+}
+
+@keyframes lightning-ambient-anim {
+    0% { opacity: 0; }
+    10% { opacity: 0.6; }
+    50% { opacity: 0.2; }
+    100% { opacity: 0; }
+}
+
+/* Ground impact glow */
+.lightning-ground-glow {
+    position: absolute;
+    bottom: 0;
+    border-radius: 50%;
+    animation: lightning-ground-anim ease-out forwards;
+}
+
+@keyframes lightning-ground-anim {
+    0% { transform: translate(-50%, 50%) scaleY(0.3) scale(0.5); opacity: 0.8; }
+    30% { transform: translate(-50%, 50%) scaleY(0.3) scale(1); opacity: 0.6; }
+    100% { transform: translate(-50%, 50%) scaleY(0.3) scale(1.5); opacity: 0; }
+}
+
+/* ---- Effect: Explosion ---- */
+
+/* Center flash — blinding white-hot core */
+.explosion-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    border-radius: 50%;
+    animation: explosion-core-anim forwards ease-out;
+}
+
+@keyframes explosion-core-anim {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+    15% { transform: translate(-50%, -50%) scale(1); opacity: 0.95; }
+    50% { transform: translate(-50%, -50%) scale(1.5); opacity: 0.4; }
+    100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+}
+
+/* Shockwave rings — multiple expanding */
+.explosion-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    animation: explosion-ring-expand forwards ease-out;
+}
+
+@keyframes explosion-ring-expand {
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 1;
+    }
+    60% {
+        opacity: 0.4;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0;
+    }
+}
+
+/* Debris particles — varied shapes */
+.explosion-particle {
+    position: absolute;
+    border-radius: 50%;
+}
+
+/* Ember trails — small glowing dots that linger */
+.explosion-ember {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(1px);
+}
+
+/* Smoke puffs — soft expanding circles */
+.explosion-smoke {
+    position: absolute;
+    border-radius: 50%;
+    animation: explosion-smoke-anim forwards ease-out;
+}
+
+@keyframes explosion-smoke-anim {
+    0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.4; }
+    50% { opacity: 0.2; }
+    100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+}
+
+/* Screen flash for explosion impact */
+.explosion-screen-flash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    animation: explosion-screen-flash-anim 0.3s ease-out forwards;
+}
+
+@keyframes explosion-screen-flash-anim {
+    0% { opacity: 0.8; }
+    100% { opacity: 0; }
+}
+
+/* ---- Effect: Glitch ---- */
+
+/* RGB channel split layers */
+.glitch-rgb-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: screen;
+}
+
+/* Horizontal displacement slices */
+.glitch-slice {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.glitch-slice-inner {
+    width: 100%;
+    height: 100%;
+}
+
+/* Scan lines overlay */
+.glitch-scanlines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
+    );
+    animation: glitch-scanlines-anim 0.1s steps(2) infinite;
+    pointer-events: none;
+}
+
+@keyframes glitch-scanlines-anim {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(4px); }
+}
+
+/* Static noise blocks */
+.glitch-noise-block {
+    position: absolute;
+}
+
+/* Chromatic aberration flash */
+.glitch-chromatic {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Screen jitter container */
+.glitch-jitter {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    animation: glitch-jitter-anim 0.05s steps(2) infinite;
+}
+
+@keyframes glitch-jitter-anim {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-2px, 1px); }
+    50% { transform: translate(1px, -2px); }
+    75% { transform: translate(2px, 1px); }
+    100% { transform: translate(-1px, -1px); }
+}
+
+/* Horizontal tear lines */
+.glitch-tear {
+    position: absolute;
+    left: 0;
+    height: 2px;
+    animation: glitch-tear-anim ease-out forwards;
+}
+
+@keyframes glitch-tear-anim {
+    0% { width: 0; opacity: 1; }
+    30% { width: 100%; opacity: 0.8; }
+    100% { width: 100%; opacity: 0; }
+}
+
+/* Brief blackout flash */
+.glitch-blackout {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    animation: glitch-blackout-anim steps(1) forwards;
+}
+
+@keyframes glitch-blackout-anim {
+    0% { opacity: 1; }
+    50% { opacity: 1; }
+    51% { opacity: 0; }
+    100% { opacity: 0; }
+}
+
+/* VHS tracking distortion band */
+.glitch-tracking {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+    animation: glitch-tracking-anim linear forwards;
+}
+
+@keyframes glitch-tracking-anim {
+    0% { transform: translateX(0); opacity: 0.7; }
+    50% { transform: translateX(10px); opacity: 0.5; }
+    100% { transform: translateX(-5px); opacity: 0; }
+}
+
+/* ---- Content Entrance ---- */
+
+@keyframes takeover-text-enter {
+    0% {
+        transform: scale(0.3);
+        opacity: 0;
+    }
+    60% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* ---- Hype Meter ---- */
+
+.hype-meter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.hype-meter-track {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.hype-meter-fill {
+    height: 100%;
+    transition: width 0.5s ease;
+    min-width: 0;
+}
+
+.hype-meter-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    z-index: 1;
+}

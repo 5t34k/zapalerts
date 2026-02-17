@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="
+        default-src 'self';
+        script-src 'self' https://unpkg.com;
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: https:;
+        connect-src 'self' wss: https:;
+        font-src 'self';
+        media-src 'self' data: https:;
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self';
+    ">
+    <title>Donate - Zap Alerts</title>
+    <meta name="description" content="Send a Bitcoin Lightning zap via Nostr - no account needed.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Donate - Zap Alerts">
+    <meta property="og:description" content="Send a Bitcoin Lightning zap via Nostr - no account needed.">
+    <meta property="og:image" content="assets/ZAicon.png">
+    <meta property="og:site_name" content="Zap Alerts">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Donate - Zap Alerts">
+    <meta name="twitter:description" content="Send a Bitcoin Lightning zap via Nostr - no account needed.">
+    <link rel="icon" type="image/png" href="assets/ZAicon.png">
+    <link rel="stylesheet" href="css/donate.css">
+</head>
+<body>
+    <div class="donate-container">
+        <header class="donate-header">
+            <a href="." class="brand">
+                <div class="brand-text">
+                    <div class="brand-title" data-text="Zap Alerts">Zap Alerts</div>
+                    <div class="brand-slogan">Zaps On Stream</div>
+                </div>
+            </a>
+        </header>
+
+        <!-- Loading state -->
+        <div id="loading-state" class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading...</p>
+        </div>
+
+        <!-- Error state -->
+        <div id="error-state" class="error-state hidden">
+            <p id="error-message">Something went wrong.</p>
+        </div>
+
+        <!-- Main content (hidden until loaded) -->
+        <div id="main-content" class="hidden">
+            <div class="donate-layout">
+                <!-- Left column: Recipient info -->
+                <div class="donate-col donate-col-left">
+                    <div id="recipient-card" class="recipient-card">
+                        <div id="profile-section" class="profile-section">
+                            <img id="profile-picture" class="profile-picture" src="" alt="Profile">
+                            <div class="profile-info">
+                                <h2 id="profile-name" class="profile-name"></h2>
+                                <p id="profile-about" class="profile-about"></p>
+                                <a id="primal-link" class="primal-link" href="#" target="_blank" rel="noopener noreferrer">View on Primal.net &#8599;</a>
+                            </div>
+                        </div>
+
+                        <!-- Event card (only shown when zapping an event) -->
+                        <div id="event-card" class="event-card hidden">
+                            <div class="event-header">
+                                <img id="event-author-pic" class="event-author-pic" src="" alt="">
+                                <div class="event-author-info">
+                                    <span id="event-author-name" class="event-author-name"></span>
+                                    <span id="event-timestamp" class="event-timestamp"></span>
+                                </div>
+                            </div>
+                            <div id="event-content" class="event-content"></div>
+                            <div id="event-media" class="event-media"></div>
+                            <a id="event-primal-link" class="primal-link" href="#" target="_blank" rel="noopener noreferrer">View on Primal.net &#8599;</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right column: Donation form + invoice -->
+                <div class="donate-col donate-col-right">
+                    <div class="donate-form-section">
+                        <h3>Send a Zap</h3>
+
+                        <div class="form-group">
+                            <label for="donor-name">Your Name <span class="label-hint">(optional)</span></label>
+                            <input type="text" id="donor-name" placeholder="Anonymous" maxlength="50">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="donate-amount">Amount <span class="label-hint">(sats)</span></label>
+                            <input type="number" id="donate-amount" value="2100" min="1" max="100000000">
+                            <div class="quick-amounts">
+                                <button class="quick-amount-btn" data-amount="1000">1k</button>
+                                <button class="quick-amount-btn" data-amount="10000">10k</button>
+                                <button class="quick-amount-btn" data-amount="21000">21k</button>
+                                <button class="quick-amount-btn" data-amount="50000">50k</button>
+                                <button class="quick-amount-btn" data-amount="100000">100k</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="donate-message">Message <span class="label-hint">(optional)</span></label>
+                            <textarea id="donate-message" rows="3" maxlength="280" placeholder="Say something nice..."></textarea>
+                        </div>
+
+                        <button id="generate-invoice-btn" class="btn-generate">Generate Invoice</button>
+                    </div>
+
+                    <!-- Invoice display -->
+                    <div id="invoice-section" class="invoice-section hidden">
+                        <div id="invoice-qr" class="invoice-qr"></div>
+                        <div class="invoice-actions">
+                            <button id="copy-invoice-btn" class="btn-copy">Copy Invoice</button>
+                        </div>
+                        <p id="invoice-status" class="invoice-status">Waiting for payment...</p>
+                    </div>
+
+                    <!-- Loading spinner for invoice generation -->
+                    <div id="invoice-loading" class="invoice-loading hidden">
+                        <div class="spinner"></div>
+                        <p>Generating invoice...</p>
+                    </div>
+
+                    <!-- Invoice error -->
+                    <div id="invoice-error" class="invoice-error hidden"></div>
+
+                    <!-- Payment success -->
+                    <div id="payment-success" class="payment-success hidden">
+                        <div class="success-icon">&#10003;</div>
+                        <h3>Zap Sent Successfully!</h3>
+                        <p>Thank you for your donation.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="donate-footer">
+            <p>Powered by <strong>Zap Alerts</strong> &middot; Zaps On Stream</p>
+            <p><a href="mailto:contact@zapsonstream.com">contact@zapsonstream.com</a></p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/nostr-tools@2.10.4/lib/nostr.bundle.js"></script>
+    <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+    <script src="js/purify.min.js"></script>
+    <script src="js/donate.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+/* Animation keyframes for alerts */
+
+/* Fade animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* Slide animations */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(100px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-100px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideLeft {
+    from {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideRight {
+    from {
+        opacity: 0;
+        transform: translateX(-100px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Exit slide animations */
+@keyframes slideUpOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-100px);
+    }
+}
+
+@keyframes slideDownOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(100px);
+    }
+}
+
+@keyframes slideLeftOut {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(-100px);
+    }
+}
+
+@keyframes slideRightOut {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+}
+
+/* Zoom animations */
+@keyframes zoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes zoomOut {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+}
+
+/* Bounce animations */
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    70% {
+        transform: scale(0.9);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes bounceOut {
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    25% {
+        transform: scale(1.1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+}
+
+/* Flip animations */
+@keyframes flipIn {
+    from {
+        opacity: 0;
+        transform: perspective(400px) rotateY(90deg);
+    }
+    to {
+        opacity: 1;
+        transform: perspective(400px) rotateY(0);
+    }
+}
+
+@keyframes flipOut {
+    from {
+        opacity: 1;
+        transform: perspective(400px) rotateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: perspective(400px) rotateY(90deg);
+    }
+}
+
+/* Rotate animations */
+@keyframes rotateIn {
+    from {
+        opacity: 0;
+        transform: rotate(-180deg) scale(0.3);
+    }
+    to {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+    }
+}
+
+@keyframes rotateOut {
+    from {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: rotate(180deg) scale(0.3);
+    }
+}
+
+/* Animation utility classes */
+.animate-fadeIn { animation: fadeIn var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-fadeOut { animation: fadeOut var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+
+.animate-slideUp { animation: slideUp var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-slideDown { animation: slideDown var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-slideLeft { animation: slideLeft var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-slideRight { animation: slideRight var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+
+.animate-slideUpOut { animation: slideUpOut var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-slideDownOut { animation: slideDownOut var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-slideLeftOut { animation: slideLeftOut var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-slideRightOut { animation: slideRightOut var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+
+.animate-zoomIn { animation: zoomIn var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-zoomOut { animation: zoomOut var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+
+.animate-bounceIn { animation: bounceIn var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-bounceOut { animation: bounceOut var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+
+.animate-flipIn { animation: flipIn var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-flipOut { animation: flipOut var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+
+.animate-rotateIn { animation: rotateIn var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }
+.animate-rotateOut { animation: rotateOut var(--animation-duration, 500ms) var(--animation-easing, ease-out) forwards; }

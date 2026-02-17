@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Zap Alerts</title>
+    <meta property="og:site_name" content="Zap Alerts">
+    <link rel="icon" type="image/png" href="assets/ZAicon.png">
+    <link rel="stylesheet" href="css/landing.css">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .error-page {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .error-code {
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            font-weight: 700;
+            font-style: italic;
+            font-size: 160px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            line-height: 1;
+            position: relative;
+            background: linear-gradient(to bottom, var(--blue), var(--blue-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .error-code::after {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            font-family: inherit;
+            font-weight: inherit;
+            font-style: inherit;
+            font-size: inherit;
+            letter-spacing: inherit;
+            line-height: inherit;
+            text-align: inherit;
+            -webkit-text-stroke: 5px var(--border-solid);
+            -webkit-text-fill-color: transparent;
+            z-index: -1;
+        }
+
+        .error-code::before {
+            content: attr(data-text);
+            position: absolute;
+            left: 3px;
+            top: 6px;
+            width: 100%;
+            font-family: inherit;
+            font-weight: inherit;
+            font-style: inherit;
+            font-size: inherit;
+            letter-spacing: inherit;
+            line-height: inherit;
+            text-align: inherit;
+            color: var(--orange);
+            -webkit-text-fill-color: var(--orange);
+            z-index: -2;
+        }
+
+        .error-message {
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            font-style: italic;
+            font-size: 32px;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--orange);
+            margin-bottom: 24px;
+        }
+
+        .error-description {
+            font-size: 17px;
+            color: var(--text-secondary);
+            max-width: 460px;
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            padding: 14px 32px;
+            background: transparent;
+            color: var(--blue);
+            border: 1px solid rgba(4, 203, 228, 0.3);
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            color: var(--blue);
+            background: rgba(4, 203, 228, 0.06);
+            border-color: rgba(4, 203, 228, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 24px rgba(4, 203, 228, 0.12);
+        }
+
+        @media (max-width: 600px) {
+            .error-code {
+                font-size: 100px;
+            }
+
+            .error-message {
+                font-size: 22px;
+                letter-spacing: 0.2em;
+            }
+
+            .error-description {
+                font-size: 15px;
+            }
+
+            .error-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header scrolled">
+    <div class="container">
+        <a href="/" class="header-brand">
+            <img src="assets/ZAicon.png" alt="Zap Alerts" class="header-icon">
+            <span class="header-title" data-text="Zap Alerts">Zap Alerts</span>
+        </a>
+        <a href="/app" class="btn-header-cta">Get Started</a>
+    </div>
+</header>
+
+<main class="error-page">
+    <div class="glow-orb glow-orb--hero-cyan"></div>
+    <div class="glow-orb glow-orb--hero-orange"></div>
+
+    <div class="error-code" data-text="404">404</div>
+    <div class="error-message">Zap Not Found</div>
+    <p class="error-description">This page doesn't exist. It might have been moved, or you may have followed a broken link.</p>
+    <div class="error-actions">
+        <a href="/" class="btn-primary">Back to Home</a>
+        <a href="/app" class="btn-secondary">Open App</a>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <p>Built by <a href="https://primal.net/p/nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
+</footer>
+
+</body>
+</html>

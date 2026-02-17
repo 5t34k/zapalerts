@@ -1,0 +1,200 @@
+/* Alert display styles */
+
+.alert {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+    max-width: 90vw;
+    opacity: 0; /* Start hidden, entrance animation will reveal */
+}
+
+/* Position presets */
+.alert.position-top-left {
+    top: 5%;
+    left: 5%;
+    align-items: flex-start;
+    text-align: left;
+}
+
+.alert.position-top {
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.alert.position-top-right {
+    top: 5%;
+    right: 5%;
+    left: auto;
+    align-items: flex-end;
+    text-align: right;
+}
+
+.alert.position-center {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.alert.position-bottom-left {
+    bottom: 5%;
+    left: 5%;
+    top: auto;
+    align-items: flex-start;
+    text-align: left;
+}
+
+.alert.position-bottom {
+    bottom: 5%;
+    left: 50%;
+    top: auto;
+    transform: translateX(-50%);
+}
+
+.alert.position-bottom-right {
+    bottom: 5%;
+    right: 5%;
+    left: auto;
+    top: auto;
+    align-items: flex-end;
+    text-align: right;
+}
+
+/* Alert content container */
+.alert-content {
+    display: flex;
+    flex-direction: column;
+    align-items: inherit;
+    gap: 12px;
+}
+
+/* Profile picture */
+.alert-profile-picture {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    flex-shrink: 0;
+}
+
+/* Profile picture position - above needs margin */
+.alert-profile-picture.position-above {
+    margin-bottom: 8px;
+}
+
+/* Header row for left/right picture positions (picture + main text) */
+.alert-header-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Alert image/GIF */
+.alert-image {
+    max-width: 240px;
+    max-height: 160px;
+    object-fit: contain;
+}
+
+/* Image positions */
+.alert-image.position-above {
+    order: -1;
+}
+
+.alert-image.position-below {
+    order: 10;
+}
+
+.alert-image.position-background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    z-index: -1;
+    opacity: 0.8;
+    top: 0;
+    left: 0;
+}
+
+/* Center only the image for above/below positions, keep text left-aligned */
+.alert-content.image-above .alert-image,
+.alert-content.image-below .alert-image {
+    align-self: center;
+}
+
+/* Horizontal layout for left/right image positions */
+.alert-content.image-left,
+.alert-content.image-right {
+    flex-direction: row;
+    align-items: center;
+}
+
+.alert-content.image-left .alert-image {
+    order: -1;
+    margin-right: 16px;
+}
+
+.alert-content.image-right .alert-image {
+    order: 10;
+    margin-left: 16px;
+}
+
+/* Text wrapper for all layouts */
+.alert-text-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: inherit;
+    gap: 8px;
+}
+
+/* Alert text */
+.alert-text {
+    font-family: 'Arial', sans-serif;
+    font-size: 38px;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+    line-height: 1.3;
+}
+
+.alert-amount {
+    font-size: 1.1em;
+    /* Color set via inline style from tier settings */
+}
+
+.alert-sender {
+    /* Color set via inline style from tier settings */
+}
+
+/* Alert message */
+.alert-message {
+    font-family: inherit;
+    /* font-size and color set via inline style from tier settings */
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+    max-width: 500px;
+    word-wrap: break-word;
+    margin-top: 4px;
+    font-style: italic;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 5px #FFD700, 0 0 10px #FFD700; }
+    to { text-shadow: 0 0 10px #FFD700, 0 0 20px #FFD700, 0 0 30px #FFD700; }
+}
+
+/* Default alert styling (can be overridden by tier settings) */
+.alert-default {
+    background: rgba(0, 0, 0, 0.5);
+    padding: 32px 48px;
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+}

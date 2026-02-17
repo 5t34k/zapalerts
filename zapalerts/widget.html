@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="
+        default-src 'self';
+        script-src 'self';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: https:;
+        connect-src 'self';
+        font-src 'self';
+        media-src 'self' data: https:;
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self';
+    ">
+    <title>Zap Alerts Widget</title>
+    <meta property="og:site_name" content="Zap Alerts">
+    <link rel="icon" type="image/png" href="assets/ZAicon.png">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/widgets.css">
+    <link rel="stylesheet" href="css/takeover.css">
+</head>
+<body class="widget-body">
+    <div id="widget-container"></div>
+    <div id="widget-error" class="widget-error hidden">
+        <p>Unknown widget type. Available types:</p>
+        <ul>
+            <li>topzap</li>
+            <li>topzapper</li>
+            <li>leaderboard</li>
+            <li>allzappers</li>
+            <li>counter</li>
+            <li>ticker</li>
+            <li>target</li>
+            <li>auction</li>
+            <li>poll</li>
+            <li>takeover</li>
+            <li>hypemeter</li>
+        </ul>
+        <p>Usage: <code>widget?type=counter</code></p>
+    </div>
+
+    <!-- Security: DOMPurify for HTML sanitization -->
+    <script src="js/purify.min.js"></script>
+
+    <!-- Shared modules (no nostr-tools/nostr.js/profiles.js - widgets receive zap data from main app) -->
+    <script src="js/config.js"></script>
+    <script src="js/sanitize.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/stream.js"></script>
+    <script src="js/auction-state.js"></script>
+    <script src="js/poll-state.js"></script>
+    <script src="js/history.js"></script>
+
+    <script src="js/audio-engine.js"></script>
+
+    <!-- Widget base (initialization + routing) -->
+    <script src="js/widget-base.js"></script>
+</body>
+</html>

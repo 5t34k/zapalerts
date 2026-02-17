@@ -1,0 +1,869 @@
+/* ── Reset & Base ──────────────────────────────────────────────── */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+    background-color: #0d0d0d;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background: linear-gradient(to bottom, #131519 0%, #0d0d0d 50%, #110e0c 100%);
+    color: #d0d4de;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 16px;
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+.guide-container {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 40px);
+}
+
+/* ── Header / Branding ─────────────────────────────────────────── */
+
+.guide-header {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    opacity: 0.95;
+    transition: opacity 0.2s;
+}
+
+.brand:hover { opacity: 1; }
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-title {
+    font-family: Verdana, sans-serif;
+    font-weight: 700;
+    font-style: italic;
+    font-size: 34px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    text-align: center;
+    position: relative;
+    background: linear-gradient(to bottom, #04cbe4, #0094c6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand-title::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0; top: 0; width: 100%;
+    font-family: inherit; font-weight: inherit; font-style: inherit;
+    font-size: inherit; text-transform: inherit; letter-spacing: inherit;
+    line-height: inherit; text-align: inherit;
+    -webkit-text-stroke: 3px #111f2a;
+    -webkit-text-fill-color: transparent;
+    z-index: -1;
+}
+
+.brand-title::before {
+    content: attr(data-text);
+    position: absolute;
+    left: 1px; top: 3px; width: 100%;
+    font-family: inherit; font-weight: inherit; font-style: inherit;
+    font-size: inherit; text-transform: inherit; letter-spacing: inherit;
+    line-height: inherit; text-align: inherit;
+    color: #fd732b;
+    -webkit-text-fill-color: #fd732b;
+    z-index: -2;
+}
+
+.brand-slogan {
+    font-family: Impact, sans-serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.65em;
+    line-height: 1;
+    text-align: center;
+    margin-top: 3px;
+    color: #fd732b;
+}
+
+/* ── Page Title ────────────────────────────────────────────────── */
+
+.page-title {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.page-title h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #e8eaf0;
+    margin-bottom: 8px;
+}
+
+.page-title p {
+    color: #8890a0;
+    font-size: 15px;
+}
+
+/* ── Sections ──────────────────────────────────────────────────── */
+
+.guide-section {
+    margin-bottom: 48px;
+}
+
+.guide-section h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #e8eaf0;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(4, 203, 228, 0.15);
+}
+
+.guide-section h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #04cbe4;
+    margin-top: 32px;
+    margin-bottom: 12px;
+}
+
+.guide-section p {
+    margin-bottom: 12px;
+}
+
+.guide-section ul, .guide-section ol {
+    margin-bottom: 12px;
+    padding-left: 24px;
+}
+
+.guide-section li {
+    margin-bottom: 8px;
+}
+
+.guide-section li ul, .guide-section li ol {
+    margin-top: 8px;
+    margin-bottom: 4px;
+}
+
+/* ── Method Badge ──────────────────────────────────────────────── */
+
+.method-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.method-badge.recommended {
+    background: rgba(4, 203, 228, 0.12);
+    color: #04cbe4;
+    border: 1px solid rgba(4, 203, 228, 0.25);
+}
+
+.method-badge.alternative {
+    background: rgba(253, 115, 43, 0.08);
+    color: #fd732b;
+    border: 1px solid rgba(253, 115, 43, 0.2);
+}
+
+/* ── Code / Inline ─────────────────────────────────────────────── */
+
+code {
+    background: rgba(4, 203, 228, 0.08);
+    color: #6dd8e8;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 13px;
+}
+
+/* ── Guide Screenshots ─────────────────────────────────────────── */
+
+.guide-screenshot {
+    margin: 16px 0 20px;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: border-color 0.2s;
+}
+
+.guide-screenshot:hover {
+    border-color: rgba(4, 203, 228, 0.3);
+}
+
+.method-alt .guide-screenshot:hover {
+    border-color: rgba(253, 115, 43, 0.3);
+}
+
+.guide-screenshot img {
+    display: block;
+    max-width: 100%;
+    border-radius: 0;
+}
+
+.guide-screenshot .img-caption {
+    display: block;
+    font-size: 12px;
+    color: #6a7080;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.guide-screenshot .img-label {
+    font-weight: 600;
+    color: #04cbe4;
+}
+
+.method-alt .guide-screenshot .img-label {
+    color: #fd732b;
+}
+
+.img-ref {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* ── Lightbox ─────────────────────────────────────────────────────── */
+
+.lightbox-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.lightbox-overlay.active {
+    display: flex;
+}
+
+.lightbox-overlay img {
+    max-width: 90vw;
+    max-height: 90vh;
+    border-radius: 8px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    background: none;
+    border: none;
+    color: #8890a0;
+    font-size: 32px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 8px;
+    transition: color 0.2s;
+}
+
+.lightbox-close:hover {
+    color: #e8eaf0;
+}
+
+/* ── Bold labels ───────────────────────────────────────────────── */
+
+strong {
+    color: #e8eaf0;
+    font-weight: 600;
+}
+
+/* ── Section Divider ───────────────────────────────────────────── */
+
+.section-divider {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    margin: 48px 0;
+}
+
+/* ── Tip Box ───────────────────────────────────────────────────── */
+
+.tip-box {
+    background: rgba(4, 203, 228, 0.04);
+    border: 1px solid rgba(4, 203, 228, 0.12);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+}
+
+.tip-box p {
+    margin-bottom: 0;
+}
+
+.tip-box ul {
+    margin-bottom: 0;
+}
+
+/* ── Trade-off Table ───────────────────────────────────────────── */
+
+.tradeoffs {
+    margin: 16px 0;
+}
+
+.tradeoff-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.tradeoff-icon {
+    flex-shrink: 0;
+    width: 20px;
+    text-align: center;
+}
+
+.tradeoff-pro .tradeoff-icon { color: #4ade80; }
+.tradeoff-con .tradeoff-icon { color: #f87171; }
+
+/* ── Size Table ────────────────────────────────────────────────── */
+
+.size-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 16px;
+    font-size: 14px;
+}
+
+.size-table th, .size-table td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.size-table th {
+    color: #8890a0;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.size-table td:nth-child(3) {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    color: #6dd8e8;
+}
+
+/* ── Footer ────────────────────────────────────────────────────── */
+
+.guide-footer {
+    text-align: center;
+    padding: 28px 0 8px;
+    margin-top: auto;
+}
+
+.guide-footer p {
+    font-size: 11px;
+    color: #5a6070;
+    letter-spacing: 0.3px;
+    margin-bottom: 0;
+}
+
+.guide-footer strong {
+    font-weight: 600;
+    color: #7a8090;
+}
+
+/* ── Links ─────────────────────────────────────────────────────── */
+
+a {
+    color: #04cbe4;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.brand:hover {
+    text-decoration: none;
+}
+
+/* ── URL Display with Copy ─────────────────────────────────────── */
+
+.url-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    margin: 8px 0;
+}
+
+.url-display code {
+    padding: 0;
+    background: none;
+}
+
+/* ── Copy Button ───────────────────────────────────────────────── */
+
+.copy-btn {
+    background: rgba(4, 203, 228, 0.1);
+    color: #04cbe4;
+    border: 1px solid rgba(4, 203, 228, 0.25);
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
+}
+
+.copy-btn:hover {
+    background: rgba(4, 203, 228, 0.2);
+}
+
+.copy-btn.copied {
+    background: rgba(74, 222, 128, 0.15);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.3);
+}
+
+/* ── Method 2 Orange Theme ─────────────────────────────────────── */
+
+.method-alt h2 {
+    border-bottom-color: rgba(253, 115, 43, 0.15);
+}
+
+.method-alt h3 {
+    color: #fd732b;
+}
+
+.method-alt code {
+    background: rgba(253, 115, 43, 0.08);
+    color: #e8955a;
+}
+
+.method-alt a {
+    color: #fd732b;
+}
+
+
+/* ── Accordion ─────────────────────────────────────────────────── */
+
+.method-accordion {
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    margin-bottom: 24px;
+    background: rgba(255, 255, 255, 0.01);
+    overflow: hidden;
+}
+
+.method-accordion summary {
+    display: block;
+    padding: 18px 24px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition: background 0.2s;
+}
+
+.method-accordion summary .summary-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.method-accordion summary::-webkit-details-marker { display: none; }
+
+.method-accordion summary:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.method-accordion summary h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e8eaf0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    flex: 1;
+}
+
+.method-accordion summary .arrow {
+    font-size: 14px;
+    color: #5a6070;
+    transition: transform 0.2s;
+}
+
+.method-accordion[open] summary .arrow {
+    transform: rotate(90deg);
+}
+
+.method-accordion .accordion-body {
+    padding: 0 24px 24px;
+}
+
+.method-accordion .accordion-body .guide-section {
+    margin-bottom: 0;
+}
+
+.method-accordion.alt-border {
+    border-color: rgba(253, 115, 43, 0.12);
+}
+
+/* ── Donation Toggle Button ────────────────────────────────────── */
+
+.donation-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: #1d1d1f;
+    color: #eef0f4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.7;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 100;
+    font-size: 24px;
+    text-decoration: none;
+}
+
+.donation-toggle:hover {
+    opacity: 1;
+    transform: scale(1.1);
+    text-decoration: none;
+}
+
+/* ── Utility ───────────────────────────────────────────────────── */
+
+.hidden {
+    display: none !important;
+}
+
+/* ── Buttons ───────────────────────────────────────────────────── */
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: #1d1d1f;
+    color: #eef0f4;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    background: #111f2a;
+}
+
+.btn-primary {
+    background: #fd732b;
+}
+
+.btn-primary:hover {
+    background: #fc5904;
+}
+
+.btn-small {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+/* ── Form Input ────────────────────────────────────────────────── */
+
+input[type="number"] {
+    padding: 8px 12px;
+    border: 1px solid #111f2a;
+    border-radius: 6px;
+    background: #1d1d1f;
+    color: #eef0f4;
+    font-size: 14px;
+    width: 100%;
+}
+
+input[type="number"]:focus {
+    outline: none;
+    border-color: rgba(4, 203, 228, 0.45);
+    box-shadow: 0 0 0 3px rgba(4, 203, 228, 0.08);
+}
+
+/* ── Modal ─────────────────────────────────────────────────────── */
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    padding: 20px;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    background: #111111;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #111f2a;
+}
+
+.modal-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    color: #eef0f4;
+}
+
+.modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: none;
+    color: #eef0f4;
+    font-size: 24px;
+    cursor: pointer;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.modal-close:hover {
+    background: #111f2a;
+}
+
+.modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+/* ── Donation Modal ────────────────────────────────────────────── */
+
+.donation-modal-content {
+    max-width: 420px;
+    text-align: center;
+}
+
+.donation-modal-content,
+.donation-modal-content .modal-header,
+.donation-modal-content .modal-body {
+    color: #eef0f4;
+}
+
+.donation-modal-content .modal-body {
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.donation-intro {
+    color: #9ca3b0;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.modal-donation-panel {
+    padding: 0;
+}
+
+.donation-amount-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.donation-amount-section label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.donation-amount-section input {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.quick-amounts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.quick-amount {
+    flex: 1;
+}
+
+.quick-amount:hover {
+    background: #fd732b;
+}
+
+.invoice-section {
+    margin-top: 16px;
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.invoice-qr {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.invoice-qr img,
+.invoice-qr canvas {
+    border-radius: 8px;
+    background: white;
+    padding: 8px;
+    max-width: 180px;
+    height: auto;
+    width: auto;
+    max-height: 180px;
+    object-fit: contain;
+}
+
+.invoice-section button {
+    margin-top: 12px;
+}
+
+.invoice-hint {
+    font-size: 12px;
+    color: #9ca3b0;
+    margin-top: 8px;
+}
+
+.mark-paid-btn {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 4px;
+    background: rgba(245, 158, 11, 0.12);
+    color: #F59E0B;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.mark-paid-btn:hover {
+    background: rgba(245, 158, 11, 0.22);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.payment-success {
+    text-align: center;
+    padding: 24px;
+    margin-top: 16px;
+}
+
+.payment-success .success-icon {
+    width: 60px;
+    height: 60px;
+    background: #10B981;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: white;
+    margin: 0 auto 16px;
+    animation: popIn 0.3s ease-out;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.payment-success h4 {
+    color: #10B981;
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.payment-success p {
+    color: #9ca3b0;
+    font-size: 14px;
+    margin: 0;
+}
+
+.invoice-error {
+    color: #EF4444;
+    font-size: 13px;
+    margin-top: 12px;
+    padding: 8px;
+    background: rgba(239, 68, 68, 0.1);
+    border-radius: 6px;
+}
+
+.invoice-loading {
+    color: #9ca3b0;
+    font-size: 13px;
+    margin-top: 12px;
+    text-align: center;
+}

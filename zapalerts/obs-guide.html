@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBS Setup Guide - Zap Alerts</title>
+    <meta name="description" content="Step-by-step guide to setting up Zap Alerts as an OBS Browser Source or Window Capture.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="OBS Setup Guide - Zap Alerts">
+    <meta property="og:description" content="Step-by-step guide to setting up Zap Alerts as an OBS Browser Source or Window Capture.">
+    <meta property="og:image" content="assets/ZAicon.png">
+    <meta property="og:site_name" content="Zap Alerts">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="OBS Setup Guide - Zap Alerts">
+    <meta name="twitter:description" content="Step-by-step guide to setting up Zap Alerts as an OBS Browser Source or Window Capture.">
+    <link rel="icon" type="image/png" href="assets/ZAicon.png">
+    <link rel="stylesheet" href="css/obs-guide.css">
+</head>
+<body>
+    <div class="guide-container">
+
+        <!-- Header -->
+        <header class="guide-header">
+            <a href="." class="brand">
+                <div class="brand-text">
+                    <div class="brand-title" data-text="Zap Alerts">Zap Alerts</div>
+                    <div class="brand-slogan">Zaps On Stream</div>
+                </div>
+            </a>
+        </header>
+
+        <!-- Page Title -->
+        <div class="page-title">
+            <h1>OBS Setup Guide</h1>
+        </div>
+
+        <!-- Introduction -->
+        <section class="guide-section">
+            <p>There are two ways to add Zap Alerts to your OBS scene:</p>
+            <p><strong>Method 1: Browser Source</strong> is recommended for most users - it renders Zap Alerts directly inside OBS with a fully transparent background, no filters needed. Configure everything in your web browser first, export your settings, then import them into an OBS browser source. It's the cleanest setup with the least ongoing hassle and without the clutter of many open Zap Alert windows.</p>
+            <p><strong>Method 2: Window Capture</strong> captures a live browser window instead. This makes it easier to interact with the app mid-stream (starting polls, managing auctions) since you can just click the browser window directly rather than using OBS's Interact dialog. The trade-off is you need chroma key and crop filters, and the browser windows must stay open during your stream.</p>
+            <p><strong>Mix and Match: </strong>You don't have to pick one method exclusively - you can mix and match. For example, use Browser Sources for widgets that don't need interaction (counters, leaderboards, tickers) and Window Capture for features you want to control live (like Zap Polls or Zap Auctions).</p>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- METHOD 1: OBS Browser Source                                  -->
+        <!-- ============================================================ -->
+
+        <details class="method-accordion">
+            <summary>
+                <span class="method-badge recommended">Recommended</span>
+                <div class="summary-row">
+                    <h2>Method 1: OBS Browser Source</h2>
+                    <span class="arrow">&#9654;</span>
+                </div>
+            </summary>
+            <div class="accordion-body">
+
+        <section class="guide-section">
+
+            <p>This method uses OBS's built-in browser engine to render Zap Alerts directly inside your scene. The background is fully transparent with no filters needed, giving you the cleanest result.</p>
+
+            <!-- Step 1 -->
+            <h3>Step 1: Configure in Your Browser</h3>
+            <p>Open <a href="/app">Zap Alerts</a> in your web browser (Chrome, Firefox, or Edge). Click the gear icon in the top-right corner to open the settings panel. The panel slides in from the right with a sidebar listing all sections. <a href="#img-1-1" class="img-ref">(see Image 1.1)</a></p>
+
+            <ul>
+                <li><strong>Relays:</strong> In the sidebar, under the <strong>Setup</strong> section, click <strong>Relays</strong>. Default relays are already configured. To add your own, type a relay URL (e.g. <code>wss://relay.damus.io</code>) into the text field and click <strong>Add Relay</strong>.</li>
+                <li><strong>Accounts:</strong> In the sidebar, under <strong>Setup</strong>, click <strong>Accounts</strong>. Paste your npub (e.g. <code>npub1x5t34kx...</code>) or a Nostr event identifier (e.g. <code>note1...</code> or <code>nevent1...</code>) into the text field, optionally type a label in the second field, and click <strong>Add Account</strong>.</li>
+                <li><strong>Alert Tiers:</strong> In the sidebar, under the <strong>Alerts</strong> section, click <strong>Alert Tiers</strong>. You'll see default tiers listed. Click <strong>Edit</strong> on any tier to change its name, sats range, colors, sound, and animation. Click <strong>Add Tier</strong> at the bottom to create new ones.</li>
+                <li><strong>Test your setup:</strong> On any alert tier, click the <strong>Test</strong> button to preview how it will look and sound. You can also open the test menu at the bottom of the settings panel to send custom zap tests with specific amounts and messages, or send rapid random test zaps to see how alerts behave in quick succession.</li>
+            </ul>
+
+            <div class="guide-screenshot" id="img-1-1" onclick="openLightbox('assets/obs-guide/m1-settins-panel-configure.png', 'Settings panel showing sidebar navigation, Alert Tiers, and configuration options')">
+                <img src="assets/obs-guide/m1-settins-panel-configure.png" alt="Settings panel showing sidebar navigation, Alert Tiers, and configuration options" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 1.1:</strong> Settings panel showing sidebar navigation, Alert Tiers, and where to configure Relays and Accounts</span>
+            </div>
+
+            <!-- Step 2 -->
+            <h3>Step 2: Enable Transparent Background and Export</h3>
+            <p>In the sidebar, under the <strong>System</strong> section, click <strong>Global Settings</strong>.</p>
+            <ul>
+                <li>Find the <strong>Transparent background</strong> checkbox and tick it - this removes the background color so your stream content shows through when used as an OBS Browser Source.</li>
+                <li>Just below the transparent background checkbox, you'll see the <strong>Export Settings</strong> and <strong>Import Settings</strong> buttons.</li>
+                <li>Click <strong>Export Settings</strong> - your browser will download a file called <code>nostr-alerts-settings-YYYY-MM-DD.json</code>.  <a href="#img-1-2" class="img-ref">(see Image 1.2)</a></li>
+                <li>Save this file somewhere you can find it easily - it contains all your relays, accounts, alert tiers, widget settings, and the transparent background setting you just enabled.</li>
+            </ul>
+
+            <div class="guide-screenshot" id="img-1-2" onclick="openLightbox('assets/obs-guide/m1-global-settings.png', 'Global Settings with Transparent background enabled and Export Settings button')">
+                <img src="assets/obs-guide/m1-global-settings.png" alt="Global Settings with Transparent background enabled and Export Settings button" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 1.2:</strong> Global Settings with "Transparent background" enabled and Export Settings button</span>
+            </div>
+
+            <!-- Step 3 -->
+            <h3>Step 3: Add Your Settings Source to OBS</h3>
+            <div class="tip-box">
+                <p>Tip: Setting a small 600&times;600 size will activate "OBS Mode": when you interact with this source later, the text will be bigger, the menus much easier to click and the import feature will be easily accessible.</p>
+            </div>
+            <ol>
+                <li>Open OBS Studio.</li>
+                <li>In the <strong>Sources</strong> panel at the bottom of the screen, click the <strong>+</strong> (plus) button.</li>
+                <li>Select <strong>Browser</strong> from the list. <a href="#img-1-3" class="img-ref">(see Image 1.3)</a></li>
+                <li>A dialog will ask you to name the source - type something like <code>Zap Alerts Settings</code> and click <strong>OK</strong>.</li>
+                <li>A properties window will open with fields for the browser source: <a href="#img-1-4" class="img-ref">(see Image 1.4)</a>
+                    <ul>
+                        <li><strong>URL:</strong> Enter the full URL for the Zap Alerts webpage:
+                            <div class="url-display">
+                                <code>https://zapsonstream.com/app</code>
+                                <button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/app', this)">Copy</button>
+                            </div>
+                        </li>
+                        <li><strong>Width:</strong> Change this to <code>600</code></li>
+                        <li><strong>Height:</strong> Change this to <code>600</code></li>
+                        <li>Leave all other settings at their defaults</li>
+                    </ul>
+                </li>
+                <li>Click <strong>OK</strong> to create the source.</li>
+                <li>You'll see the Zap Alerts page appear in the OBS preview. Reduce its size and drag it off the edge of the visible canvas so your viewers won't see it - this source is your control panel, not part of the stream. <a href="#img-1-5" class="img-ref">(see Image 1.5)</a></li>
+                <li>You can click the padlock next to the <code>Zap Alerts Settings</code> source to lock it in place.</li>
+            </ol>
+
+            
+
+            <div class="guide-screenshot" id="img-1-3" onclick="openLightbox('assets/obs-guide/m1-obs-browser-source.png', 'Clicking the + button in Sources and selecting Browser')">
+                <img src="assets/obs-guide/m1-obs-browser-source.png" alt="Clicking the + button in Sources and selecting Browser" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 1.3:</strong> Clicking the + button in Sources and selecting "Browser"</span>
+            </div>
+
+            <div class="guide-screenshot" id="img-1-4" onclick="openLightbox('assets/obs-guide/m1-browser-source-settings.png', 'Browser Source properties with URL, Width 600, Height 600')">
+                <img src="assets/obs-guide/m1-browser-source-settings.png" alt="Browser Source properties with URL, Width 600, Height 600" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 1.4:</strong> Browser Source properties with URL, Width 600, Height 600</span>
+            </div>
+
+            <div class="guide-screenshot" id="img-1-5" onclick="openLightbox('assets/obs-guide/m1-settings-source-position.png', 'Settings source resized and moved off the visible canvas')">
+                <img src="assets/obs-guide/m1-settings-source-position.png" alt="Settings source resized and moved off the visible canvas" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 1.5:</strong> Settings source resized and moved off the visible canvas</span>
+            </div>
+
+            <!-- Step 4 -->
+            <h3>Step 4: Import Your Settings</h3>
+            <ol>
+                <li>In the <strong>Sources</strong> panel, right-click on your "Zap Alerts Settings" source.</li>
+                <li>Click <strong>Interact</strong> - a new window will open showing the Zap Alerts app running inside OBS. <a href="#img-1-6" class="img-ref">(see Image 1.6)</a></li>
+                <li>In this interact window if OBS mode has been detected the "Import Settings" button should be at the top. If it is skip to step 5.</li>
+                <li>If OBS mode was not enabled click the gear icon in the top-right corner to open the settings panel.In the sidebar, under the <strong>System</strong> section, click <strong>Global Settings</strong>.</li>
+                <li>Find the <strong>Import Settings</strong> button and click it. <a href="#img-1-7" class="img-ref">(see Image 1.7)</a></li>
+                <li>A file picker will open - browse to the JSON file you exported in Step 2 and select it.</li>
+                <li>All your relays, accounts, tiers, and settings are now loaded - including the transparent background.</li>
+                <li>Close the interact window when you're done.</li>
+            </ol>
+
+            <div class="guide-screenshot" id="img-1-6" onclick="openLightbox('assets/obs-guide/m1-settings-interact.png', 'Right-clicking the source and selecting Interact')">
+                <img src="assets/obs-guide/m1-settings-interact.png" alt="Right-clicking the source and selecting Interact" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 1.6:</strong> Right-clicking the source and selecting "Interact"</span>
+            </div>
+
+            <div class="guide-screenshot" id="img-1-7" onclick="openLightbox('assets/obs-guide/m1-import-settings.png', 'OBS Interact window showing Global Settings with Import Settings button , this display is if OBS mode is not detected')">
+                <img src="assets/obs-guide/m1-import-settings.png" alt="OBS Interact window showing Global Settings with Import Settings button" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 1.7:</strong> OBS Interact window showing Global Settings with Import Settings button, this display is if OBS mode is not detected</span>
+            </div>
+
+            <!-- Step 5 -->
+            <h3>Step 5: Add Main Alert Display</h3>
+            <p>Add the main alert display to see Zap Alerts as they come in.</p>
+            <ol>
+                <li>Follow the same steps as in Step 3 to add a new Browser Source.</li>
+                <li>The URL will be the same as in Step 3 but this time set the dimensions to be the dimensions of your stream:
+                    <ul>
+                        <li><strong>URL:</strong> Enter the full URL for the Zap Alerts webpage:
+                            <div class="url-display">
+                                <code>https://zapsonstream.com/app</code>
+                                <button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/app', this)">Copy</button>
+                            </div>
+                        </li>
+                        <li><strong>Width:</strong> Change this to <code>1920</code></li>
+                        <li><strong>Height:</strong> Change this to <code>1080</code></li>
+                    </ul>
+                </li>
+                <li>Position the Browser Source on your stream.</li>
+            
+            </ol>
+            
+
+            <!-- Step 6 -->
+            <h3>Step 6: Add Widgets</h3>
+            <p>It's easier to copy widget URLs from the Zap Alerts page open in your web browser rather than through the OBS interact window, since the full browser is much easier to navigate.</p>
+            <ol>
+                <li>In your web browser, open the Zap Alerts settings panel. In the sidebar, under the <strong>Widgets</strong> section, click <strong>Widget Links</strong>.</li>
+                <li>You'll see a list of all available widgets, each with a description. Find the widget you want and click its <strong>Copy URL</strong> button - the URL is now on your clipboard.</li>
+                <li>Back in OBS, for each widget you want to add:
+                    <ol>
+                        <li>In the <strong>Sources</strong> panel, click the <strong>+</strong> button.</li>
+                        <li>Select <strong>Browser</strong>.</li>
+                        <li>Type a descriptive name (e.g. <code>Zap Counter</code>, <code>Leaderboard</code>, <code>Ticker</code>) and click <strong>OK</strong>.</li>
+                        <li>In the properties window, paste the copied URL into the <strong>URL</strong> field.</li>
+                        <li>Set <strong>Width</strong> and <strong>Height</strong> appropriate to the widget (see table below).</li>
+                        <li>Click <strong>OK</strong>.</li>
+                    </ol>
+                </li>
+                <li>Drag and resize each widget source in the OBS preview to position it where you want on your scene. <a href="#img-1-8" class="img-ref">(see Image 1.8)</a></li>
+                <li>Repeat for each widget you want to add.</li>
+            </ol>
+            
+            <div class="tip-box">
+                <p>The table below provides suggestions for what size to make each widget browser source.</p>
+                <p>This is just a guide and you can make each source any size you like.</p>
+                <p>Having a browser source that is bigger than you need is not a problem as the background will be transparent. A source that is too small may cut off content.</p>
+                <p>Customizing your widgets may mean you need a larger browser source or can get away with something smaller.</p>
+            </div>
+
+            <table class="size-table">
+                <thead>
+                    <tr><th>Widget</th><th>Copy Widget URL</th><th>Suggested Size</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Top Zap</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=topzap', this)">Copy</button></td><td>900 &times; 100</td></tr>
+                    <tr><td>Top Zapper</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=topzapper', this)">Copy</button></td><td>900 &times; 100</td></tr>
+                    <tr><td>Leaderboard</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=leaderboard', this)">Copy</button></td><td>400 &times; 500</td></tr>
+                    <tr><td>All Zappers</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=allzappers', this)">Copy</button></td><td>Varies greatly based on grid size</td></tr>
+                    <tr><td>Counter</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=counter', this)">Copy</button></td><td>600 &times; 100</td></tr>
+                    <tr><td>Ticker</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=ticker', this)">Copy</button></td><td>1920 &times; 60</td></tr>
+                    <tr><td>Zap Target</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=target', this)">Copy</button></td><td>400 &times; 120</td></tr>
+                    <tr><td>Zap Auction</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=auction', this)">Copy</button></td><td>450 &times; 650</td></tr>
+                    <tr><td>Zap Poll</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=poll', this)">Copy</button></td><td>750 &times; 750</td></tr>
+                    <tr><td>Screen Takeover</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=takeover', this)">Copy</button></td><td>1920 &times; 1080</td></tr>
+                    <tr><td>Hype Meter</td><td><button class="copy-btn" onclick="copyToClipboard('https://zapsonstream.com/widget?type=hypemeter', this)">Copy</button></td><td>500 &times; 60</td></tr>
+                </tbody>
+            </table>
+
+            <div class="guide-screenshot" id="img-1-8" onclick="openLightbox('assets/obs-guide/m1-many-widgets.png', 'OBS scene with multiple widget sources positioned on canvas')">
+                <img src="assets/obs-guide/m1-many-widgets.png" alt="OBS scene with multiple widget sources positioned on canvas" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 1.8:</strong> OBS scene with multiple widget sources (Counter, Leaderboard, Top Zapper, etc.) positioned on canvas</span>
+            </div>
+
+            <!-- Updating mid-stream -->
+            <h3>Updating Settings During a Stream</h3>
+            <p>To change any setting mid-stream, right-click your "Zap Alerts Settings" source in the <strong>Sources</strong> panel and click <strong>Interact</strong>. Make your changes in the interact window - they apply to all your other Zap Alerts sources and widgets automatically.</p>
+            <p>If a widget is not updating after changing some settings it may need to be manually refreshed. To do this right click on the widget browser source, click properties, then scroll down and click "Refresh cache of current page".</p>
+            <p>For example, you can start a Zap Poll, change alert tiers, or adjust widget settings without stopping your stream or using an external browser.</p>
+        </section>
+
+            </div>
+        </details>
+
+        <!-- ============================================================ -->
+        <!-- METHOD 2: Window Capture                                      -->
+        <!-- ============================================================ -->
+
+        <details class="method-accordion alt-border">
+            <summary>
+                <span class="method-badge alternative">Alternative</span>
+                <div class="summary-row">
+                    <h2>Method 2: Window Capture</h2>
+                    <span class="arrow">&#9654;</span>
+                </div>
+            </summary>
+            <div class="accordion-body">
+
+        <section class="guide-section method-alt">
+
+            <p><strong>When to use this method:</strong></p>
+            <ul>
+                <li>You need to frequently change settings during a stream</li>
+                <li>You're frequently using interactive features like Zap Polls or Zap Auctions</li>
+                <li>You want quick access to controls without using OBS's Interact window</li>
+            </ul>
+
+            <!-- Step 1 -->
+            <h3>Step 1: Configure Zap Alerts</h3>
+            <p>Open <a href="/app">Zap Alerts</a> in your web browser and set up your relays, accounts, alert tiers, and widgets (follow the same configuration instructions from Method 1, Step 1).</p>
+            <ul>
+                <li>In the sidebar, under <strong>System</strong>, click <strong>Global Settings</strong>.</li>
+                <li>Make sure the <strong>Transparent background</strong> checkbox is <strong>unchecked</strong>.</li>
+                <li>Set a <strong>chroma key color</strong> using the color picker - the default bright green (<code>#00FF00</code>) works well.</li>
+                <li>This green fills the background so OBS can remove it with a chroma key filter. <a href="#img-2-1" class="img-ref">(see Image 2.1)</a></li>
+            </ul>
+
+            <div class="guide-screenshot" id="img-2-1" onclick="openLightbox('assets/obs-guide/m2-chroma-settings.png', 'Global Settings with Transparent background unchecked and chroma key color selected')">
+                <img src="assets/obs-guide/m2-chroma-settings.png" alt="Global Settings with Transparent background unchecked and chroma key color selected" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 2.1:</strong> Global Settings with "Transparent background" unchecked and chroma key color selected</span>
+            </div>
+
+            <!-- Step 2 -->
+            <h3>Step 2: Add the Browser Window to OBS</h3>
+            <ol>
+                <li>Arrange your browser window so it shows the Zap Alerts page and close the settings panel.</li>
+                <li>In OBS, in the <strong>Sources</strong> panel, click the <strong>+</strong> button.</li>
+                <li>Select <strong>Window Capture</strong>.
+                    <div class="tip-box">
+                        <p>Note: You may not see the Window Capture option as some versions of OBS have this feature deprecated. If you still want to use the window capture you can find it under the Add Source Menu (+) > Deprecated > Window Capture. Versions of OBS that have deprecated this feature have new screen/window capture options such as the macOS Screen Capture source. This source works in much the same way as window capture. Just set the "Method" to "Window Capture" and select your source window.  </p>
+                    </div>
+                </li>
+                <li>In the properties window, find the <strong>Window</strong> dropdown and select your browser window (e.g. "Zap Alerts - Google Chrome"). <a href="#img-2-2" class="img-ref">(see Image 2.2)</a></li>
+                <li>Click <strong>OK</strong>.</li>
+                <li>Resize and position the source in the OBS preview to fit your scene.</li>
+            </ol>
+
+            <div class="guide-screenshot" id="img-2-2" onclick="openLightbox('assets/obs-guide/m2-window-capture-settings.png', 'Window Capture properties showing Method, Window selection, and Show cursor unchecked')">
+                <img src="assets/obs-guide/m2-window-capture-settings.png" alt="Window Capture properties showing Method, Window selection, and Show cursor unchecked" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 2.2:</strong> macOS Screen Capture properties showing Method, Window selection, and "Show cursor" unchecked.</span>
+            </div>
+
+            <!-- Step 3 -->
+            <h3>Step 3: Add a Chroma Key Filter</h3>
+            <ol>
+                <li>In the <strong>Sources</strong> panel, right-click on the Window Capture source you just added.</li>
+                <li>Click <strong>Filters</strong>. <a href="#img-2-3" class="img-ref">(see Image 2.3)</a></li>
+                <li>In the Filters window, at the bottom under "Effect Filters", click the <strong>+</strong> button.</li>
+                <li>Select <strong>Chroma Key</strong> from the list and click <strong>OK</strong>. <a href="#img-2-4" class="img-ref">(see Image 2.4)</a></li>
+                <li>Set the <strong>Key Color Type</strong> to <strong>Green</strong> (or <strong>Custom</strong> if you changed the chroma key color in Zap Alerts to something other than green).</li>
+            </ol>
+
+            <div class="guide-screenshot" id="img-2-3" onclick="openLightbox('assets/obs-guide/m2-access-filters.png', 'Right-clicking the source and selecting Filters')">
+                <img src="assets/obs-guide/m2-access-filters.png" alt="Right-clicking the source and selecting Filters" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 2.3:</strong> Right-clicking the source and selecting "Filters"</span>
+            </div>
+
+            <div class="guide-screenshot" id="img-2-4" onclick="openLightbox('assets/obs-guide/m2-obs-chroma-filter.png', 'Filters window with Chroma Key selected from the effect filters list')">
+                <img src="assets/obs-guide/m2-obs-chroma-filter.png" alt="Filters window with Chroma Key selected from the effect filters list" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 2.4:</strong> Filters window with + clicked, selecting "Chroma Key" from the list</span>
+            </div>
+
+            <!-- Step 4 -->
+            <h3>Step 4: Crop the Window</h3>
+            <p>Window Capture often includes browser UI elements like tabs, the address bar, and bookmarks bar. Use a crop filter to remove these from your stream. <a href="#img-2-5" class="img-ref">(see Image 2.5)</a></p>
+            <ol>
+                <li>Still in the <strong>Filters</strong> window, under "Effect Filters", click the <strong>+</strong> button again.</li>
+                <li>Select <strong>Crop/Pad</strong> from the list and click <strong>OK</strong>.</li>
+                <li>Increase the <strong>Top</strong> value to crop out the browser's tab bar and address bar - start around 80&ndash;120 pixels and adjust until the browser UI disappears.</li>
+                <li>Adjust <strong>Left</strong>, <strong>Right</strong>, and <strong>Bottom</strong> if needed to remove any other unwanted edges.</li>
+                <li>Click <strong>Close</strong> when you're satisfied with the result.</li>
+            </ol>
+
+            <div class="guide-screenshot" id="img-2-5" onclick="openLightbox('assets/obs-guide/m2-obs-crop-filter.png', 'Crop/Pad filter with Top set to 170, showing both Chroma Key and Crop filters applied')">
+                <img src="assets/obs-guide/m2-obs-crop-filter.png" alt="Crop/Pad filter with Top set to 170, showing both Chroma Key and Crop filters applied" loading="lazy">
+                <span class="img-caption"><strong class="img-label">Image 2.5:</strong> Crop/Pad filter with Top set to 170, showing both Chroma Key and Crop filters applied</span>
+            </div>
+
+            <!-- Step 5 -->
+            <h3>Step 5: Add Widgets</h3>
+            <ol>
+                <li>In the Zap Alerts settings panel in your browser, under the <strong>Widgets</strong> section in the sidebar, click <strong>Widget Links</strong>.</li>
+                <li>For each widget you want, click the <strong>Open Widget</strong> button - this opens the widget in a new browser window.</li>
+                <li>Back in OBS, for each widget window:
+                    <ol>
+                        <li>In the <strong>Sources</strong> panel, click the <strong>+</strong> button.</li>
+                        <li>Select <strong>Window Capture</strong>.</li>
+                        <li>In the <strong>Window</strong> dropdown, select the widget's browser window.</li>
+                        <li>Click <strong>OK</strong>.</li>
+                    </ol>
+                </li>
+                <li>Position and resize each widget source on your scene.</li>
+                <li>You may need to add a chroma key filter and a crop filter to each widget source as well, following the same steps as Steps 3 and 4.</li>
+            </ol>
+
+            <!-- Trade-offs -->
+            <h3>Trade-offs vs Browser Source</h3>
+            <div class="tradeoffs">
+                <div class="tradeoff-item tradeoff-pro">
+                    <span class="tradeoff-icon">+</span>
+                    <span>Easier to interact with live - just click on the browser window, no Interact window needed</span>
+                </div>
+                <div class="tradeoff-item tradeoff-pro">
+                    <span class="tradeoff-icon">+</span>
+                    <span>Great for mid-stream features like starting a Zap Poll or managing an auction</span>
+                </div>
+                <div class="tradeoff-item tradeoff-con">
+                    <span class="tradeoff-icon">&minus;</span>
+                    <span>Requires browser windows to stay open during your stream</span>
+                </div>
+                <div class="tradeoff-item tradeoff-con">
+                    <span class="tradeoff-icon">&minus;</span>
+                    <span>Chroma key removal is less clean than native transparent background (may have green fringing around edges)</span>
+                </div>
+                <div class="tradeoff-item tradeoff-con">
+                    <span class="tradeoff-icon">&minus;</span>
+                    <span>Risk of accidentally showing browser UI elements (tabs, address bar) on stream - use fullscreen or a minimal browser window</span>
+                </div>
+            </div>
+        </section>
+
+            </div>
+        </details>
+
+        <!-- Footer -->
+        <footer class="guide-footer">
+            <p>Built by <a href="https://primal.net/p/nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
+            <p><a href="mailto:contact@zapsonstream.com">contact@zapsonstream.com</a></p>
+        </footer>
+
+
+    </div>
+
+    <!-- Donation Toggle -->
+    <a class="donation-toggle" title="Support Development" href="javascript:void(0)">&#9889;</a>
+
+    <!-- Donation Modal -->
+    <div id="donation-modal" class="modal hidden">
+        <div class="modal-content donation-modal-content">
+            <div class="modal-header">
+                <h3>Support Development</h3>
+                <button class="modal-close" id="donation-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="donation-intro">If you found this tool valuable, consider sending a zap to support continued development!</p>
+
+                <div id="modal-donation-panel" class="modal-donation-panel">
+                    <div class="donation-amount-section">
+                        <label>
+                            Amount (sats):
+                            <input type="number" id="modal-donation-amount" value="5000" min="1" max="1000000">
+                        </label>
+                        <div class="quick-amounts">
+                            <button class="btn btn-small modal-quick-amount" data-amount="1000">1k</button>
+                            <button class="btn btn-small modal-quick-amount" data-amount="5000">5k</button>
+                            <button class="btn btn-small modal-quick-amount" data-amount="10000">10k</button>
+                            <button class="btn btn-small modal-quick-amount" data-amount="21000">21k</button>
+                            <button class="btn btn-small modal-quick-amount" data-amount="100000">100k</button>
+                            <button class="btn btn-small modal-quick-amount" data-amount="210000">210k</button>
+                        </div>
+                        <button class="btn btn-primary" id="modal-generate-invoice-btn">Generate Invoice</button>
+                    </div>
+
+                    <div id="modal-invoice-section" class="invoice-section hidden">
+                        <div id="modal-invoice-qr" class="invoice-qr"></div>
+                        <button class="btn" id="modal-copy-invoice-btn">Copy Invoice</button>
+                        <p class="invoice-hint">Scan QR code or copy invoice to pay</p>
+                        <button class="mark-paid-btn" id="modal-mark-paid-btn">I've Paid</button>
+                    </div>
+                    <input type="hidden" id="modal-invoice-text">
+
+                    <div id="modal-payment-success" class="payment-success hidden">
+                        <div class="success-icon">&#10003;</div>
+                        <h4>Thank You!</h4>
+                        <p>Your support means a lot and helps keep this project going!</p>
+                    </div>
+
+                    <div id="modal-invoice-error" class="invoice-error hidden"></div>
+                    <div id="modal-invoice-loading" class="invoice-loading hidden">Generating invoice...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox-overlay" id="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+        <img id="lightbox-img" src="" alt="">
+    </div>
+
+    <script>
+        function copyToClipboard(text, btn) {
+            navigator.clipboard.writeText(text).then(function() {
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(function() {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 1500);
+            });
+        }
+
+        function openLightbox(src, alt) {
+            var overlay = document.getElementById('lightbox');
+            var img = document.getElementById('lightbox-img');
+            img.src = src;
+            img.alt = alt || '';
+            overlay.classList.add('active');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeLightbox();
+        });
+    </script>
+    <script src="https://unpkg.com/nostr-tools@2.10.4/lib/nostr.bundle.js"></script>
+    <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/guide-donate.js"></script>
+</body>
+</html>
