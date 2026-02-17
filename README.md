@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/ZAicon.png" alt="Zap Alerts" width="120" />
-</p>
-
 <h1 align="center">Zap Alerts</h1>
 
 <p align="center">
