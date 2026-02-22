@@ -28,12 +28,33 @@ Access Zap Alerts at **[zapsonstream.com](https://zapsonstream.com)**.
 3. Add the browser source URLs to OBS
 4. Import your settings file
 
-Watch the **[quick start video here.](https://primal.net/e/nevent1qqs0yyputj245779c693gzdrg54w8gcvaxlh39tpveuxfsttncuvsrgxp0tsn)**
+Or download the OBS Scene collection to quickly add to OBS.
+Watch the **[quick start video here.](https://primal.net/e/nevent1qqs8fetmqvtaypslwlft5gq674p7tjs5gdjjht35n95zwa4929jqktq7eeckm)**
 
 
 
-## Author
+## LICENSE
 
-Built by **5t34k**
+Copyright (c) 2026 5t34k - npub1x5t34kxd79m657qcuwp4zrypy9t8t4e6yks5zapjvau29t0xvgaqakh2p2
 
-[Nostr profile](https://primal.net/p/nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6)
+Licensed under GNU Affero General Public License as stated in the [LICENSE](LICENSE):
+
+```text
+Copyright (c) 2026 5t34k - npub1x5t34kxd79m657qcuwp4zrypy9t8t4e6yks5zapjvau29t0xvgaqakh2p2
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more
+details.
+
+You should have received a copy of the GNU Affero General Public License along
+with this program. If not, see https://www.gnu.org/licenses/
+```
+
+
+
