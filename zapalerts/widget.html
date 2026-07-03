@@ -7,10 +7,10 @@
         default-src 'self';
         script-src 'self';
         style-src 'self' 'unsafe-inline';
-        img-src 'self' data: https:;
+        img-src 'self' data: blob: https:;
         connect-src 'self';
         font-src 'self';
-        media-src 'self' data: https:;
+        media-src 'self' data: blob: https:;
         object-src 'none';
         base-uri 'self';
         form-action 'self';
@@ -46,6 +46,11 @@
     <script src="js/purify.min.js"></script>
 
     <!-- Shared modules (no nostr-tools/nostr.js/profiles.js - widgets receive zap data from main app) -->
+    <script src="js/constants.js"></script>
+    <script src="js/exchange-rate.js"></script>
+    <script src="js/zap-event.js"></script>
+    <script src="js/tier-matcher.js"></script>
+    <script src="js/sync-bus.js"></script>
     <script src="js/config.js"></script>
     <script src="js/sanitize.js"></script>
     <script src="js/utils.js"></script>
@@ -54,10 +59,14 @@
     <script src="js/auction-state.js"></script>
     <script src="js/poll-state.js"></script>
     <script src="js/history.js"></script>
+    <script src="js/media-store.js"></script>
 
     <script src="js/audio-engine.js"></script>
 
-    <!-- Widget base (initialization + routing) -->
+    <!-- Widget helpers (WidgetBase class for widgets to extend) -->
+    <script src="js/widget-helpers.js"></script>
+
+    <!-- Widget runtime (initialization + routing) -->
     <script src="js/widget-base.js"></script>
 </body>
 </html>

@@ -88,7 +88,7 @@ const Sanitize = {
      */
     imageUrl(url) {
         if (typeof url !== 'string' || url.length === 0) return '';
-        if (url.length > 2048) return '';  // Sanity limit on URL length
+        if (url.length > CONSTANTS.MAX_IMAGE_URL_LENGTH) return '';
 
         try {
             const parsed = new URL(url);
@@ -125,7 +125,7 @@ const Sanitize = {
      * @param {number} expectedLength - Expected length (64 for pubkeys/events)
      * @returns {boolean} True if valid hex of expected length
      */
-    isValidHex(hex, expectedLength = 64) {
+    isValidHex(hex, expectedLength = CONSTANTS.HEX_PUBKEY_LENGTH) {
         if (typeof hex !== 'string') return false;
         const regex = new RegExp(`^[0-9a-f]{${expectedLength}}$`, 'i');
         return regex.test(hex);

@@ -10,7 +10,7 @@ const GuideDonate = {
     paymentCheckInterval: null,
 
     init() {
-        document.querySelector('.donation-toggle').addEventListener('click', () => this.open());
+        document.querySelectorAll('.donation-toggle, .donation-link').forEach(el => el.addEventListener('click', () => this.open()));
         document.getElementById('donation-modal-close').addEventListener('click', () => this.close());
         document.getElementById('donation-modal').addEventListener('click', (e) => {
             if (e.target.id === 'donation-modal') this.close();

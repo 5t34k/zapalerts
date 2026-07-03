@@ -1,0 +1,365 @@
+/* ── Reset & Base ──────────────────────────────────────────────── */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+    background-color: #0d0d0d;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background: linear-gradient(to bottom, #131519 0%, #0d0d0d 50%, #110e0c 100%);
+    color: #d0d4de;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 16px;
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+.import-container {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 40px);
+    position: relative;
+}
+
+/* ── Glow Orbs ────────────────────────────────────────────────── */
+
+.glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.glow-orb--cyan {
+    width: 400px;
+    height: 400px;
+    top: -80px;
+    left: -160px;
+    background: radial-gradient(circle, rgba(4, 203, 228, 0.06) 0%, transparent 70%);
+}
+
+.glow-orb--orange {
+    width: 300px;
+    height: 300px;
+    bottom: 60px;
+    right: -120px;
+    background: radial-gradient(circle, rgba(253, 115, 43, 0.04) 0%, transparent 70%);
+}
+
+/* ── Header / Branding ─────────────────────────────────────────── */
+
+.import-header {
+    text-align: center;
+    margin-bottom: 36px;
+    position: relative;
+    z-index: 1;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    opacity: 0.95;
+    transition: opacity 0.2s;
+}
+
+.brand:hover { opacity: 1; text-decoration: none; }
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-title {
+    font-family: Verdana, sans-serif;
+    font-weight: 700;
+    font-style: italic;
+    font-size: 34px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    text-align: center;
+    position: relative;
+    background: linear-gradient(to bottom, #04cbe4, #0094c6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand-title::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0; top: 0; width: 100%;
+    font-family: inherit; font-weight: inherit; font-style: inherit;
+    font-size: inherit; text-transform: inherit; letter-spacing: inherit;
+    line-height: inherit; text-align: inherit;
+    -webkit-text-stroke: 3px #111f2a;
+    -webkit-text-fill-color: transparent;
+    z-index: -1;
+}
+
+.brand-title::before {
+    content: attr(data-text);
+    position: absolute;
+    left: 1px; top: 3px; width: 100%;
+    font-family: inherit; font-weight: inherit; font-style: inherit;
+    font-size: inherit; text-transform: inherit; letter-spacing: inherit;
+    line-height: inherit; text-align: inherit;
+    color: #fd732b;
+    -webkit-text-fill-color: #fd732b;
+    z-index: -2;
+}
+
+.brand-slogan {
+    font-family: Impact, sans-serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.65em;
+    line-height: 1;
+    text-align: center;
+    margin-top: 3px;
+    color: #fd732b;
+}
+
+/* ── Page Title ────────────────────────────────────────────────── */
+
+.page-title {
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 1;
+}
+
+.page-title h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #e8eaf0;
+    margin-bottom: 8px;
+}
+
+.page-subtitle {
+    color: #8890a0;
+    font-size: 15px;
+}
+
+/* ── Import Cards ──────────────────────────────────────────────── */
+
+.import-card {
+    background: rgba(22, 22, 26, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 16px;
+    padding: 32px 28px;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+}
+
+.import-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e8eaf0;
+    margin-bottom: 12px;
+}
+
+.import-card p {
+    color: #9ca3b0;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+/* ── Bold labels ───────────────────────────────────────────────── */
+
+strong {
+    color: #e8eaf0;
+    font-weight: 600;
+}
+
+/* ── Download Button ───────────────────────────────────────────── */
+
+.btn-download {
+    display: inline-block;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #04cbe4 0%, #0094c6 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 12px rgba(4, 203, 228, 0.25);
+}
+
+.btn-download:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(4, 203, 228, 0.35);
+    text-decoration: none;
+}
+
+.btn-download:active {
+    transform: translateY(0);
+}
+
+.btn-download:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-download--orange {
+    background: linear-gradient(135deg, #ff9a44 0%, #fd732b 35%, #e55a14 100%);
+    box-shadow: 0 2px 12px rgba(253, 115, 43, 0.25);
+}
+
+.btn-download--orange:hover {
+    box-shadow: 0 4px 20px rgba(253, 115, 43, 0.35);
+}
+
+/* ── Input ─────────────────────────────────────────────────────── */
+
+.input-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e8eaf0;
+    margin-bottom: 8px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group input[type="text"] {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #111f2a;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.3);
+    color: #eef0f4;
+    font-size: 14px;
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-group input[type="text"]::placeholder {
+    color: #5a6070;
+}
+
+.input-group input[type="text"]:focus {
+    outline: none;
+    border-color: rgba(4, 203, 228, 0.45);
+    box-shadow: 0 0 0 3px rgba(4, 203, 228, 0.08);
+}
+
+/* ── Error Message ─────────────────────────────────────────────── */
+
+.input-error {
+    color: #fd732b;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ── Links ─────────────────────────────────────────────────────── */
+
+a {
+    color: #04cbe4;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* ── Footer ────────────────────────────────────────────────────── */
+
+.import-footer {
+    text-align: center;
+    padding: 28px 0 8px;
+    margin-top: auto;
+    position: relative;
+    z-index: 1;
+}
+
+.import-footer p {
+    font-size: 11px;
+    color: #5a6070;
+    letter-spacing: 0.3px;
+    margin-bottom: 0;
+}
+
+.import-footer strong {
+    font-weight: 600;
+    color: #7a8090;
+}
+
+/* ── Responsive ────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+    .brand-title {
+        font-size: 28px;
+    }
+
+    .brand-slogan {
+        font-size: 15px;
+    }
+
+    .page-title h1 {
+        font-size: 24px;
+    }
+
+    .import-card {
+        padding: 24px 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 16px 12px 12px;
+    }
+
+    .brand-title {
+        font-size: 24px;
+    }
+
+    .brand-slogan {
+        font-size: 13px;
+        letter-spacing: 0.5em;
+    }
+
+    .page-title h1 {
+        font-size: 20px;
+    }
+
+    .import-card {
+        padding: 20px 16px;
+        border-radius: 12px;
+    }
+
+    .import-card h2 {
+        font-size: 18px;
+    }
+
+    .btn-download {
+        width: 100%;
+        text-align: center;
+    }
+}

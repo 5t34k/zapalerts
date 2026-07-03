@@ -1,12 +1,47 @@
 /**
  * Nostr profile fetching and caching
+ * LRU in-memory cache + IndexedDB persistence
  */
 
+/**
+ * Simple LRU cache using Map insertion order.
+ * Delete + re-set on access moves entry to end (most recent).
+ * Evicts oldest when at capacity.
+ */
+class LRUCache {
+    constructor(maxSize = 500) {
+        this._map = new Map();
+        this._maxSize = maxSize;
+    }
+    get(key) {
+        if (!this._map.has(key)) return undefined;
+        const value = this._map.get(key);
+        // Move to end (most recently used)
+        this._map.delete(key);
+        this._map.set(key, value);
+        return value;
+    }
+    set(key, value) {
+        if (this._map.has(key)) this._map.delete(key);
+        this._map.set(key, value);
+        // Evict oldest if over capacity
+        if (this._map.size > this._maxSize) {
+            const oldest = this._map.keys().next().value;
+            this._map.delete(oldest);
+        }
+    }
+    has(key) { return this._map.has(key); }
+    delete(key) { return this._map.delete(key); }
+    clear() { this._map.clear(); }
+    get size() { return this._map.size; }
+    entries() { return this._map.entries(); }
+}
+
 const Profiles = {
-    cache: new Map(),
+    cache: new LRUCache(500),
     pendingRequests: new Map(),
-    CACHE_DURATION: 30 * 60 * 1000, // 30 minutes
-    FALLBACK_CACHE_DURATION: 2 * 60 * 1000, // 2 minutes for fallbacks (retry sooner)
+    CACHE_DURATION: CONSTANTS.PROFILE_CACHE_DURATION,
+    FALLBACK_CACHE_DURATION: CONSTANTS.PROFILE_FALLBACK_CACHE_DURATION,
 
     /**
      * Get a profile from cache or fetch it
@@ -15,21 +50,36 @@ const Profiles = {
      * @param {string[]} relays - Array of relay URLs to query
      */
     async get(pubkey, relayPool, relays) {
-        // Check cache first
+        // 1. Check in-memory LRU
         const cached = this.cache.get(pubkey);
         if (cached) {
             const cacheDuration = cached.isFallback ? this.FALLBACK_CACHE_DURATION : this.CACHE_DURATION;
             if (Date.now() - cached.fetchedAt < cacheDuration) {
                 return cached;
             }
+            // Stale in LRU — return it, refresh in background
+            this._refreshInBackground(pubkey, relayPool, relays);
+            return cached;
         }
 
-        // Check if there's already a pending request
+        // 2. Check IndexedDB
+        const idbProfile = await this._loadFromIDB(pubkey);
+        if (idbProfile) {
+            this.cache.set(pubkey, idbProfile);
+            const cacheDuration = idbProfile.isFallback ? this.FALLBACK_CACHE_DURATION : this.CACHE_DURATION;
+            if (Date.now() - idbProfile.fetchedAt < cacheDuration) {
+                return idbProfile;
+            }
+            // Stale in IDB — return it, refresh in background
+            this._refreshInBackground(pubkey, relayPool, relays);
+            return idbProfile;
+        }
+
+        // 3. Fetch from relays
         if (this.pendingRequests.has(pubkey)) {
             return this.pendingRequests.get(pubkey);
         }
 
-        // Fetch from relays
         const fetchPromise = this.fetchProfile(pubkey, relayPool, relays);
         this.pendingRequests.set(pubkey, fetchPromise);
 
@@ -41,6 +91,18 @@ const Profiles = {
             this.pendingRequests.delete(pubkey);
             throw error;
         }
+    },
+
+    /**
+     * Refresh a profile in the background (non-blocking)
+     */
+    _refreshInBackground(pubkey, relayPool, relays) {
+        if (this.pendingRequests.has(pubkey)) return;
+        const fetchPromise = this.fetchProfile(pubkey, relayPool, relays);
+        this.pendingRequests.set(pubkey, fetchPromise);
+        fetchPromise
+            .then(() => this.pendingRequests.delete(pubkey))
+            .catch(() => this.pendingRequests.delete(pubkey));
     },
 
     /**
@@ -73,11 +135,12 @@ const Profiles = {
                 if (sub) sub.close();
                 const profile = bestProfile || this.createFallbackProfile(pubkey);
                 this.cache.set(pubkey, profile);
+                this._saveToIDB(profile);
                 resolve(profile);
             };
 
             // Overall timeout - 8 seconds max (hard limit)
-            const timeout = setTimeout(() => finalize('timeout'), 8000);
+            const timeout = setTimeout(() => finalize('timeout'), CONSTANTS.PROFILE_FETCH_TIMEOUT);
 
             try {
                 sub = relayPool.subscribeMany(
@@ -110,7 +173,7 @@ const Profiles = {
                                 graceTimeout = setTimeout(() => {
                                     clearTimeout(timeout);
                                     finalize('first-eose-grace');
-                                }, 2000);
+                                }, CONSTANTS.PROFILE_EOSE_GRACE_PERIOD);
                             }
                         }
                     }
@@ -192,12 +255,57 @@ const Profiles = {
      */
     cleanupCache() {
         const now = Date.now();
+        const expired = [];
         for (const [pubkey, profile] of this.cache.entries()) {
             const duration = profile.isFallback ? this.FALLBACK_CACHE_DURATION : this.CACHE_DURATION;
             if (now - profile.fetchedAt >= duration) {
-                this.cache.delete(pubkey);
+                expired.push(pubkey);
             }
         }
+        for (const key of expired) {
+            this.cache.delete(key);
+        }
+    },
+
+    // ── IndexedDB persistence ────────────────────────────────────────
+
+    /**
+     * Load a profile from IndexedDB
+     */
+    async _loadFromIDB(pubkey) {
+        const db = History.db;
+        if (!db) return null;
+        try {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction([History.PROFILES_STORE], 'readonly');
+                const store = tx.objectStore(History.PROFILES_STORE);
+                const request = store.get(pubkey);
+                request.onsuccess = () => resolve(request.result || null);
+                request.onerror = () => { console.warn('IDB profile load error:', request.error); resolve(null); };
+            });
+        } catch (e) { console.warn('IDB profile load failed:', e); return null; }
+    },
+
+    /**
+     * Save a profile to IndexedDB
+     */
+    _saveToIDB(profile) {
+        const db = History.db;
+        if (!db) return;
+        try {
+            const record = {
+                pubkey: profile.pubkey,
+                name: profile.name,
+                displayName: profile.displayName,
+                picture: profile.picture,
+                nip05: profile.nip05,
+                fetchedAt: profile.fetchedAt,
+                isFallback: profile.isFallback || false
+            };
+            const tx = db.transaction([History.PROFILES_STORE], 'readwrite');
+            const store = tx.objectStore(History.PROFILES_STORE);
+            store.put(record);
+        } catch (e) { console.warn('IDB profile save failed:', e); }
     }
 };
 

@@ -2,30 +2,14 @@
  * Leaderboard Widget - Ranked list of top zappers by cumulative sats
  */
 
-const LeaderboardWidget = {
-    container: null,
-    settings: null,
-    streamStartTime: null,
-    zapperTotals: new Map(), // pubkey → { name, picture, totalSats }
-    headerEl: null,
-    listEl: null,
+class LeaderboardWidget extends WidgetBase {
+    constructor() {
+        super('leaderboard');
+        this.initZapperTotals();
+        this.headerEl = null;
+        this.listEl = null;
+    }
 
-    /**
-     * Initialize the widget
-     */
-    async init({ container, settings, streamStartTime }) {
-        this.container = container;
-        this.settings = settings.widgets?.leaderboard || {};
-        this.streamStartTime = streamStartTime;
-
-        this.buildUI();
-        await this.loadHistoricalData();
-        this.render();
-    },
-
-    /**
-     * Build the widget DOM
-     */
     buildUI() {
         const style = this.settings.style || {};
 
@@ -61,78 +45,26 @@ const LeaderboardWidget = {
         this.listEl.style.width = '100%';
         this.listEl.style.maxWidth = '600px';
         this.container.appendChild(this.listEl);
-    },
+    }
 
-    /**
-     * Load historical data
-     */
-    async loadHistoricalData() {
-        try {
-            const since = this.streamStartTime || 0;
-            const recentZaps = await History.getRecentZaps(10000);
-            const filtered = since > 0
-                ? recentZaps.filter(z => z.timestamp >= since)
-                : recentZaps;
-
-            this.zapperTotals.clear();
-            for (const zap of filtered) {
-                if (!zap.senderPubkey) continue;
-                const existing = this.zapperTotals.get(zap.senderPubkey);
-                if (existing) {
-                    existing.totalSats += zap.amountSats || 0;
-                    if (zap.senderName) existing.name = zap.senderName;
-                    if (zap.senderPicture) existing.picture = zap.senderPicture;
-                } else {
-                    this.zapperTotals.set(zap.senderPubkey, {
-                        name: zap.senderName || 'Anonymous',
-                        picture: zap.senderPicture || null,
-                        totalSats: zap.amountSats || 0
-                    });
-                }
-            }
-        } catch (error) {
-            console.error('Failed to load historical data:', error);
+    processHistoricalData(zaps) {
+        this.zapperTotals.clear();
+        for (const zap of zaps) {
+            this.updateZapperTotal(zap);
         }
-    },
+    }
 
-    /**
-     * Handle incoming zap
-     */
     onZap(zapData) {
-        if (this.streamStartTime && zapData.timestamp < this.streamStartTime) return;
+        if (!this.isInStreamWindow(zapData)) return;
         if (!zapData.senderPubkey) return;
 
-        const existing = this.zapperTotals.get(zapData.senderPubkey);
-        if (existing) {
-            existing.totalSats += zapData.amountSats || 0;
-            if (zapData.senderName) existing.name = zapData.senderName;
-            if (zapData.senderProfile?.picture) existing.picture = zapData.senderProfile.picture;
-        } else {
-            this.zapperTotals.set(zapData.senderPubkey, {
-                name: zapData.senderName || 'Anonymous',
-                picture: zapData.senderProfile?.picture || null,
-                totalSats: zapData.amountSats || 0
-            });
-        }
-
+        this.updateZapperTotal(zapData);
         this.render();
-    },
+    }
 
-    /**
-     * Get sorted leaderboard entries
-     */
-    getLeaderboard() {
-        const positions = this.settings.positions || 5;
-        return [...this.zapperTotals.values()]
-            .sort((a, b) => b.totalSats - a.totalSats)
-            .slice(0, positions);
-    },
-
-    /**
-     * Render the leaderboard
-     */
     render() {
-        const entries = this.getLeaderboard();
+        const positions = this.settings.positions || 5;
+        const entries = this.getSortedZappers(positions);
         const style = this.settings.style || {};
         const showPictures = this.settings.showProfilePictures !== false;
         const showAmounts = this.settings.showAmounts !== false;
@@ -172,7 +104,7 @@ const LeaderboardWidget = {
 
             // Amount
             if (showAmounts) {
-                html += `<span style="color:${amountColor};font-weight:bold;white-space:nowrap">${Utils.formatSats(entry.totalSats)} sats</span>`;
+                html += `<span style="color:${amountColor};font-weight:bold;white-space:nowrap">${this.formatDisplayAmount(entry.totalSats, entry.totalFiat)}</span>`;
             }
 
             html += '</div>';
@@ -183,11 +115,11 @@ const LeaderboardWidget = {
             ALLOWED_ATTR: ['style', 'class', 'src', 'alt', 'onerror', 'referrerpolicy']
         });
     }
-};
+}
 
-// Register with widget base
-if (window.WidgetBase) {
-    WidgetBase.registerWidget(LeaderboardWidget);
+// Register with widget runtime
+if (window.WidgetRuntime) {
+    WidgetRuntime.registerWidget(new LeaderboardWidget());
 }
 
 window.LeaderboardWidget = LeaderboardWidget;

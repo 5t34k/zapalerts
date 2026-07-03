@@ -2,33 +2,17 @@
  * Counter Widget - Running total of sats received this stream
  */
 
-const CounterWidget = {
-    container: null,
-    settings: null,
-    streamStartTime: null,
-    totalSats: 0,
-    zapCount: 0,
-    displayedSats: 0,
-    animationFrame: null,
+class CounterWidget extends WidgetBase {
+    constructor() {
+        super('counter');
+        this.totalSats = 0;
+        this.totalFiat = 0;
+        this.zapCount = 0;
+        this.displayedSats = 0;
+        this.displayedFiat = 0;
+        this.animationFrame = null;
+    }
 
-    /**
-     * Initialize the counter widget
-     */
-    async init({ container, settings, streamStartTime }) {
-        this.container = container;
-        this.settings = settings.widgets?.counter || {};
-        this.streamStartTime = streamStartTime;
-
-        this.buildUI();
-
-        // Load historical data from IndexedDB
-        await this.loadHistoricalData();
-        this.render();
-    },
-
-    /**
-     * Build the widget DOM
-     */
     buildUI() {
         const style = this.settings.style || {};
 
@@ -49,50 +33,36 @@ const CounterWidget = {
         this.textEl.style.whiteSpace = 'nowrap';
 
         this.container.appendChild(this.textEl);
-    },
+    }
 
-    /**
-     * Load historical totals from IndexedDB
-     */
-    async loadHistoricalData() {
-        try {
-            const since = this.streamStartTime || 0;
-            const recentZaps = await History.getRecentZaps(10000);
-            const filtered = since > 0
-                ? recentZaps.filter(z => z.timestamp >= since)
-                : recentZaps;
-
-            this.totalSats = 0;
-            this.zapCount = 0;
-            for (const zap of filtered) {
-                this.totalSats += zap.amountSats || 0;
-                this.zapCount++;
-            }
-            this.displayedSats = this.totalSats;
-        } catch (error) {
-            console.error('Failed to load historical data:', error);
+    processHistoricalData(zaps) {
+        this.totalSats = 0;
+        this.totalFiat = 0;
+        this.zapCount = 0;
+        for (const zap of zaps) {
+            this.totalSats += zap.amountSats || 0;
+            this.totalFiat += this.getZapFiatAmount(zap);
+            this.zapCount++;
         }
-    },
+        this.displayedSats = this.totalSats;
+        this.displayedFiat = this.totalFiat;
+    }
 
-    /**
-     * Handle incoming zap
-     */
     onZap(zapData) {
-        // Only count zaps from after stream start
-        if (this.streamStartTime && zapData.timestamp < this.streamStartTime) {
-            return;
-        }
+        if (!this.isInStreamWindow(zapData)) return;
 
         this.totalSats += zapData.amountSats || 0;
+        this.totalFiat += this.getZapFiatAmount(zapData);
         this.zapCount++;
 
         if (this.settings.countAnimation) {
             this.animateCount();
         } else {
             this.displayedSats = this.totalSats;
+            this.displayedFiat = this.totalFiat;
             this.render();
         }
-    },
+    }
 
     /**
      * Animate the counter counting up to the new total
@@ -102,8 +72,10 @@ const CounterWidget = {
             cancelAnimationFrame(this.animationFrame);
         }
 
-        const start = this.displayedSats;
-        const end = this.totalSats;
+        const startSats = this.displayedSats;
+        const endSats = this.totalSats;
+        const startFiat = this.displayedFiat;
+        const endFiat = this.totalFiat;
         const duration = this.settings.animationDuration || 1000;
         const startTime = performance.now();
 
@@ -113,34 +85,33 @@ const CounterWidget = {
             // Ease out cubic
             const eased = 1 - Math.pow(1 - progress, 3);
 
-            this.displayedSats = Math.round(start + (end - start) * eased);
+            this.displayedSats = Math.round(startSats + (endSats - startSats) * eased);
+            this.displayedFiat = startFiat + (endFiat - startFiat) * eased;
             this.render();
 
             if (progress < 1) {
                 this.animationFrame = requestAnimationFrame(step);
             } else {
-                this.displayedSats = end;
+                this.displayedSats = endSats;
+                this.displayedFiat = endFiat;
                 this.render();
                 this.animationFrame = null;
             }
         };
 
         this.animationFrame = requestAnimationFrame(step);
-    },
+    }
 
-    /**
-     * Render the counter display
-     */
     render() {
         const style = this.settings.style || {};
         const amountColor = style.amountColor || '#FFD700';
-        const formattedAmount = `<span style="color:${amountColor}">${Utils.formatSats(this.displayedSats)}</span>`;
+        const formattedAmount = `<span style="color:${amountColor}">${this.formatDisplayAmount(this.displayedSats, this.displayedFiat)}</span>`;
 
         let template;
         if (this.settings.showZapCount) {
-            template = this.settings.countTemplate || '{amount} sats ({count} zaps)';
+            template = this.settings.countTemplate || '{amount} ({count} zaps)';
         } else {
-            template = this.settings.textTemplate || 'Total: {amount} sats';
+            template = this.settings.textTemplate || 'Total: {amount}';
         }
 
         const text = template
@@ -152,11 +123,11 @@ const CounterWidget = {
             ALLOWED_ATTR: ['style']
         });
     }
-};
+}
 
-// Register with widget base
-if (window.WidgetBase) {
-    WidgetBase.registerWidget(CounterWidget);
+// Register with widget runtime
+if (window.WidgetRuntime) {
+    WidgetRuntime.registerWidget(new CounterWidget());
 }
 
 window.CounterWidget = CounterWidget;

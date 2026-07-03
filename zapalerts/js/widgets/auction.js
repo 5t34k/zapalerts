@@ -401,7 +401,7 @@ const AuctionWidget = {
 
             // Amount
             if (showAmounts) {
-                html += `<span style="color:${amountColor};font-weight:bold;white-space:nowrap">${Utils.formatSats(entry.totalSats)} sats</span>`;
+                html += `<span style="color:${amountColor};font-weight:bold;white-space:nowrap">${Utils.formatAmount(entry.totalSats, null, (window._widgetCurrencySettings || {}).displayCurrency || 'sats')}</span>`;
             }
 
             html += '</div>';
@@ -437,9 +437,10 @@ const AuctionWidget = {
             return;
         }
 
-        const template = this.settings.winnerTemplate || '{winner} wins with {amount} sats!';
+        const template = this.settings.winnerTemplate || '{winner} wins with {amount}!';
         const winnerName = Utils.escapeHtml(winner.name);
-        const amountFormatted = Utils.formatSats(winner.amount);
+        const currency = (window._widgetCurrencySettings || {}).displayCurrency || 'sats';
+        const amountFormatted = Utils.formatAmount(winner.amount, null, currency);
         const nameColor = style.nameColor || '#00BFFF';
         const amountColor = style.amountColor || '#FFD700';
 
@@ -466,9 +467,9 @@ const AuctionWidget = {
     }
 };
 
-// Register with widget base
-if (window.WidgetBase) {
-    WidgetBase.registerWidget(AuctionWidget);
+// Register with widget runtime
+if (window.WidgetRuntime) {
+    WidgetRuntime.registerWidget(AuctionWidget);
 }
 
 window.AuctionWidget = AuctionWidget;

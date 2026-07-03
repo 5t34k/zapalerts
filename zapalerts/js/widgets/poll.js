@@ -377,7 +377,7 @@ const PollWidget = {
             // Option name
             html += `<span style="color:${optNameColor};font-size:${fontSize}px;font-weight:${style.fontWeight || 'bold'};flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${Utils.escapeHtml(option.name)}${isWinner ? ' <span style="color:#FFD700;font-size:' + (fontSize + 4) + 'px">WINNER!</span>' : ''}</span>`;
             // Vote count
-            html += `<span style="color:${voteColor};font-size:${fontSize - 2}px;flex-shrink:0;white-space:nowrap">${Utils.formatSats(option.votes)} sats</span>`;
+            html += `<span style="color:${voteColor};font-size:${fontSize - 2}px;flex-shrink:0;white-space:nowrap">${Utils.formatAmount(option.votes, null, (window._widgetCurrencySettings || {}).displayCurrency || 'sats')}</span>`;
             html += `</div>`;
 
             // Bar track + fill
@@ -442,10 +442,11 @@ const PollWidget = {
         // Winner announcement
         if (winnerIdx >= 0) {
             const winner = options[winnerIdx];
-            const template = this.settings.winnerTemplate || '{option} wins with {votes} sats!';
+            const template = this.settings.winnerTemplate || '{option} wins with {votes}!';
+            const currency = (window._widgetCurrencySettings || {}).displayCurrency || 'sats';
             const winnerText = template
                 .replace('{option}', winner.name)
-                .replace('{votes}', Utils.formatSats(winner.votes));
+                .replace('{votes}', Utils.formatAmount(winner.votes, null, currency));
 
             this.winnerEl.style.display = 'block';
             this.winnerEl.style.fontFamily = style.fontFamily || 'Arial, sans-serif';
@@ -473,9 +474,9 @@ const PollWidget = {
     }
 };
 
-// Register with widget base
-if (window.WidgetBase) {
-    WidgetBase.registerWidget(PollWidget);
+// Register with widget runtime
+if (window.WidgetRuntime) {
+    WidgetRuntime.registerWidget(PollWidget);
 }
 
 window.PollWidget = PollWidget;

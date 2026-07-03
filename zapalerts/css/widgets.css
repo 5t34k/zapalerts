@@ -1,7 +1,7 @@
 /* Shared widget styles */
 
 .widget-body {
-    background: var(--chroma-key, #00FF00);
+    background: var(--chroma-key, transparent);
     margin: 0;
     padding: 0;
     overflow: hidden;

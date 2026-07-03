@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Started with Zap Alerts - Bitcoin Lightning Stream Alerts for OBS</title>
+    <meta name="description" content="Set up Zap Alerts in minutes. Import a pre-built OBS scene collection or configure manually - customizable Bitcoin Lightning stream alerts with zero fees.">
+    <link rel="canonical" href="https://zapsonstream.com/setup">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zapsonstream.com/setup">
+    <meta property="og:title" content="Get Started with Zap Alerts - Bitcoin Lightning Stream Alerts for OBS">
+    <meta property="og:description" content="Set up Zap Alerts in minutes. Import a pre-built OBS scene collection or configure manually.">
+    <meta property="og:image" content="assets/ZAicon.png">
+    <meta property="og:site_name" content="Zap Alerts">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Get Started with Zap Alerts - Bitcoin Lightning Stream Alerts for OBS">
+    <meta name="twitter:description" content="Set up Zap Alerts in minutes. Import a pre-built OBS scene collection or configure manually.">
+    <link rel="icon" type="image/png" href="assets/ZAicon.png">
+    <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────── -->
+
+<header class="site-header scrolled">
+    <div class="container">
+        <a href="/" class="header-brand">
+            <img src="assets/ZAicon.png" alt="Zap Alerts" class="header-icon">
+            <span class="header-title" data-text="Zap Alerts">Zap Alerts</span>
+        </a>
+        <nav class="header-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+        </nav>
+        <a href="/setup" class="btn-header-cta active">Get Started</a>
+        <button class="nav-toggle" aria-label="Toggle navigation">
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <nav class="mobile-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+            <a href="/setup" class="active">Get Started</a>
+        </nav>
+    </div>
+</header>
+
+<!-- ── Hero ────────────────────────────────────────────────────────── -->
+
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-hero-title reveal">Up and Running in Minutes</h1>
+        <p class="page-hero-subtitle reveal">Pick the path that works for you. Either way, you'll be live with Bitcoin Lightning alerts on your stream in no time.</p>
+    </div>
+</section>
+
+<!-- ── Two Paths ──────────────────────────────────────────────────── -->
+
+<section class="section">
+    <div class="container">
+        <div class="path-grid">
+
+            <!-- Path A: OBS Import -->
+            <div class="path-card path-card--featured glass-card reveal">
+                <div class="path-card-header">
+                    <div class="feature-badge--orange feature-badge">Recommended</div>
+                    <h2>Fastest Way</h2>
+                    <p class="path-card-desc">Download a pre-built OBS scene collection with all browser sources and widgets already configured.</p>
+                </div>
+
+                <div class="path-steps">
+                    <div class="path-step">
+                        <div class="path-step-num">1</div>
+                        <div>
+                            <strong>Download Config File</strong>
+                            <p>Grab the OBS scene collection file and text file of npub/event</p>
+                        </div>
+                    </div>
+                    <div class="path-step">
+                        <div class="path-step-num">2</div>
+                        <div>
+                            <strong>Import into OBS</strong>
+                            <p>Scene Collection &gt; Import in OBS &gt; Then activate imported scene</p>
+                        </div>
+                    </div>
+                    <div class="path-step">
+                        <div class="path-step-num">3</div>
+                        <div>
+                            <strong>Add your monitoring target</strong>
+                            <p>Right-click the settings source and select Interact, then click Accounts &gt; Import from file and select the npub/event text file you downloaded</p>
+                        </div>
+                    </div>
+                    <div class="path-step">
+                        <div class="path-step-num">4</div>
+                        <div>
+                            <strong>Customize</strong>
+                            <p>Right-click the settings source and select Interact to customize your widgets and alerts</p>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="/obsimport" class="btn-primary path-card-cta">Get OBS Import Files</a>
+                <a href="/guide" class="btn-secondary btn-secondary--orange path-card-cta">Watch Video Guide</a>
+            </div>
+
+            <!-- Path B: Manual Setup -->
+            <div class="path-card glass-card reveal">
+                <div class="path-card-header">
+                    <div class="feature-badge">Manual</div>
+                    <h2>Build It Yourself</h2>
+                    <p class="path-card-desc">Open the app in your browser, customize everything to your liking, then copy browser source URLs into OBS. Settings configured in your browser need to be exported and imported into OBS.</p>
+                </div>
+
+                <div class="path-steps">
+                    <div class="path-step">
+                        <div class="path-step-num">1</div>
+                        <div>
+                            <strong>Open App in Browser</strong>
+                            <p>Paste your npub and start configuring</p>
+                        </div>
+                    </div>
+                    <div class="path-step">
+                        <div class="path-step-num">2</div>
+                        <div>
+                            <strong>Customize</strong>
+                            <p>Set up alert tiers, widgets, TTS, and effects</p>
+                        </div>
+                    </div>
+                    <div class="path-step">
+                        <div class="path-step-num">3</div>
+                        <div>
+                            <strong>Export settings</strong>
+                            <p>Under Setup &gt; Global Settings &gt; Export Settings</p>
+                        </div>
+                    </div>
+                    <div class="path-step">
+                        <div class="path-step-num">4</div>
+                        <div>
+                            <strong>Add OBS settings source</strong>
+                            <p>Add the main app URL as an OBS browser source set to 600x600</p>
+                        </div>
+                    </div>
+                    <div class="path-step">
+                        <div class="path-step-num">5</div>
+                        <div>
+                            <strong>Import Settings</strong>
+                            <p>Right-click the settings source and select Interact, then click import settings at the top to import your settings file</p>
+                        </div>
+                    </div>
+                    <div class="path-step">
+                        <div class="path-step-num">6</div>
+                        <div>
+                            <strong>Add Alerts and Widgets</strong>
+                            <p>Add a browser source with the correct URL and size for each alert or widget you want to use</p>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="/app" class="btn-secondary path-card-cta">Open App in Browser</a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── New to Nostr? ──────────────────────────────────────────────── -->
+
+<section class="section section--glow-top">
+    <div class="container">
+        <h2 class="section-heading section-heading--no-line reveal"><span class="gradient-text">New to Nostr?</span></h2>
+
+        <p class="explainer-intro reveal">
+            Don't have a Nostr account yet? You can create one in about two minutes. All you need is a Nostr client and a Lightning wallet.
+        </p>
+
+        <div class="nostr-grid reveal-stagger">
+            <div class="glass-card nostr-card reveal">
+                <h3>Get a Nostr Identity</h3>
+                <p>Sign up on a Nostr client to get your public key (npub). That's the only thing Zap Alerts needs to connect to your profile.</p>
+                <div class="nostr-links">
+                    <strong>Recommended clients:</strong>
+                    <ul>
+                        <li><a href="https://primal.net" target="_blank" rel="noopener noreferrer">Primal</a> &#xb7; Web, iOS & Android</li>
+                        <li><a href="https://nostrapps.com/#microblogging#all" target="_blank" rel="noopener noreferrer">More clients</a> &#xb7; Browse many available Nostr apps</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="glass-card nostr-card reveal">
+                <h3>Get a Lightning Wallet</h3>
+                <p>To receive zaps, you need a Lightning-enabled wallet linked to your Nostr profile. Most Nostr clients walk you through this.</p>
+                <div class="nostr-links">
+                    <strong>Popular wallets:</strong>
+                    <ul>
+                        <li><a href="https://www.walletofsatoshi.com" target="_blank" rel="noopener noreferrer">Wallet of Satoshi</a> &#xb7; Easiest to start</li>
+                        <li><a href="https://zeusln.com" target="_blank" rel="noopener noreferrer">Zeus</a> &#xb7; Self-custodial, ecash and full node support</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Need More Help? ────────────────────────────────────────────── -->
+
+<section class="bottom-cta reveal">
+    <div class="glow-orb glow-orb--cta-orange"></div>
+    <div class="glow-orb glow-orb--cta-cyan"></div>
+    <h2>Need More Help?</h2>
+    <p class="subtitle">Check out the detailed guides, video tutorials, and FAQ.</p>
+    <a href="/guide" class="btn-primary">Help & Tutorials</a>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────────────── -->
+
+<footer class="site-footer">
+    <nav class="footer-nav">
+        <span class="footer-nav-group">
+            <a href="/">Home</a>
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+        </span>
+        <span class="footer-nav-group">
+            <a href="/setup">Setup</a>
+            <a href="/guide">Guide</a>
+        </span>
+    </nav>
+    <p>Built by <a href="https://nostrgate.com/#nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
+    <p><a href="mailto:contact@zapsonstream.com">contact@zapsonstream.com</a></p>
+</footer>
+
+<!-- ── JS ──────────────────────────────────────────────────────────── -->
+
+<script>
+    // Mobile nav toggle
+    const navToggle = document.querySelector('.nav-toggle');
+    const mobileNav = document.querySelector('.mobile-nav');
+    if (navToggle && mobileNav) {
+        navToggle.addEventListener('click', () => {
+            navToggle.classList.toggle('open');
+            mobileNav.classList.toggle('open');
+        });
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

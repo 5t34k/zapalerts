@@ -3,7 +3,7 @@
  * Receives zap data from the main app via localStorage storage event (single source of truth)
  */
 
-const WidgetBase = {
+const WidgetRuntime = {
     settings: null,
     widgetType: null,
     widget: null,
@@ -63,6 +63,39 @@ const WidgetBase = {
                           /OBS/i.test(navigator.userAgent);
             AudioEngine.init(isOBS);
 
+            // Takeover widget plays sounds — needs audio activation in browsers
+            if (!isOBS && this.widgetType === 'takeover' &&
+                AudioEngine.ctx && AudioEngine.ctx.state === 'suspended') {
+                this._showAudioActivation();
+            }
+
+            // Propagate currency settings to widget pages
+            window._widgetCurrencySettings = this.settings.currency || {};
+            const displayCurrency = window._widgetCurrencySettings.displayCurrency || 'sats';
+            if (displayCurrency !== 'sats') {
+                // Read rate from localStorage cache (written by app.html — the sole price source)
+                ExchangeRate.loadCachedRate(displayCurrency);
+            }
+            // Subscribe to currency config from app.html (single source of truth).
+            // includeCurrent: true ensures we pick up data even if app.html published
+            // before this widget subscribed (OBS race condition).
+            SyncBus.subscribe('currency-config', (data) => {
+                const changed = window._widgetCurrencySettings.displayCurrency !== data.displayCurrency
+                             || !ExchangeRate.rate;
+                if (data.rate && data.currency) {
+                    ExchangeRate.rate = data.rate;
+                    ExchangeRate.currency = data.currency;
+                    ExchangeRate.lastFetched = data.lastFetched;
+                }
+                if (data.displayCurrency) {
+                    window._widgetCurrencySettings.displayCurrency = data.displayCurrency;
+                }
+                // Re-render widget if currency state changed
+                if (changed && this.widget && this.widget.render) {
+                    this.widget.render();
+                }
+            }, { includeCurrent: true });
+
             // Apply chroma key color from settings
             this.applyChromaKey();
 
@@ -88,10 +121,6 @@ const WidgetBase = {
                 });
             }
 
-            // Replay session zaps not already in IndexedDB (catches test zaps
-            // and any zaps received before this widget was opened)
-            await this.replaySessionZaps();
-
             // Listen for new zaps from the main app
             this.listenForZaps();
 
@@ -107,44 +136,26 @@ const WidgetBase = {
     },
 
     /**
-     * Replay session zaps that aren't already loaded from IndexedDB.
-     * This ensures widgets opened mid-session see all prior zaps,
-     * including test zaps which are never written to IndexedDB.
-     */
-    async replaySessionZaps() {
-        try {
-            const raw = localStorage.getItem('zap-alerts-session-zaps');
-            if (!raw) return;
-            const sessionZaps = JSON.parse(raw);
-            if (!Array.isArray(sessionZaps) || sessionZaps.length === 0) return;
-
-            // Get eventIds already loaded from IndexedDB to avoid double-counting
-            const knownIds = new Set();
-            try {
-                const dbZaps = await History.getRecentZaps(10000);
-                for (const z of dbZaps) {
-                    if (z.eventId) knownIds.add(z.eventId);
-                }
-            } catch (e) {}
-
-            let replayed = 0;
-            for (const zap of sessionZaps) {
-                if (!zap.eventId || !knownIds.has(zap.eventId)) {
-                    this.handleZap(zap, { replay: true });
-                    replayed++;
-                }
-            }
-            if (replayed > 0) {
-                console.log(`Replayed ${replayed} session zaps not in IndexedDB`);
-            }
-        } catch (error) {
-            console.error('Failed to replay session zaps:', error);
-        }
-    },
-
-    /**
      * Apply chroma key background color from settings
      */
+    _showAudioActivation() {
+        const overlay = document.createElement('div');
+        overlay.id = 'audio-activation';
+        overlay.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;' +
+            'justify-content:center;background:rgba(0,0,0,0.85);z-index:9999;cursor:pointer;';
+        overlay.innerHTML = '<div style="text-align:center;color:#e0e0e0;font-family:sans-serif;">' +
+            '<div style="font-size:48px;margin-bottom:16px;">&#128264;</div>' +
+            '<div style="font-size:18px;font-weight:bold;margin-bottom:8px;">Click to Enable Audio</div>' +
+            '<div style="font-size:13px;opacity:0.7;">Required by browser autoplay policy</div></div>';
+        overlay.addEventListener('click', () => {
+            if (AudioEngine.ctx && AudioEngine.ctx.state === 'suspended') {
+                AudioEngine.ctx.resume();
+            }
+            overlay.remove();
+        });
+        document.body.appendChild(overlay);
+    },
+
     applyChromaKey() {
         const transparent = this.settings.globalSettings?.transparentBackground;
         const chromaColor = transparent ? 'transparent' : (this.settings.globalSettings?.chromaKeyColor || '#00FF00');
@@ -236,10 +247,15 @@ const WidgetBase = {
         // Background image
         const bgImage = bgBox.backgroundImage || bgBox.backgroundImageUrl;
         if (bgImage) {
-            boxEl.style.backgroundImage = `url(${bgImage})`;
-            boxEl.style.backgroundSize = 'cover';
-            boxEl.style.backgroundPosition = 'center';
-            boxEl.style.backgroundRepeat = 'no-repeat';
+            // Resolve media keys (async, fire-and-forget for initial paint)
+            MediaStore.resolve(bgImage).then(url => {
+                if (url) {
+                    boxEl.style.backgroundImage = `url(${url})`;
+                    boxEl.style.backgroundSize = 'cover';
+                    boxEl.style.backgroundPosition = 'center';
+                    boxEl.style.backgroundRepeat = 'no-repeat';
+                }
+            });
         } else {
             boxEl.style.backgroundImage = 'none';
         }
@@ -303,66 +319,31 @@ const WidgetBase = {
 
     /**
      * Listen for zap data broadcast from the main app.
-     * Three methods for maximum compatibility:
-     * 1. postMessage - works with file:// protocol (primary, when opened via App)
-     * 2. storage event - works on same-origin (localhost, regular browser tabs)
-     * 3. localStorage polling - works in OBS (separate CEF processes, shared storage on disk)
+     * Two channels:
+     * 1. postMessage - works with file:// protocol (when opened via App)
+     * 2. SyncBus - storage event + OBS polling fallback (handles nonce dedup internally)
      */
     listenForZaps() {
-        // Dedup: track last processed event ID + nonce to prevent double-processing
         let lastEventId = null;
-        let lastNonce = null;
 
-        // Initialize last nonce from current localStorage to skip stale data on load
-        const current = localStorage.getItem('zap-alerts-zap');
-        if (current) {
-            try { lastNonce = JSON.parse(current).nonce || null; } catch (e) {}
-        }
-
-        const processZap = (zapData, nonce) => {
-            // Dedup by event ID (covers postMessage + localStorage delivering the same zap)
+        const processZap = (zapData) => {
+            // Dedup by event ID (covers postMessage + SyncBus delivering the same zap)
             if (zapData.eventId && zapData.eventId === lastEventId) return;
-            // Dedup by nonce (covers storage event + polling delivering the same zap)
-            if (nonce && nonce === lastNonce) return;
-
             lastEventId = zapData.eventId || null;
-            if (nonce) lastNonce = nonce;
             this.handleZap(zapData);
         };
 
-        // Method 1: postMessage (works with file:// when opened via main app)
+        // postMessage (works with file:// when opened via main app)
         window.addEventListener('message', (e) => {
             if (e.data && e.data.type === 'zap-alerts-zap' && e.data.data) {
-                processZap(e.data.data, null);
+                processZap(e.data.data);
             }
         });
 
-        // Method 2: storage event (fires in other tabs on the same origin)
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'zap-alerts-zap' && e.newValue) {
-                try {
-                    const parsed = JSON.parse(e.newValue);
-                    if (parsed && parsed.data) {
-                        processZap(parsed.data, parsed.nonce);
-                    }
-                } catch (error) {
-                    console.error('Failed to parse zap broadcast:', error);
-                }
-            }
+        // SyncBus (replaces storage event + polling)
+        SyncBus.subscribe('zap', (zapData) => {
+            processZap(zapData);
         });
-
-        // Method 3: localStorage polling (works in OBS where storage events don't fire cross-process)
-        setInterval(() => {
-            const raw = localStorage.getItem('zap-alerts-zap');
-            if (raw) {
-                try {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && parsed.data) {
-                        processZap(parsed.data, parsed.nonce);
-                    }
-                } catch (e) {}
-            }
-        }, 250);
 
         console.log('Widget listening for zaps from main app');
     },
@@ -372,17 +353,36 @@ const WidgetBase = {
      * (fires when another tab modifies localStorage)
      */
     listenForSettingsChanges() {
-        window.addEventListener('storage', (e) => {
-            if (e.key === Storage.STORAGE_KEY) {
-                this.settings = Storage.load();
-                this.applyChromaKey();
-                this.updateBackgroundBox();
+        const applySettings = () => {
+            this.settings = Storage.load();
+            const prevCurrency = window._widgetCurrencySettings.displayCurrency || 'sats';
+            window._widgetCurrencySettings = this.settings.currency || {};
+            this.applyChromaKey();
+            this.updateBackgroundBox();
 
-                if (this.widget && this.widget.onSettingsChanged) {
-                    this.widget.onSettingsChanged(this.settings);
-                }
+            // Update exchange rate when currency changes
+            const newCurrency = window._widgetCurrencySettings.displayCurrency || 'sats';
+            if (newCurrency !== 'sats') {
+                ExchangeRate.loadCachedRate(newCurrency);
             }
+
+            if (this.widget && this.widget.onSettingsChanged) {
+                this.widget.onSettingsChanged(this.settings);
+            }
+
+            // Re-render when currency mode changed
+            if (newCurrency !== prevCurrency && this.widget && this.widget.render) {
+                this.widget.render();
+            }
+        };
+
+        // Storage event (cross-tab, instant)
+        window.addEventListener('storage', (e) => {
+            if (e.key === Storage.STORAGE_KEY) applySettings();
         });
+
+        // SyncBus polling fallback (OBS cross-process where storage events don't fire)
+        SyncBus.subscribe('settings-sync', applySettings);
     },
 
     /**
@@ -440,17 +440,18 @@ const WidgetBase = {
      */
     handleZap(zapData, options) {
         if (this.widget && this.widget.onZap) {
-            this.widget.onZap(zapData, options);
+            const normalized = ZapEvent.fromBroadcast(zapData);
+            this.widget.onZap(normalized, options);
         }
     }
 };
 
 // Initialize when DOM is ready
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => WidgetBase.init());
+    document.addEventListener('DOMContentLoaded', () => WidgetRuntime.init());
 } else {
-    WidgetBase.init();
+    WidgetRuntime.init();
 }
 
 // Make available globally
-window.WidgetBase = WidgetBase;
+window.WidgetRuntime = WidgetRuntime;

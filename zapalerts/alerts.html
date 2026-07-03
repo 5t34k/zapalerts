@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="
+        default-src 'self';
+        script-src 'self' https://cdn.jsdelivr.net 'sha256-s//6ggCYupB5RdjXZkqicDkaSDyf6ldi2s26ZVdJnCw=' 'wasm-unsafe-eval';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: blob: https:;
+        connect-src 'self' https: blob:;
+        font-src 'self';
+        media-src 'self' data: https: blob:;
+        worker-src 'self' blob:;
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self';
+    ">
+    <script type="importmap">
+    {
+        "imports": {
+            "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.min.js"
+        }
+    }
+    </script>
+    <title>Zap Alerts - Display</title>
+    <link rel="icon" type="image/png" href="assets/ZAicon.png">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/alerts.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <div id="alert-container"></div>
+
+    <script src="js/purify.min.js"></script>
+    <script src="js/constants.js"></script>
+    <script src="js/exchange-rate.js"></script>
+    <script src="js/sync-bus.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/sanitize.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/stream.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/media-store.js"></script>
+    <script src="js/audio-engine.js"></script>
+    <script src="js/alert-renderer.js"></script>
+    <script src="js/tts.js"></script>
+    <script src="js/alert-display.js"></script>
+</body>
+</html>

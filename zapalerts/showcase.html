@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zap Alerts Widgets - Stream Alerts, Leaderboards, Polls & More</title>
+    <meta name="description" content="Explore all 11 Zap Alerts stream widgets for OBS - multi-tier alerts, screen takeover effects, leaderboards, polls, hype meters, tickers, and more. Fully customizable Bitcoin Lightning overlays.">
+    <link rel="canonical" href="https://zapsonstream.com/showcase">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zapsonstream.com/showcase">
+    <meta property="og:title" content="Zap Alerts Widgets - Stream Alerts, Leaderboards, Polls & More">
+    <meta property="og:description" content="Explore all 11 Zap Alerts stream widgets for OBS - alerts, leaderboards, polls, hype meters, tickers, and more.">
+    <meta property="og:image" content="assets/ZAicon.png">
+    <meta property="og:site_name" content="Zap Alerts">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Zap Alerts Widgets - Stream Alerts, Leaderboards, Polls & More">
+    <meta name="twitter:description" content="Explore all 11 Zap Alerts stream widgets for OBS - alerts, leaderboards, polls, hype meters, tickers, and more.">
+    <link rel="icon" type="image/png" href="assets/ZAicon.png">
+    <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────── -->
+
+<header class="site-header scrolled">
+    <div class="container">
+        <a href="/" class="header-brand">
+            <img src="assets/ZAicon.png" alt="Zap Alerts" class="header-icon">
+            <span class="header-title" data-text="Zap Alerts">Zap Alerts</span>
+        </a>
+        <nav class="header-nav">
+            <a href="/showcase" class="active">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+        </nav>
+        <a href="/setup" class="btn-header-cta">Get Started</a>
+        <button class="nav-toggle" aria-label="Toggle navigation">
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <nav class="mobile-nav">
+            <a href="/showcase" class="active">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+            <a href="/setup">Get Started</a>
+        </nav>
+    </div>
+</header>
+
+<!-- ── Hero ────────────────────────────────────────────────────────── -->
+
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-hero-title reveal">Widget Showcase</h1>
+        <p class="page-hero-subtitle reveal">11 stream widgets, fully customizable. Personalize each one with custom fonts, colors, background images or GIFs, and more. Every widget runs as a standalone OBS browser source. Mix, match, and style them to fit your stream. Click any card to see a preview.</p>
+    </div>
+</section>
+
+<!-- ── Hero Screenshot ─────────────────────────────────────────────── -->
+
+<div class="container" style="padding-bottom: 40px;">
+    <div class="showcase-hero-img reveal">
+        <img src="assets/showcase/obs-all-widgets.png" alt="Full OBS scene with all Zap Alerts widgets active" class="screenshot-img" style="max-width: 680px; margin: 0 auto; display: block; border-radius: 12px;">
+    </div>
+</div>
+
+<!-- ── Alerts & Effects ───────────────────────────────────────────── -->
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-heading reveal"><span class="gradient-text">Alerts & Effects</span></h2>
+        <div class="section-subheading reveal">The core experience - visual and audio alerts when zaps come in.</div>
+
+        <!-- Multi-Tier Alerts -->
+        <div id="alerts" class="feature-row reveal">
+            <div class="feature-text">
+                <div class="feature-badge">Alert</div>
+                <h3>Multi-Tier Alerts</h3>
+                <p>Create unlimited alert tiers based on zap amounts. Each tier gets its own visual style, animation, sound effect, and option to enable a text-to-speech voice.</p>
+                <ul class="feature-bullets">
+                    <li>Custom images, sounds, and animations per tier</li>
+                    <li>Text-to-speech with multiple voice options</li>
+                    <li>Special conditions for palindromes, milestones, and top-zap records</li>
+                </ul>
+            </div>
+            <div class="feature-media">
+                <img src="assets/screenshot-tiers.png" alt="Alert tier configuration showing multiple tiers with names, amount ranges, and color accents" class="screenshot-img">
+            </div>
+        </div>
+
+        <!-- Screen Takeover -->
+        <div id="takeover" class="feature-row reversed reveal">
+            <div class="feature-text">
+                <div class="feature-badge--orange feature-badge">Big Effects</div>
+                <h3>Screen Takeover</h3>
+                <p>Full-screen effects that fire when massive zaps come in. Layer them over your entire stream for maximum impact.</p>
+                <ul class="feature-bullets">
+                    <li>Confetti, fireworks, flash, and explosion effects</li>
+                    <li>Configurable sats thresholds and durations</li>
+                    <li>Custom audio, images, and GIFs</li>
+                </ul>
+            </div>
+            <div class="feature-media">
+                <video src="assets/showcase/takeover.mp4" autoplay loop muted playsinline alt="Screen takeover effect demo with confetti and fireworks" class="screenshot-img"></video>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Engagement ─────────────────────────────────────────────────── -->
+
+<section class="section section--glow-top">
+    <div class="container">
+        <h2 class="section-heading reveal"><span class="gradient-text">Engagement</span></h2>
+        <div class="section-subheading reveal">Interactive widgets that give your audience something to rally around.</div>
+
+        <div class="widget-grid widget-grid--four reveal-stagger">
+            <div id="poll" class="widget-card glass-card reveal" data-widget="poll">
+                <div class="widget-card-badge feature-badge--purple feature-badge">Interactive</div>
+                <h3>Zap Poll</h3>
+                <p class="widget-card-tagline">Let your audience vote with sats</p>
+                <ul class="widget-card-bullets">
+                    <li>Multiple options with live vote counts</li>
+                    <li>Votes weighted by zap amount</li>
+                    <li>Real-time animated progress bars</li>
+                </ul>
+                <div class="widget-card-toggle"><span class="widget-card-toggle-arrow">&#9660;</span> Preview</div>
+                <div class="widget-card-detail"><div class="widget-card-detail-inner"><div class="widget-card-detail-content">
+                    <img src="assets/showcase/zap-poll.png" alt="Zap Poll widget with live vote counts and progress bars" class="screenshot-img">
+                    <p class="widget-card-extra">Create polls with up to 10 options. Your audience votes by zapping and using keywords in their zap messages. The poll widget updates in real time with animated progress bars showing the current standings.</p>
+                </div></div></div>
+            </div>
+            <div id="hypemeter" class="widget-card glass-card reveal" data-widget="hypemeter">
+                <div class="widget-card-badge feature-badge--green feature-badge">Goal</div>
+                <h3>Hype Meter</h3>
+                <p class="widget-card-tagline">A filling progress bar driven by zaps</p>
+                <ul class="widget-card-bullets">
+                    <li>Set a sats target for your audience to hit</li>
+                    <li>Animated fill with customizable colors</li>
+                    <li>Celebration effects when the goal is reached</li>
+                </ul>
+                <div class="widget-card-toggle"><span class="widget-card-toggle-arrow">&#9660;</span> Preview</div>
+                <div class="widget-card-detail"><div class="widget-card-detail-inner"><div class="widget-card-detail-content">
+                    <video src="assets/showcase/hype-meter.mp4" autoplay loop muted playsinline class="screenshot-img"></video>
+                    <p class="widget-card-extra">Set a sats target and watch the meter fill as zaps come in. Customize the bar colors, title text, and fonts. When your audience hits the goal, trigger a celebration moment on stream.</p>
+                </div></div></div>
+            </div>
+            <div id="target" class="widget-card glass-card reveal" data-widget="target">
+                <div class="widget-card-badge feature-badge--green feature-badge">Goal</div>
+                <h3>Zap Target</h3>
+                <p class="widget-card-tagline">Track progress toward a sats goal</p>
+                <ul class="widget-card-bullets">
+                    <li>Display current total vs. target amount</li>
+                    <li>Progress bar with percentage</li>
+                    <li>Custom title and styling</li>
+                </ul>
+                <div class="widget-card-toggle"><span class="widget-card-toggle-arrow">&#9660;</span> Preview</div>
+                <div class="widget-card-detail"><div class="widget-card-detail-inner"><div class="widget-card-detail-content">
+                    <img src="assets/showcase/zap-target.png" alt="Zap Target widget showing progress toward a sats goal" class="screenshot-img">
+                    <p class="widget-card-extra">Display a progress bar showing how close you are to a sats goal. Great for fundraising streams, or any milestone you want your audience to work toward together.</p>
+                </div></div></div>
+            </div>
+            <div id="auction" class="widget-card glass-card reveal" data-widget="auction">
+                <div class="widget-card-badge feature-badge--purple feature-badge">Interactive</div>
+                <h3>Zap Auction</h3>
+                <p class="widget-card-tagline">Run a live zap auction on stream</p>
+                <ul class="widget-card-bullets">
+                    <li>Real-time bidding with countdown timer</li>
+                    <li>Displays current highest bidder and amount</li>
+                    <li>Configurable number of leaderboard positions shown, timer, and title</li>
+                </ul>
+                <div class="widget-card-toggle"><span class="widget-card-toggle-arrow">&#9660;</span> Preview</div>
+                <div class="widget-card-detail"><div class="widget-card-detail-inner"><div class="widget-card-detail-content">
+                    <img src="assets/showcase/zap-auction.png" alt="Zap Auction widget with live bidding and countdown timer" class="screenshot-img">
+                    <p class="widget-card-extra">Start a live auction with a countdown timer. Viewers bid by zapping - the highest zapper wins when the timer runs out. Configure starting bid, duration, and auction title from the settings panel.</p>
+                </div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Leaderboards & Stats ───────────────────────────────────────── -->
+
+<section class="section section--glow-top">
+    <div class="container">
+        <h2 class="section-heading reveal"><span class="gradient-text">Leaderboards & Stats</span></h2>
+        <div class="section-subheading reveal">Show your audience who's leading and what's happening in real time.</div>
+
+        <div class="widget-grid reveal-stagger">
+            <div id="leaderboard" class="widget-card glass-card reveal" data-widget="leaderboard">
+                <div class="widget-card-badge feature-badge">Stats</div>
+                <h3>Leaderboard</h3>
+                <p class="widget-card-tagline">Ranked list of top zappers by total sats</p>
+                <ul class="widget-card-bullets">
+                    <li>Configurable number of entries</li>
+                    <li>Shows profile pictures and names</li>
+                    <li>Updates in real time as zaps arrive</li>
+                </ul>
+                <div class="widget-card-toggle"><span class="widget-card-toggle-arrow">&#9660;</span> Preview</div>
+                <div class="widget-card-detail"><div class="widget-card-detail-inner"><div class="widget-card-detail-content">
+                    <img src="assets/showcase/leaderboard.png" alt="Leaderboard widget showing ranked top zappers" class="screenshot-img">
+                    <p class="widget-card-extra">A ranked list of your top supporters by total sats sent this session. Displays Nostr profile pictures, display names, and amounts. Updates live as new zaps arrive.</p>
+                </div></div></div>
+            </div>
+            <div id="topzapper" class="widget-card glass-card reveal" data-widget="topzapper">
+                <div class="widget-card-badge feature-badge--orange feature-badge">Highlight</div>
+                <h3>Top Zapper</h3>
+                <p class="widget-card-tagline">Spotlight the #1 zapper this session</p>
+                <ul class="widget-card-bullets">
+                    <li>Profile picture and display name</li>
+                    <li>Total sats contributed</li>
+                    <li>Updates live when a new leader takes over</li>
+                </ul>
+                <div class="widget-card-toggle"><span class="widget-card-toggle-arrow">&#9660;</span> Preview</div>
+                <div class="widget-card-detail"><div class="widget-card-detail-inner"><div class="widget-card-detail-content">
+                    <img src="assets/showcase/top-zapper.png" alt="Top Zapper widget spotlighting the #1 contributor" class="screenshot-img">
+                    <p class="widget-card-extra">Highlights the single biggest contributor this session with their profile picture, name, and total sats. Updates automatically when someone new takes the top spot.</p>
+                </div></div></div>
+            </div>
+            <div id="allzappers" class="widget-card glass-card reveal" data-widget="allzappers">
+                <div class="widget-card-badge feature-badge--purple feature-badge">Participation</div>
+                <h3>All Zappers</h3>
+                <p class="widget-card-tagline">Show every zapper from the current session</p>
+                <ul class="widget-card-bullets">
+                    <li>List or grid of all contributors</li>
+                    <li>Profile pictures, names, and amounts</li>
+                    <li>Custom title and layout options</li>
+                </ul>
+                <div class="widget-card-toggle"><span class="widget-card-toggle-arrow">&#9660;</span> Preview</div>
+                <div class="widget-card-detail"><div class="widget-card-detail-inner"><div class="widget-card-detail-content">
+                    <img src="assets/showcase/all-zappers.png" alt="All Zappers widget showing every contributor this session" class="screenshot-img">
+                    <p class="widget-card-extra">A grid or list showing every person who has zapped this session. Includes profile pictures, display names, and individual amounts. Customizable layout, fonts, and title.</p>
+                </div></div></div>
+            </div>
+            <div id="topzap" class="widget-card glass-card reveal" data-widget="topzap">
+                <div class="widget-card-badge feature-badge--orange feature-badge">Highlight</div>
+                <h3>Top Zap</h3>
+                <p class="widget-card-tagline">Display the single largest zap</p>
+                <ul class="widget-card-bullets">
+                    <li>Shows the biggest zap amount and sender</li>
+                    <li>Updates when a new record is set</li>
+                    <li>Customizable styling and layout</li>
+                </ul>
+                <div class="widget-card-toggle"><span class="widget-card-toggle-arrow">&#9660;</span> Preview</div>
+                <div class="widget-card-detail"><div class="widget-card-detail-inner"><div class="widget-card-detail-content">
+                    <img src="assets/showcase/top-zap.png" alt="Top Zap widget displaying the largest single zap" class="screenshot-img">
+                    <p class="widget-card-extra">Displays the single largest individual zap this session - the sender's name, profile picture, and the sats amount. Updates in real time when someone sets a new record.</p>
+                </div></div></div>
+            </div>
+            <div id="counter" class="widget-card glass-card reveal" data-widget="counter">
+                <div class="widget-card-badge feature-badge">Stats</div>
+                <h3>Counter</h3>
+                <p class="widget-card-tagline">Running total of sats received</p>
+                <ul class="widget-card-bullets">
+                    <li>Live count of total sats this session</li>
+                    <li>Animated number transitions</li>
+                    <li>Customizable prefix, suffix, and fonts</li>
+                </ul>
+                <div class="widget-card-toggle"><span class="widget-card-toggle-arrow">&#9660;</span> Preview</div>
+                <div class="widget-card-detail"><div class="widget-card-detail-inner"><div class="widget-card-detail-content">
+                    <img src="assets/showcase/total.png" alt="Counter widget showing live total sats received" class="screenshot-img">
+                    <p class="widget-card-extra">A live-updating number showing total sats received this session. Numbers animate smoothly as new zaps arrive. Customize the prefix, suffix, font, and colors to match your stream branding.</p>
+                </div></div></div>
+            </div>
+            <div id="ticker" class="widget-card glass-card reveal" data-widget="ticker">
+                <div class="widget-card-badge feature-badge--purple feature-badge">Participation</div>
+                <h3>Ticker</h3>
+                <p class="widget-card-tagline">Scrolling feed of recent zaps</p>
+                <ul class="widget-card-bullets">
+                    <li>Have it scroll along the bottom of your stream</li>
+                    <li>Shows sender name and amounts</li>
+                    <li>Configurable speed, direction, and entry count</li>
+                </ul>
+                <div class="widget-card-toggle"><span class="widget-card-toggle-arrow">&#9660;</span> Preview</div>
+                <div class="widget-card-detail"><div class="widget-card-detail-inner"><div class="widget-card-detail-content">
+                    <video src="assets/showcase/ticker.mp4" autoplay loop muted playsinline class="screenshot-img"></video>
+                    <p class="widget-card-extra">A scrolling feed that shows recent zaps as they come in - sender name and amount. Great for keeping a constant stream of zap activity visible on screen.</p>
+                </div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Bottom CTA ─────────────────────────────────────────────────── -->
+
+<section class="bottom-cta reveal">
+    <div class="glow-orb glow-orb--cta-orange"></div>
+    <div class="glow-orb glow-orb--cta-cyan"></div>
+    <img src="assets/ZAicon.png" alt="Zap Alerts" class="bottom-cta-icon">
+    <h2>Ready to Try It?</h2>
+    <p class="subtitle">Set up Zap Alerts in minutes and bring all these widgets to your stream.</p>
+    <a href="/setup" class="btn-primary">Get Started</a>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────────────── -->
+
+<footer class="site-footer">
+    <nav class="footer-nav">
+        <span class="footer-nav-group">
+            <a href="/">Home</a>
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+        </span>
+        <span class="footer-nav-group">
+            <a href="/setup">Setup</a>
+            <a href="/guide">Guide</a>
+        </span>
+    </nav>
+    <p>Built by <a href="https://nostrgate.com/#nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
+    <p><a href="mailto:contact@zapsonstream.com">contact@zapsonstream.com</a></p>
+</footer>
+
+<!-- ── Lightbox ────────────────────────────────────────────────────── -->
+
+<div class="lightbox-overlay" id="lightbox">
+    <button class="lightbox-close">&times;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- ── JS ──────────────────────────────────────────────────────────── -->
+
+<script>
+    // Mobile nav toggle
+    const navToggle = document.querySelector('.nav-toggle');
+    const mobileNav = document.querySelector('.mobile-nav');
+    if (navToggle && mobileNav) {
+        navToggle.addEventListener('click', () => {
+            navToggle.classList.toggle('open');
+            mobileNav.classList.toggle('open');
+        });
+    }
+
+    // Detail panel below row
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+
+    function getColCount(grid) {
+        return getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    }
+
+    function closePanel(grid) {
+        const panel = grid.querySelector('.widget-detail-panel');
+        if (panel) {
+            panel.classList.remove('open');
+            panel.addEventListener('transitionend', () => panel.remove(), { once: true });
+        }
+        grid.querySelectorAll('.widget-card.active').forEach(c => c.classList.remove('active'));
+    }
+
+    function bindLightbox(container) {
+        container.querySelectorAll('img').forEach(img => {
+            img.addEventListener('click', e => {
+                e.stopPropagation();
+                lightboxImg.src = img.src;
+                lightboxImg.alt = img.alt;
+                lightbox.classList.add('active');
+            });
+        });
+    }
+
+    document.querySelectorAll('.widget-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const grid = card.closest('.widget-grid');
+            const cards = [...grid.querySelectorAll('.widget-card')];
+            const cardIndex = cards.indexOf(card);
+            const cols = getColCount(grid);
+            const wasActive = card.classList.contains('active');
+
+            // Close existing panel
+            closePanel(grid);
+
+            if (wasActive) return;
+
+            // Find the last card in this row
+            const rowStart = Math.floor(cardIndex / cols) * cols;
+            const rowEnd = Math.min(rowStart + cols, cards.length) - 1;
+            const lastCardInRow = cards[rowEnd];
+
+            // Build the panel
+            const detail = card.querySelector('.widget-card-detail');
+            if (!detail) return;
+
+            const panel = document.createElement('div');
+            panel.className = 'widget-detail-panel';
+            panel.innerHTML =
+                '<div class="widget-detail-panel-inner"><div class="widget-detail-panel-content">' +
+                detail.querySelector('.widget-card-detail-content').innerHTML +
+                '</div></div>';
+
+            // Insert after the last card in the row
+            lastCardInRow.insertAdjacentElement('afterend', panel);
+            bindLightbox(panel);
+
+            // Trigger open animation on next frame
+            requestAnimationFrame(() => {
+                panel.classList.add('open');
+                card.classList.add('active');
+
+                // Scroll panel into view with breathing room once the transition finishes
+                panel.addEventListener('transitionend', () => {
+                    const panelRect = panel.getBoundingClientRect();
+                    const cardRect = card.getBoundingClientRect();
+                    const margin = 32;
+                    const overflow = panelRect.bottom + margin - window.innerHeight;
+                    if (overflow > 0) {
+                        // Don't scroll so far that the clicked card's top is cut off
+                        const maxScroll = Math.max(0, cardRect.top - 20);
+                        window.scrollBy({ top: Math.min(overflow, maxScroll), behavior: 'smooth' });
+                    }
+                }, { once: true });
+            });
+        });
+    });
+
+    // Lightbox close
+    lightbox.addEventListener('click', e => {
+        if (e.target === lightbox || e.target.classList.contains('lightbox-close')) {
+            lightbox.classList.remove('active');
+        }
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') lightbox.classList.remove('active');
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Deep-link: scroll to widget and expand it if hash matches a widget card
+    if (location.hash) {
+        const target = document.querySelector(location.hash);
+        if (target) {
+            target.classList.add('visible');
+            setTimeout(() => {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (target.classList.contains('widget-card')) target.click();
+            }, 100);
+        }
+    }
+</script>
+
+</body>
+</html>

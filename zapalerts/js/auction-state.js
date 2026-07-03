@@ -4,7 +4,7 @@
  */
 
 const Auction = {
-    STORAGE_KEY: 'zap-alerts-auction',
+    STORAGE_KEY: CONSTANTS.STORAGE_KEYS.AUCTION,
 
     /**
      * Get current auction state from localStorage

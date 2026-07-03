@@ -115,6 +115,43 @@ const Utils = {
     },
 
     /**
+     * Format a fiat amount with currency symbol via Intl.NumberFormat.
+     * Rounds to whole units for amounts >= 1, 2 decimal places for < 1.
+     */
+    formatFiat(amount, currency) {
+        const decimals = Math.abs(amount) >= 1 ? 0 : 2;
+        return new Intl.NumberFormat(undefined, {
+            style: 'currency',
+            currency: currency,
+            currencyDisplay: 'narrowSymbol',
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+        }).format(amount);
+    },
+
+    /**
+     * Universal amount formatter. Returns a complete display string with unit.
+     * - Sats mode (currency null or 'sats'): "1,500 sats"
+     * - Fiat mode with fiatAmount provided: "$10" / "€5.50"
+     * - Fiat mode without fiatAmount: converts sats on-the-fly
+     */
+    formatAmount(amountSats, fiatAmount, fiatCurrency) {
+        if (!fiatCurrency || fiatCurrency === 'sats') {
+            return this.formatSats(amountSats) + ' sats';
+        }
+        if (fiatAmount != null) {
+            return this.formatFiat(fiatAmount, fiatCurrency);
+        }
+        // Convert on-the-fly from sats
+        if (typeof ExchangeRate !== 'undefined' && ExchangeRate.rate) {
+            const converted = ExchangeRate.satsToFiat(amountSats);
+            return this.formatFiat(converted, fiatCurrency);
+        }
+        // Fallback: no rate available, show sats
+        return this.formatSats(amountSats) + ' sats';
+    },
+
+    /**
      * Convert millisats to sats
      */
     millisatsToSats(millisats) {
@@ -257,10 +294,13 @@ const Utils = {
     parseZapRequest(descriptionJson) {
         try {
             const zapRequest = JSON.parse(descriptionJson);
+            const fiatTag = (zapRequest.tags || []).find(t => t[0] === 'fiat');
             return {
                 senderPubkey: zapRequest.pubkey,
                 message: zapRequest.content || '',
-                createdAt: zapRequest.created_at
+                createdAt: zapRequest.created_at,
+                fiatCurrency: fiatTag ? fiatTag[1] : null,
+                fiatAmount: fiatTag ? parseFloat(fiatTag[2]) : null,
             };
         } catch (error) {
             console.error('Failed to parse zap request:', error);
@@ -297,7 +337,9 @@ const Utils = {
                 message: zapRequest?.message || '',
                 amountSats,
                 amountMillisats,
-                bolt11
+                bolt11,
+                fiatCurrency: zapRequest?.fiatCurrency || null,
+                fiatAmount: zapRequest?.fiatAmount || null,
             };
         } catch (error) {
             console.error('Failed to parse zap receipt:', error);

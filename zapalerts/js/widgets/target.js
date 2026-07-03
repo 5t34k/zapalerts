@@ -2,34 +2,30 @@
  * Zap Target Widget - Progress bar toward a sat goal
  */
 
-const TargetWidget = {
-    container: null,
-    settings: null,
-    streamStartTime: null,
-    currentSats: 0,
-    goalAmount: 100000,
-    barFillEl: null,
-    textEl: null,
-    percentEl: null,
+class TargetWidget extends WidgetBase {
+    constructor() {
+        super('target');
+        this.currentSats = 0;
+        this.currentFiat = 0;
+        this.goalAmount = 100000;
+        this.barFillEl = null;
+        this.textEl = null;
+        this.percentEl = null;
+    }
 
-    /**
-     * Initialize the widget
-     */
-    async init({ container, settings, streamStartTime }) {
-        this.container = container;
-        this.settings = settings.widgets?.target || {};
-        this.streamStartTime = streamStartTime;
+    // Custom init: sets goalAmount/startingAmount before standard lifecycle
+    async init(options) {
+        this.container = options.container;
+        this.streamStartTime = options.streamStartTime;
+        this.settings = options.settings.widgets?.[this.settingsKey] || {};
         this.goalAmount = this.settings.goalAmount || 100000;
         this.currentSats = this.settings.startingAmount || 0;
 
         this.buildUI();
         await this.loadHistoricalData();
         this.render();
-    },
+    }
 
-    /**
-     * Build the widget DOM
-     */
     buildUI() {
         const style = this.settings.style || {};
         const barHeight = this.settings.barHeight || 40;
@@ -102,59 +98,41 @@ const TargetWidget = {
         wrapper.appendChild(this.percentEl);
 
         this.container.appendChild(wrapper);
-    },
+    }
 
-    /**
-     * Load historical totals from IndexedDB
-     */
-    async loadHistoricalData() {
-        try {
-            const since = this.streamStartTime || 0;
-            const recentZaps = await History.getRecentZaps(10000);
-            const filtered = since > 0
-                ? recentZaps.filter(z => z.timestamp >= since)
-                : recentZaps;
-
-            for (const zap of filtered) {
-                this.currentSats += zap.amountSats || 0;
-            }
-        } catch (error) {
-            console.error('Failed to load historical data:', error);
+    processHistoricalData(zaps) {
+        for (const zap of zaps) {
+            this.currentSats += zap.amountSats || 0;
+            this.currentFiat += this.getZapFiatAmount(zap);
         }
-    },
+    }
 
-    /**
-     * Handle incoming zap
-     */
     onZap(zapData) {
-        if (this.streamStartTime && zapData.timestamp < this.streamStartTime) return;
+        if (!this.isInStreamWindow(zapData)) return;
 
         this.currentSats += zapData.amountSats || 0;
+        this.currentFiat += this.getZapFiatAmount(zapData);
 
         // Handle reset mode: wrap around when goal is crossed
         if (this.settings.afterReached === 'reset' && this.currentSats >= this.goalAmount) {
+            const ratio = this.currentFiat > 0 ? (this.currentSats - this.goalAmount) / this.currentSats : 0;
             this.currentSats = this.currentSats - this.goalAmount;
+            this.currentFiat = this.currentFiat * ratio;
         }
 
         this.render();
-    },
+    }
 
-    /**
-     * Handle settings changes from the main app
-     */
     onSettingsChanged(settings) {
-        this.settings = settings.widgets?.target || {};
+        super.onSettingsChanged(settings);
         this.goalAmount = this.settings.goalAmount || 100000;
 
         // Rebuild UI with new style settings
         this.container.innerHTML = '';
         this.buildUI();
         this.render();
-    },
+    }
 
-    /**
-     * Render the progress bar and text
-     */
     render() {
         const goal = this.goalAmount;
         const current = this.currentSats;
@@ -168,9 +146,9 @@ const TargetWidget = {
 
         // Update text
         if (this.settings.showValues !== false) {
-            const template = this.settings.textTemplate || '{current} / {goal} sats';
-            const currentFormatted = `<span style="color:${amountColor}">${Utils.formatSats(current)}</span>`;
-            const goalFormatted = `<span style="color:${amountColor}">${Utils.formatSats(goal)}</span>`;
+            const template = this.settings.textTemplate || '{current} / {goal}';
+            const currentFormatted = `<span style="color:${amountColor}">${this.formatDisplayAmount(current, this.currentFiat)}</span>`;
+            const goalFormatted = `<span style="color:${amountColor}">${this.formatDisplayAmount(goal, null)}</span>`;
             const percentFormatted = `${Math.floor(percent)}%`;
 
             const text = template
@@ -195,11 +173,11 @@ const TargetWidget = {
             this.percentEl.style.display = 'none';
         }
     }
-};
+}
 
-// Register with widget base
-if (window.WidgetBase) {
-    WidgetBase.registerWidget(TargetWidget);
+// Register with widget runtime
+if (window.WidgetRuntime) {
+    WidgetRuntime.registerWidget(new TargetWidget());
 }
 
 window.TargetWidget = TargetWidget;

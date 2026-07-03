@@ -15,6 +15,10 @@ const Donate = {
     _pendingZapRequest: null,
     _paymentSub: null,
     _paymentSubTimeout: null,
+    displayCurrency: 'sats',
+    exchangeRateValue: null,
+    quickAmountsSats: [1000, 10000, 21000, 50000, 100000],
+    quickAmountsFiat: [1, 5, 10, 25, 50],
 
     DONOR_STORAGE_KEY: 'zap-alerts-donor-identity',
 
@@ -45,8 +49,20 @@ const Donate = {
                 return;
             }
 
+            // Parse currency/fiat params
+            this.displayCurrency = params.get('currency') || 'sats';
+            const quickSatsParam = params.get('quickSats');
+            const quickFiatParam = params.get('quickFiat');
+            if (quickSatsParam) this.quickAmountsSats = quickSatsParam.split(',').map(Number).filter(n => n > 0);
+            if (quickFiatParam) this.quickAmountsFiat = quickFiatParam.split(',').map(Number).filter(n => n > 0);
+
             // Connect to relays
             this.pool = new NostrTools.SimplePool();
+
+            // If fiat mode, fetch exchange rate
+            if (this.displayCurrency !== 'sats') {
+                await this.fetchExchangeRate(this.displayCurrency);
+            }
 
             // Load donor identity (if returning visitor)
             this.loadDonorIdentity();
@@ -55,6 +71,12 @@ const Donate = {
                 await this.initForNpub(npub);
             } else {
                 await this.initForEvent(eventParam);
+            }
+
+            // Build quick-amount buttons and update UI for currency mode
+            this.buildQuickAmounts();
+            if (this.displayCurrency !== 'sats') {
+                this.updateAmountUI();
             }
 
             // Bind UI events
@@ -687,10 +709,18 @@ const Donate = {
         const messageInput = document.getElementById('donate-message');
         const generateBtn = document.getElementById('generate-invoice-btn');
 
-        const amount = parseInt(amountInput.value) || 1000;
         const donorName = nameInput.value.trim();
         const message = messageInput.value.trim();
-        const amountMsats = amount * 1000;
+        const isFiatMode = this.displayCurrency !== 'sats' && this.exchangeRateValue;
+        let amountSats;
+        let fiatAmount = null;
+        if (isFiatMode) {
+            fiatAmount = parseFloat(amountInput.value) || 5;
+            amountSats = Math.round(fiatAmount * this.exchangeRateValue);
+        } else {
+            amountSats = parseInt(amountInput.value) || 1000;
+        }
+        const amountMsats = amountSats * 1000;
 
         // Clean up any previous payment detection
         this.cleanup();
@@ -754,6 +784,14 @@ const Donate = {
                 zapRequestEvent.tags.push(['a', this._aTag]);
             }
 
+            // Client identification (all zap requests from donate page)
+            zapRequestEvent.tags.push(['client', 'zapalerts']);
+
+            // Fiat metadata when in fiat mode
+            if (isFiatMode && fiatAmount !== null) {
+                zapRequestEvent.tags.push(['fiat', this.displayCurrency.toUpperCase(), fiatAmount.toFixed(2)]);
+            }
+
             const secretKey = this.hexToBytes(this.donorIdentity.secretKeyHex);
             const signedZapRequest = NostrTools.finalizeEvent(zapRequestEvent, secretKey);
             this._pendingZapRequest = signedZapRequest;
@@ -789,7 +827,7 @@ const Donate = {
             this.displayInvoice(invoice);
 
             // Step 7: Start payment verification - prefer verify URL, fall back to relay subscription
-            const formData = { name: donorName, amount: amount, message: message };
+            const formData = { name: donorName, amount: amountInput.value, message: message };
             if (verifyUrl) {
                 this.startPaymentVerification(verifyUrl, formData);
             }
@@ -988,13 +1026,6 @@ const Donate = {
      * Bind all UI event listeners
      */
     bindEvents() {
-        // Quick amount buttons
-        document.querySelectorAll('.quick-amount-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.getElementById('donate-amount').value = btn.dataset.amount;
-            });
-        });
-
         // Generate invoice button
         document.getElementById('generate-invoice-btn').addEventListener('click', () => {
             this.generateInvoice();
@@ -1010,6 +1041,109 @@ const Donate = {
                 });
             }
         });
+    },
+
+    // =========================================================================
+    // Fiat / Currency Support
+    // =========================================================================
+
+    /**
+     * Fetch exchange rate from CoinGecko + Coinbase, average results.
+     * Self-contained since donate.html doesn't load exchange-rate.js.
+     */
+    async fetchExchangeRate(currency) {
+        const curr = currency.toLowerCase();
+        const apis = [
+            {
+                url: `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=${curr}`,
+                parse: (data) => data.bitcoin?.[curr]
+            },
+            {
+                url: `https://api.coinbase.com/v2/exchange-rates?currency=BTC`,
+                parse: (data) => parseFloat(data.data?.rates?.[currency.toUpperCase()])
+            }
+        ];
+
+        const prices = [];
+        for (const api of apis) {
+            try {
+                const resp = await fetch(api.url);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const price = api.parse(data);
+                    if (price && price > 0) prices.push(price);
+                }
+            } catch (e) {
+                console.warn('Exchange rate fetch failed:', e);
+            }
+        }
+
+        if (prices.length === 0) {
+            console.error('Failed to fetch exchange rate from any source');
+            return;
+        }
+
+        const avgPrice = prices.reduce((a, b) => a + b, 0) / prices.length;
+        this.exchangeRateValue = 100_000_000 / avgPrice;
+        console.log(`Exchange rate: 1 ${currency} = ${this.exchangeRateValue.toFixed(0)} sats (BTC price: ${avgPrice})`);
+    },
+
+    /**
+     * Update amount input and label for fiat mode
+     */
+    updateAmountUI() {
+        const hint = document.getElementById('amount-unit-hint');
+        if (hint) {
+            hint.textContent = `(${this.displayCurrency.toUpperCase()})`;
+        }
+        const amountInput = document.getElementById('donate-amount');
+        amountInput.value = '5';
+        amountInput.min = '1';
+        amountInput.max = '10000';
+        amountInput.step = '0.01';
+    },
+
+    /**
+     * Build quick-amount buttons dynamically based on currency mode
+     */
+    buildQuickAmounts() {
+        const container = document.getElementById('quick-amounts');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const isFiat = this.displayCurrency !== 'sats';
+        const amounts = isFiat ? this.quickAmountsFiat : this.quickAmountsSats;
+
+        for (const amount of amounts) {
+            const btn = document.createElement('button');
+            btn.className = 'quick-amount-btn';
+            btn.dataset.amount = amount;
+            if (isFiat) {
+                btn.textContent = this.formatFiatShort(amount, this.displayCurrency);
+            } else {
+                btn.textContent = amount >= 1000 ? `${amount / 1000}k` : amount.toString();
+            }
+            btn.addEventListener('click', () => {
+                document.getElementById('donate-amount').value = amount;
+            });
+            container.appendChild(btn);
+        }
+    },
+
+    /**
+     * Format a fiat amount with currency symbol (compact, for buttons)
+     */
+    formatFiatShort(amount, currency) {
+        try {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: currency.toUpperCase(),
+                minimumFractionDigits: 0,
+                maximumFractionDigits: amount < 1 ? 2 : 0,
+            }).format(amount);
+        } catch (e) {
+            return `${amount} ${currency.toUpperCase()}`;
+        }
     },
 
     // =========================================================================

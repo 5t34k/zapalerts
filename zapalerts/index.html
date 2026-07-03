@@ -3,18 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zap Alerts - Bitcoin Lightning Zaps for Your Stream</title>
-    <meta name="description" content="Bring Bitcoin Lightning zaps to your live stream with customizable alerts, widgets, and text-to-speech.">
+    <title>Zap Alerts - Bitcoin Lightning Stream Alerts, Widgets & TTS for OBS</title>
+    <meta name="description" content="Customizable Bitcoin Lightning stream alerts for OBS. Multi-tier alerts, 11 widgets, text-to-speech, leaderboards, polls, and donation links - powered by Nostr. No account required.">
+    <link rel="canonical" href="https://zapsonstream.com/">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Zap Alerts - Customizable Alerts For Your Stream">
-    <meta property="og:description" content="Bring Lightning Zaps to Your Stream with customizable stream overlays, text-to-speech and widgets.">
+    <meta property="og:url" content="https://zapsonstream.com/">
+    <meta property="og:title" content="Zap Alerts - Bitcoin Lightning Stream Alerts for OBS">
+    <meta property="og:description" content="Customizable Bitcoin Lightning stream alerts with 11 widgets, text-to-speech, leaderboards, and donation links. Powered by Nostr - no account required.">
     <meta property="og:image" content="assets/ZAicon.png">
     <meta property="og:site_name" content="Zap Alerts">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Zap Alerts - Customizable Alerts For Your Stream">
-    <meta name="twitter:description" content="Bring Lightning Zaps to Your Stream with customizable stream overlays, text-to-speech and widgets.">
+    <meta name="twitter:title" content="Zap Alerts - Bitcoin Lightning Stream Alerts for OBS">
+    <meta name="twitter:description" content="Customizable Bitcoin Lightning stream alerts with 11 widgets, text-to-speech, leaderboards, and donation links. Powered by Nostr - no account required.">
     <link rel="icon" type="image/png" href="assets/ZAicon.png">
     <link rel="stylesheet" href="css/landing.css">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Zap Alerts",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "description": "Customizable Bitcoin Lightning stream alerts for OBS with multi-tier alerts, 11 widgets, text-to-speech, leaderboards, polls, and donation links. Powered by Nostr.",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "featureList": [
+            "Multi-tier alert system",
+            "11 stream widgets",
+            "Text-to-speech",
+            "Leaderboards",
+            "Zap polls and auctions",
+            "Donation links",
+            "Screen takeover effects",
+            "OBS browser source integration"
+        ]
+    }
+    </script>
 </head>
 <body>
 
@@ -26,7 +53,22 @@
             <img src="assets/ZAicon.png" alt="Zap Alerts" class="header-icon">
             <span class="header-title" data-text="Zap Alerts">Zap Alerts</span>
         </a>
-        <a href="/app" class="btn-header-cta">Get Started</a>
+        <nav class="header-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+        </nav>
+        <a href="/setup" class="btn-header-cta">Get Started</a>
+        <button class="nav-toggle" aria-label="Toggle navigation">
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <nav class="mobile-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+            <a href="/setup">Get Started</a>
+        </nav>
     </div>
 </header>
 
@@ -47,13 +89,20 @@
     </p>
 
     <div class="hero-actions">
-        <a href="/app" class="btn-primary">Get Started - It's Free</a>
-        <a href="#how-it-works" class="link-learn-more">Learn more &darr;</a>
+        <a href="/setup" class="btn-primary">Get Started - It's Free</a>
     </div>
 
-    <div class="hero-screenshot">
-        <img src="assets/screenshot-hero.png" alt="Alert displaying on chroma-key background with profile picture, sender name, sats amount, and zap message" class="screenshot-img-hero">
+    <div class="hero-demo">
+        <div class="hero-demo-alert" id="hero-alert">
+            <img src="assets/profile.png" alt="Profile" class="hero-demo-pfp">
+            <div class="hero-demo-text">
+                <span class="hero-demo-sender"></span> zapped <span class="hero-demo-amount"></span>!
+            </div>
+            <div class="hero-demo-message"></div>
+        </div>
     </div>
+
+
 </section>
 
 <!-- ── How It Works ────────────────────────────────────────────────── -->
@@ -61,7 +110,8 @@
 <section id="how-it-works" class="section section--glow-top steps-section">
     <div class="container">
         <h2 class="section-heading reveal"><span class="gradient-text">Up and Running in 3 Steps</span></h2>
-        <div class="section-subheading reveal">No Downloads. No accounts. No API keys. No OAuth.</div>
+        <div class="section-subheading reveal"><span style="white-space: nowrap;">No app to install. No accounts.</span> <span style="white-space: nowrap;">No API keys. No OAuth.</span></div>
+        <p class="hero-sub-link reveal">Your viewers don't need Nostr. <a href="/open-donations" style="white-space: nowrap;">See how anyone can donate &rarr;</a></p>
 
         <div class="steps reveal">
             <div class="step">
@@ -74,15 +124,15 @@
             <div class="step">
                 <div class="step-number">2</div>
                 <div class="step-card">
-                    <h3>Customize</h3>
-                    <p>Configure alert tiers, pick animations and sounds, set up widgets, enable TTS.</p>
+                    <h3>Add to OBS</h3>
+                    <p>Import the pre-built config file or add browser source URLs manually.</p>
                 </div>
             </div>
             <div class="step">
                 <div class="step-number">3</div>
                 <div class="step-card">
-                    <h3>Add to OBS</h3>
-                    <p>Copy the browser source URL and upload your setting into OBS. You're live.</p>
+                    <h3>Customize</h3>
+                    <p>Configure alert tiers, pick animations and sounds, set up widgets, enable TTS.</p>
                 </div>
             </div>
         </div>
@@ -110,8 +160,8 @@
         </div>
         <div class="value-prose reveal">
             <p>Traditional donation platforms take a cut of every transaction, lock you into their ecosystem, and can shut you down without warning. Zap Alerts is different. It's built on <span class="highlight-cyan">Nostr</span>, a decentralized open protocol that no company owns or controls. Your stream, your money, your rules.</p>
-            <p>Donations arrive as <strong>Bitcoin Lightning zaps</strong> - instant, global, and settled directly to your wallet with <span class="highlight-orange">zero processing fees</span>. No payment holds. No chargebacks. No third party standing between you and your audience.</p>
-            <p>There's <strong>no account to create</strong>. Paste your Nostr public key and you're live. Your viewers don't even need to know what Nostr is - share a donation link and anyone with a Lightning wallet can zap you from their browser. <strong>Open, uncensorable donations</strong>. The way it should be.</p>
+            <p>Donations are delivered via <strong>Bitcoin Lightning zaps</strong> - instant, global, and settled directly to your wallet with <span class="highlight-orange">zero processing fees</span>. No payment holds. No chargebacks. No third party standing between you and your audience.</p>
+            <p>There's <strong>no account to create</strong>. Paste your Nostr public key and you're live. Your viewers don't even need to know what Nostr is - share a donation link and anyone with a Lightning wallet can zap you from their browser. Some apps even let viewers pay from a dollar balance without ever touching Bitcoin. Works on any streaming platform, with <strong>any</strong> audience. <strong>Open, uncensorable donations</strong>. The way it should be.</p>
         </div>
     </div>
 </section>
@@ -122,6 +172,11 @@
     <div class="container">
         <h2 class="section-heading reveal"><span class="gradient-text">Powerful Features</span></h2>
         <div class="section-subheading reveal">Everything you need to bring Lightning to your live stream, engage viewers and maximize zaps.</div>
+
+        <div class="features-cta reveal" style="margin-top: -20px; margin-bottom: 48px;">
+            <a href="/showcase" class="btn-secondary">View All 11 Widgets</a>
+            <a href="/open-donations" class="btn-secondary" style="margin-left: 12px;">Accept Donations from Anyone</a>
+        </div>
 
         <!-- Feature 1: Multi-Tier Alert System -->
         <div class="feature-row reveal">
@@ -141,6 +196,7 @@
                 <div class="feature-badge--purple feature-badge">Widgets</div>
                 <h3>11 Stream Widgets</h3>
                 <p>Live counters, scrolling tickers, leaderboards, zap progress bars, zap polls, auctions, and full-screen takeover effects. Each widget is a standalone browser source.</p>
+                <a href="/showcase" class="feature-link">See all widgets &rarr;</a>
             </div>
             <div class="feature-media">
                 <img src="assets/screenshot-widgets.png" alt="Widget links tab showing all 11 widgets with copy-URL buttons" class="screenshot-img">
@@ -164,20 +220,22 @@
             <div class="feature-text">
                 <div class="feature-badge--green feature-badge">Sharing</div>
                 <h3>Donation Links</h3>
-                <p>Generate shareable links for non-Nostr users. Anyone can send Lightning zaps from their browser - no Nostr account required.</p>
+                <p>Generate shareable links that work for every viewer. Nostr users, Bitcoin wallets, even fiat-balance apps like CashApp and Strike - one link handles them all. Display amounts in sats or any fiat currency.</p>
+                <a href="/open-donations" class="feature-link">Learn more &rarr;</a>
             </div>
             <div class="feature-media">
                 <img src="assets/screenshot-donate.png" alt="Donation page with recipient profile, amount input, donor name field, and Lightning QR code" class="screenshot-img">
             </div>
         </div>
+
     </div>
 </section>
 
 <!-- ── Mid-Page CTA ───────────────────────────────────────────────── -->
 
 <div class="mid-cta reveal">
-    <p class="mid-cta-prompt">Set up is fast and easy.</p>
-    <a href="/app" class="btn-primary">Get Started Now</a>
+    <p class="mid-cta-prompt">Setup is fast and easy.</p>
+    <a href="/setup" class="btn-primary">Get Started Now</a>
 </div>
 
 <!-- ── Nostr Explainer / FAQ ──────────────────────────────────────── -->
@@ -201,7 +259,7 @@
             </div>
             <div class="faq-card glass-card reveal">
                 <h4>Do my viewers need Nostr?</h4>
-                <p>No! Share your donation link and they can zap from any browser. They just need a Lightning wallet - apps like Wallet of Satoshi or Phoenix make it easy.</p>
+                <p>No! Share your donation link and they can zap from any browser. They just need a Lightning wallet - apps like Wallet of Satoshi or Phoenix make it easy. <a href="/open-donations">Learn more &rarr;</a></p>
             </div>
         </div>
     </div>
@@ -214,14 +272,25 @@
     <div class="glow-orb glow-orb--cta-cyan"></div>
     <img src="assets/ZAicon.png" alt="Zap Alerts" class="bottom-cta-icon">
     <h2>Ready to Bring Zaps to Your Stream?</h2>
-    <p class="subtitle">Free, powerful, and censorship-resistant. Go Live with Zap Alerts today.</p>
-    <a href="/app" class="btn-primary">Get Started</a>
+    <p class="subtitle">11 widgets, multi-tier alerts, TTS, and zero fees. Go live with Zap Alerts today.</p>
+    <a href="/setup" class="btn-primary">Get Started</a>
 </section>
 
 <!-- ── Footer ──────────────────────────────────────────────────────── -->
 
 <footer class="site-footer">
-    <p>Built by <a href="https://primal.net/p/nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
+    <nav class="footer-nav">
+        <span class="footer-nav-group">
+            <a href="/">Home</a>
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+        </span>
+        <span class="footer-nav-group">
+            <a href="/setup">Setup</a>
+            <a href="/guide">Guide</a>
+        </span>
+    </nav>
+    <p>Built by <a href="https://nostrgate.com/#nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
     <p><a href="mailto:contact@zapsonstream.com">contact@zapsonstream.com</a></p>
 </footer>
 
@@ -247,6 +316,16 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
+    // Mobile nav toggle
+    const navToggle = document.querySelector('.nav-toggle');
+    const mobileNav = document.querySelector('.mobile-nav');
+    if (navToggle && mobileNav) {
+        navToggle.addEventListener('click', () => {
+            navToggle.classList.toggle('open');
+            mobileNav.classList.toggle('open');
+        });
+    }
+
     // Scroll reveal via IntersectionObserver
     const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
@@ -258,6 +337,65 @@
     }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ── Hero Demo Alerts ─────────────────────────────────────────
+    // Edit this array to customize the rotating alerts.
+    //   pfp     - optional, defaults to 'assets/profile.png'
+    //   animIn  - optional entrance: fadeIn, slideUp, slideDown, slideLeft,
+    //             slideRight, zoomIn, bounceIn, flipIn, rotateIn
+    //   animOut - optional exit: fadeOut, slideUpOut, slideDownOut,
+    //             zoomOut, bounceOut, flipOut, rotateOut
+    const HERO_ALERTS = [
+        { name: 'Steak Man',   amount: '21,000 sats',  message: 'Great stream! Love seeing my zaps live thanks to Zap Alerts!',       animIn: 'bounceIn',   animOut: 'fadeOut' },
+        { name: 'Alice',       amount: '$5.00',         message: 'I don\'t even have Nostr - just used the donation link!',            animIn: 'slideUp',    animOut: 'slideUpOut',   pfp: 'assets/ZAicon.png' },
+        { name: 'Nakamoto',   amount: '100,000 sats',  message: 'Zero fees. The full amount goes straight to the streamer.',           animIn: 'flipIn',     animOut: 'zoomOut',      pfp: 'assets/ZAicon.png' },
+        { name: 'Hans',        amount: '€10.00',        message: 'Love that I can see amounts in my own currency!',                    animIn: 'rotateIn',   animOut: 'bounceOut',    pfp: 'assets/ZAicon.png' },
+        { name: 'Zappy',       amount: '500 sats',      message: 'The text-to-speech read my message out loud on stream!',             animIn: 'slideLeft',  animOut: 'fadeOut',       pfp: 'assets/ZAicon.png' },
+        { name: 'StreamFan',   amount: '£20.00',        message: 'Set up in 2 minutes - no account, no API keys, just paste and go.',  animIn: 'zoomIn',     animOut: 'slideUpOut',   pfp: 'assets/ZAicon.png' },
+        { name: 'Top Zapper',  amount: '50,000 sats',   message: 'That screen takeover with confetti was INSANE!',                     animIn: 'slideDown',  animOut: 'bounceOut',    pfp: 'assets/ZAicon.png' },
+        { name: 'Katie',       amount: '$2.00',         message: 'Paid with my Cash App balance through the donation page. So easy.',  animIn: 'bounceIn',   animOut: 'slideUpOut',   pfp: 'assets/ZAicon.png' },
+        { name: 'LeaderBoy',   amount: '10,000 sats',   message: 'The live leaderboard widget has chat competing for the top spot!',   animIn: 'slideRight', animOut: 'fadeOut',       pfp: 'assets/ZAicon.png' },
+        { name: 'Yuki',        amount: '¥1,500',        message: 'Works on Twitch, YouTube, Kick - any platform with OBS.',            animIn: 'flipIn',     animOut: 'rotateOut',    pfp: 'assets/ZAicon.png' },
+        { name: 'PollKing',    amount: '2,100 sats',    message: 'Ran a zap poll and let viewers vote with their sats. Chat went wild.',animIn: 'rotateIn',   animOut: 'fadeOut',       pfp: 'assets/ZAicon.png' },
+        { name: 'Whale',       amount: '250,000 sats',  message: 'Each tier has its own animation, sound, and gif. So cool.',    animIn: 'zoomIn',     animOut: 'zoomOut',      pfp: 'assets/ZAicon.png' },
+        { name: 'Maria',       amount: '$25.00',       message: 'My viewers don\'t know what Bitcoin is and they can still donate!',   animIn: 'slideUp',    animOut: 'bounceOut',    pfp: 'assets/ZAicon.png' },
+        { name: 'AuctionW',    amount: '75,000 sats',   message: 'Won the on-stream auction! Zap auctions are a genius idea.',         animIn: 'bounceIn',   animOut: 'slideUpOut',   pfp: 'assets/ZAicon.png' },
+        { name: 'Bolt',        amount: '1,000 sats',    message: 'Settled instantly over Lightning. No chargebacks, no holds.',         animIn: 'slideLeft',  animOut: 'rotateOut',    pfp: 'assets/ZAicon.png' },
+        { name: 'NewViewer',   amount: '$10.00',       message: '11 different widgets - counters, tickers, progress bars and more.',   animIn: 'slideDown',  animOut: 'fadeOut',       pfp: 'assets/ZAicon.png' },
+    ];
+
+    // Hero alert animation loop
+    (function heroAlertLoop() {
+        const el = document.getElementById('hero-alert');
+        if (!el) return;
+        const pfpEl = el.querySelector('.hero-demo-pfp');
+        const senderEl = el.querySelector('.hero-demo-sender');
+        const amountEl = el.querySelector('.hero-demo-amount');
+        const messageEl = el.querySelector('.hero-demo-message');
+        let i = 0;
+
+        function show() {
+            const a = HERO_ALERTS[i % HERO_ALERTS.length];
+            i++;
+            pfpEl.src = a.pfp || 'assets/profile.png';
+            senderEl.textContent = a.name;
+            amountEl.textContent = a.amount;
+            messageEl.textContent = '"' + a.message + '"';
+
+            const animIn = 'hero-' + (a.animIn || 'bounceIn');
+            const animOut = 'hero-' + (a.animOut || 'fadeOut');
+
+            el.style.animation = 'none';
+            el.offsetHeight;
+            el.style.animation = animIn + ' 600ms ease-out forwards';
+
+            setTimeout(() => {
+                el.style.animation = animOut + ' 500ms ease-in forwards';
+                setTimeout(show, 800);
+            }, 5000);
+        }
+        show();
+    })();
 </script>
 
 </body>

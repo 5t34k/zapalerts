@@ -13,7 +13,7 @@ const Config = {
      * be shown to users who haven't seen this version yet.
      * Format: 'major.minor.patch' (e.g., '1.0.0', '1.1.0', '2.0.0')
      */
-    APP_VERSION: '1.1.0',
+    APP_VERSION: '1.2.0',
     /**
      * Author/Developer Configuration
      */

@@ -31,7 +31,7 @@ const Queue = {
      */
     add(alertData) {
         const queueSettings = this.settings?.queue || {};
-        const maxSize = queueSettings.maxQueueSize || 50;
+        const maxSize = queueSettings.maxQueueSize || CONSTANTS.MAX_QUEUE_SIZE;
 
         // Check if queue is full
         if (this.queue.length >= maxSize) {
@@ -90,7 +90,7 @@ const Queue = {
             this.notifyQueueChange();
 
             // Wait for delay between alerts
-            const delay = this.settings?.queue?.delayBetweenAlerts || 500;
+            const delay = this.settings?.queue?.delayBetweenAlerts || CONSTANTS.DEFAULT_QUEUE_DELAY;
             await this.sleep(delay);
 
         } catch (error) {
@@ -246,7 +246,15 @@ const Queue = {
      * Pre-warm TTS for the next 2-3 alerts in the queue.
      * Only effective for Piper engine (browser speechSynthesis can't pre-generate).
      */
+    _prewarmHook: null,
+
     _prewarmTTS() {
+        // Remote pre-warming (obsMode → alerts.html via SyncBus)
+        if (this._prewarmHook) {
+            this._prewarmHook(this.queue.slice(0, 3));
+            return;
+        }
+
         if (typeof TTS === 'undefined' || TTS.engine !== 'piper') return;
 
         const globalTts = this.settings?.globalSettings?.tts;

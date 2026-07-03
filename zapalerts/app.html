@@ -9,7 +9,7 @@
         default-src 'self';
         script-src 'self' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-s//6ggCYupB5RdjXZkqicDkaSDyf6ldi2s26ZVdJnCw=' 'wasm-unsafe-eval';
         style-src 'self' 'unsafe-inline';
-        img-src 'self' data: https:;
+        img-src 'self' data: blob: https:;
         connect-src 'self' wss: https: blob:;
         font-src 'self';
         media-src 'self' data: https: blob:;
@@ -43,35 +43,71 @@
     <link rel="stylesheet" href="css/settings.css">
     <link rel="stylesheet" href="css/sidebar.css">
     <link rel="stylesheet" href="css/obs-compat.css">
+    <link rel="stylesheet" href="css/guide-panel.css">
 </head>
 <body>
     <!-- Main alert display area (chroma key background) -->
     <div id="alert-container"></div>
-
-    <!-- Donation toggle button -->
-    <button id="donation-toggle" class="donation-toggle" aria-label="Support Development">&#9889;</button>
-
-    <!-- Settings toggle button -->
-    <button id="settings-toggle" class="settings-toggle" aria-label="Open Settings">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-    </button>
 
     <!-- Test mode indicator -->
     <div id="test-mode-indicator" class="test-mode-indicator hidden">
         TEST MODE - Listening to all zaps
     </div>
 
+    <!-- Quick-start guide (left side, hidden in OBS mode) -->
+    <div class="guide-panel">
+        <a href="/" class="guide-brand-link"><div class="guide-brand" data-text="ZAP ALERTS">ZAP ALERTS</div></a>
+        <p class="guide-subtitle">Stream overlay control panel &mdash; configure alerts, widgets, and relay connections for your live broadcast.</p>
+
+        <h3>Quick Setup</h3>
+        <ol class="setup-steps">
+            <li>Add <code>https://zapsonstream.com/app</code> as a <strong>600&times;600 Browser Source</strong> in OBS</li>
+            <li>Right-click &rarr; <strong>Interact</strong> to open settings, configure relays + accounts</li>
+            <li>Add <code>https://zapsonstream.com/alerts</code> as a second source at <strong>full stream size</strong> (e.g. 1920&times;1080)</li>
+            <li>Add any widgets you want as additional browser sources</li>
+        </ol>
+
+        <details class="guide-details">
+            <summary><h3>Widget Links and Sizes</h3><span class="guide-details-arrow">&#9654;</span></summary>
+            <div class="guide-tip">
+                <p>The table below provides suggestions for what size to make each widget browser source.</p>
+                <p>This is just a guide and you can make each source any size you like.</p>
+                <p>Having a browser source that is bigger than you need is not a problem as the background will be transparent. A source that is too small may cut off content.</p>
+                <p>Customizing your widgets may mean you need a larger browser source or can get away with something smaller.</p>
+            </div>
+            <table class="widget-table">
+                <thead>
+                    <tr><th>Widget</th><th>Copy URL</th><th>Size</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Top Zap</td><td><button class="guide-copy-btn" data-widget="topzap">Copy</button></td><td>900 &times; 100</td></tr>
+                    <tr><td>Top Zapper</td><td><button class="guide-copy-btn" data-widget="topzapper">Copy</button></td><td>900 &times; 100</td></tr>
+                    <tr><td>Leaderboard</td><td><button class="guide-copy-btn" data-widget="leaderboard">Copy</button></td><td>400 &times; 500</td></tr>
+                    <tr><td>All Zappers</td><td><button class="guide-copy-btn" data-widget="allzappers">Copy</button></td><td>Varies</td></tr>
+                    <tr><td>Counter</td><td><button class="guide-copy-btn" data-widget="counter">Copy</button></td><td>600 &times; 100</td></tr>
+                    <tr><td>Ticker</td><td><button class="guide-copy-btn" data-widget="ticker">Copy</button></td><td>1920 &times; 60</td></tr>
+                    <tr><td>Zap Target</td><td><button class="guide-copy-btn" data-widget="target">Copy</button></td><td>400 &times; 120</td></tr>
+                    <tr><td>Zap Auction</td><td><button class="guide-copy-btn" data-widget="auction">Copy</button></td><td>450 &times; 650</td></tr>
+                    <tr><td>Zap Poll</td><td><button class="guide-copy-btn" data-widget="poll">Copy</button></td><td>750 &times; 750</td></tr>
+                    <tr><td>Screen Takeover</td><td><button class="guide-copy-btn" data-widget="takeover">Copy</button></td><td>1920 &times; 1080</td></tr>
+                    <tr><td>Hype Meter</td><td><button class="guide-copy-btn" data-widget="hypemeter">Copy</button></td><td>500 &times; 160</td></tr>
+                </tbody>
+            </table>
+        </details>
+
+        <h3>Links</h3>
+        <div class="guide-links">
+            <a href="/obsimport" target="_blank">OBS Import Files</a>
+            <a href="/guide" target="_blank">Guides & FAQ</a>
+        </div>
+    </div>
     <!-- Settings panel -->
-    <div id="settings-panel" class="settings-panel hidden">
+    <div id="settings-panel" class="settings-panel">
         <div class="settings-header">
             <a href="/" class="brand-title-link" target="_blank"><h2 class="brand-title" data-text="ZAP ALERTS">ZAP ALERTS</h2></a>
             <div class="stream-controls">
                 <button id="reset-stats-btn" class="btn btn-reset-stats">Reset Stats</button>
             </div>
-            <button id="settings-close" class="settings-close" aria-label="Close Settings">&times;</button>
         </div>
 
         <div class="settings-body">
@@ -83,6 +119,7 @@
                     <button class="sidebar-item" data-tab="getting-started">Getting Started</button>
                     <button class="sidebar-item" data-tab="relays">Relays</button>
                     <button class="sidebar-item" data-tab="accounts">Accounts</button>
+                    <button class="sidebar-item" data-tab="currency">Currency</button>
                     <button class="sidebar-item" data-tab="donate-link">Donation URL</button>
                     <button class="sidebar-item" data-tab="global">Global Settings</button>
                 </div>
@@ -90,6 +127,7 @@
             <div class="sidebar-section collapsed" data-section="alerts">
                 <div class="sidebar-section-header">Alerts</div>
                 <div class="sidebar-section-items">
+                    <button class="sidebar-item" data-tab="display">Display Alerts</button>
                     <button class="sidebar-item" data-tab="tiers">Alert Tiers</button>
                     <button class="sidebar-item" data-tab="special">Special Conditions</button>
                     <button class="sidebar-item" data-tab="tts">Text-to-Speech</button>
@@ -142,8 +180,8 @@
 
                 <div class="info-section support-section">
                     <h4>Support Development</h4>
-                    <p>If you found this tool valuable please let me know on nostr and if you really want to make my day you can send me a zap. </p> 
-                    <p>I would love to hear from you.</p>
+                    <p>No fees, no cut, no catch - just freedom tech built on open protocols.</p>
+                    <p>If Zap Alerts brings value to your stream, consider sending some value back. Or find me on Nostr and say hi - I'd like to hear from you.</p>
                     <button class="btn btn-primary" id="zap-dev-btn">Zap the Dev</button>
 
                     <div class="support-npub">
@@ -153,7 +191,7 @@
                             <button class="btn btn-small" id="copy-dev-npub">Copy</button>
                         </div>
                         <div class="support-npub-buttons">
-                            <button class="btn btn-small btn-secondary" id="open-primal-btn">Open on Primal.net</button>
+                            <button class="btn btn-small btn-secondary" id="open-nostrgate-btn">Open on NostrGate</button>
                             <button class="btn btn-small btn-secondary" id="open-nostr-app-btn">Open in App</button>
                         </div>
                     </div>
@@ -200,33 +238,24 @@
             <!-- Getting Started Tab -->
             <div id="tab-getting-started" class="tab-content">
                 <h3>Getting Started</h3>
-                <p class="tab-description">Guide to setting up Zap Alerts.</p>
+                <p class="tab-description">Guides, tutorials, and FAQ for setting up and using Zap Alerts.</p>
                 <div class="guide-callout">
-                    <strong>Quick Start Video - Get up and running fast.</strong>
-                    <p>Step-by-step walkthrough covering everything you need to see your first Zap Alerts in OBS in under 4 minutes.</p>
-                    <a href="https://primal.net/e/nevent1qqs0yyputj245779c693gzdrg54w8gcvaxlh39tpveuxfsttncuvsrgxp0tsn" target="_blank" rel="noopener noreferrer">Watch the guide on Primal.net &rarr;</a>
+                    <strong>Get Set Up Fast</strong>
+                    <p>Download a pre-built OBS scene collection with all browser sources and widgets already configured, or set things up manually.</p>
+                    <a href="/setup" target="_blank" rel="noopener noreferrer">Open the Get Started page &rarr;</a>
                 </div>
                 <br>
-                <div class="info-section">
-                    <h3>Quick Start</h3>
-                    <ol class="info-list">
-                        <li><strong id="guide-copy-url-btn" style="text-decoration: underline; cursor: pointer;">Click here to copy this page's URL</strong> <span id="guide-copy-url-status"></span></li>
-                        <li><strong>Create an OBS Browser Source (600×600)</strong> - In OBS, click the + button in the Sources panel, select "Browser", name it "Zap Alerts Settings", then paste the copied URL into the URL field and <strong>set the dimensions to 600×600</strong> to trigger the OBS Settings Mode.</li>
-                        <li><strong>Interact with the Source</strong> - Right-click the source → "Interact" to open the settings panel.</li>
-                        <li><strong>Configure Monitoring</strong> - Set up your relays and accounts/events in their respective tabs.</li>
-                        <li><strong>Customize</strong> - Alert tiers, widgets, sounds, and more.</li>
-                        <li><strong>Hide the Settings Source</strong> - Close or move the 600×600 source off-canvas.</li>
-                        <li><strong>Create the Alert Display Source</strong> - New browser source, same URL, full stream size (e.g. 1920×1080).</li>
-                        <li><strong>Done!</strong></li>
-                    </ol>
-                </div>
-                <!--
                 <div class="guide-callout">
-                    <strong>Full Guide - Get the most out of Zap Alerts with OBS</strong>
-                    <p>Step-by-step walkthrough covering browser sources, transparent backgrounds, widget positioning, and chroma key setup.</p>
-                    <a href="/obs-guide" target="_blank" rel="noopener noreferrer">Open the full OBS setup guide &rarr;</a>
+                    <strong>Full Guide &amp; FAQ</strong>
+                    <p>Step-by-step guides covering OBS setup, alert tiers, TTS, widgets, local currency, queue management, donation links, and more.</p>
+                    <a href="/guide" target="_blank" rel="noopener noreferrer">Open the Help &amp; Tutorials page &rarr;</a>
                 </div>
-                -->
+                <br>
+                <div class="guide-callout">
+                    <strong>Quick Start Video</strong>
+                    <p>A walkthrough covering everything you need to see your first Zap Alerts in OBS in under 4 minutes.</p>
+                    <a href="/guide" target="_blank" rel="noopener noreferrer">Watch the video on the Guide page &rarr;</a>
+                </div>
             </div>
 
             <!-- Relays Tab -->
@@ -293,6 +322,87 @@
                 </div>
             </div>
 
+            <!-- Currency Tab -->
+            <div id="tab-currency" class="tab-content">
+                <h3>Currency</h3>
+                <p class="tab-description">Choose how amounts are displayed across all widgets and alerts. All payments remain in Bitcoin over Lightning.</p>
+
+                <div class="setting-group">
+                    <div class="form-row">
+                        <label>
+                            Display Currency:
+                            <select id="currency-display">
+                                <option value="sats">Bitcoin (sats)</option>
+                                <option value="USD">US Dollar (USD)</option>
+                                <option value="EUR">Euro (EUR)</option>
+                                <option value="GBP">British Pound (GBP)</option>
+                                <option value="CAD">Canadian Dollar (CAD)</option>
+                                <option value="AUD">Australian Dollar (AUD)</option>
+                                <option value="JPY">Japanese Yen (JPY)</option>
+                                <option value="CHF">Swiss Franc (CHF)</option>
+                                <option value="BRL">Brazilian Real (BRL)</option>
+                                <option value="MXN">Mexican Peso (MXN)</option>
+                                <option value="INR">Indian Rupee (INR)</option>
+                                <option value="KRW">South Korean Won (KRW)</option>
+                            </select>
+                        </label>
+                        <p class="setting-description">Amounts will be displayed in this currency. Tiers still use sats &mdash; re-enter thresholds manually if switching modes.</p>
+                    </div>
+                </div>
+
+                <div id="currency-changed-notice" class="monitoring-changed-notice hidden">
+                    <span class="notice-icon">&#9888;</span>
+                    <div>
+                        <p>Currency changed. Tier thresholds and trigger values are still set in their original amounts &mdash; <strong>review and update them manually</strong> in the Alerts tab.</p>
+                        <p style="margin-top: 6px;">If you use a Donation Link, you'll need to <strong>generate a new one</strong> in the Donation URL tab.</p>
+                    </div>
+                </div>
+
+                <div id="currency-fiat-settings" class="hidden">
+                    <div class="setting-group">
+                        <h4>Exchange Rate</h4>
+                        <div class="form-row">
+                            <p id="currency-rate-display" class="setting-description">Fetching exchange rate...</p>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <h4>Quick Amounts (Fiat)</h4>
+                        <div class="form-row">
+                            <label>
+                                Amounts (comma-separated):
+                                <input type="text" id="currency-quick-fiat" class="setting-input" placeholder="1, 5, 10, 25, 50">
+                            </label>
+                            <p class="setting-description">Quick-select amounts shown on the donation page when in fiat mode.</p>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <h4>Advanced</h4>
+                        <div class="form-row">
+                            <label>
+                                Fiat Tolerance (%):
+                                <input type="number" id="currency-fiat-tolerance" min="1" max="50" value="5" class="setting-input" style="width: 80px;">
+                            </label>
+                            <p class="setting-description">When a donor claims a fiat amount, it must be within this percentage of the computed value from actual sats paid.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="currency-sats-settings">
+                    <div class="setting-group">
+                        <h4>Quick Amounts (Sats)</h4>
+                        <div class="form-row">
+                            <label>
+                                Amounts (comma-separated):
+                                <input type="text" id="currency-quick-sats" class="setting-input" placeholder="1000, 10000, 21000, 50000, 100000">
+                            </label>
+                            <p class="setting-description">Quick-select amounts shown on the donation page when in sats mode.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Donation URL Tab -->
             <div id="tab-donate-link" class="tab-content">
                 <h3>Donation Link</h3>
@@ -342,15 +452,10 @@
                                 <option value="default">System Default</option>
                             </select>
                         </label>
-                        <div id="tts-voice-download-status" class="hidden">
-                            <span id="tts-voice-download-text">Downloading voice...</span>
-                            <div class="progress-bar-container">
-                                <div class="progress-bar" id="tts-voice-download-progress" style="width: 0%"></div>
-                            </div>
-                        </div>
+                        <p id="tts-voice-hint" class="setting-description hidden">No voices downloaded yet. Use the voice manager below to download one.</p>
                         <div id="tts-voice-changed-notice" class="monitoring-changed-notice hidden">
                             <span class="notice-icon">&#9888;</span>
-                            <p>TTS voice changed. <strong>Refresh the page</strong> for the new voice to take effect.</p>
+                            <p id="tts-voice-changed-text"></p>
                         </div>
                     </div>
                 </div>
@@ -416,6 +521,35 @@
                 </div>
             </div>
 
+            <!-- Display Alerts Tab -->
+            <div id="tab-display" class="tab-content">
+                <h3>Display Alerts</h3>
+                <p class="tab-description">Alerts display on a separate page. Open it in a browser tab or add it as an OBS Browser Source.</p>
+
+                <div class="setting-group">
+                    <div class="queue-buttons">
+                        <button id="display-open-btn" class="btn btn-primary">Open Alerts Page</button>
+                        <button id="display-copy-btn" class="btn">Copy URL</button>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h4>OBS Setup</h4>
+                    <ol class="info-list">
+                        <li>In OBS, add a new <strong>Browser Source</strong></li>
+                        <li>Click <strong>Copy URL</strong> above and paste it into the URL field</li>
+                        <li>Set the dimensions to your canvas size (e.g. 1920&times;1080)</li>
+                        <li>Enable <strong>Transparent Background</strong> in Global Settings for clean overlays</li>
+                    </ol>
+                </div>
+
+                <div class="info-section">
+                    <h4>How It Works</h4>
+                    <p class="tab-description">This page (app.html) is the hub &mdash; it connects to Nostr, manages the queue, and handles settings. The alerts page (alerts.html) is the display &mdash; it receives alerts and renders them with animation, sound, and TTS.</p>
+                    <p class="tab-description">Both pages communicate automatically via shared browser storage. Just keep this page open (or as a 600&times;600 OBS source) and the alerts page will receive all alerts.</p>
+                </div>
+            </div>
+
             <!-- Alert Tiers Tab -->
             <div id="tab-tiers" class="tab-content">
                 <h3>Alert Tiers</h3>
@@ -437,11 +571,11 @@
                             <span>Palindrome Amounts</span>
                         </label>
                     </div>
-                    <p class="condition-description">Trigger for amounts like 101, 1221, 12321 sats</p>
+                    <p class="condition-description">Trigger for amounts like 101, 1221, 12321 <span class="currency-unit">sats</span></p>
                     <div id="palindrome-settings" class="condition-settings hidden">
                         <div class="form-row">
                             <label>
-                                Minimum sats:
+                                Minimum <span class="currency-unit">sats</span>:
                                 <input type="number" id="palindrome-min-sats" value="100" min="1">
                             </label>
                         </div>
@@ -464,7 +598,7 @@
                         <div id="milestone-amount-list" class="milestone-tag-list"></div>
                         <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
                             <input type="number" id="new-milestone-amount" class="setting-input"
-                                   placeholder="Amount in sats..." min="1" style="max-width:200px">
+                                   placeholder="Amount..." min="1" style="max-width:200px">
                             <button class="btn btn-small" id="add-milestone-btn">Add</button>
                         </div>
                         <div class="special-condition-actions">
@@ -487,7 +621,7 @@
                     <div id="newtopzap-settings" class="condition-settings hidden">
                         <div class="form-row">
                             <label>
-                                Minimum sats:
+                                Minimum <span class="currency-unit">sats</span>:
                                 <input type="number" id="newtopzap-min-sats" value="1000" min="1">
                             </label>
                         </div>
@@ -591,7 +725,7 @@
                 <h3>Queue & Thresholds</h3>
                 <div class="setting-group">
                     <label>
-                        Minimum zap amount (sats):
+                        Minimum zap amount (<span class="currency-unit">sats</span>):
                         <input type="number" id="min-zap-sats" value="0" min="0">
                     </label>
                     <p class="setting-description">Zaps below this amount will trigger if no other Zap Alert is playing but will not be added to the queue - protecting against low zap alert spam.</p>
@@ -784,12 +918,12 @@
 
                 <div class="setting-group">
                     <label>Text Template</label>
-                    <input type="text" id="topzap-text-template" class="setting-input" placeholder="Top Zap: {sender} - {amount} sats">
+                    <input type="text" id="topzap-text-template" class="setting-input" placeholder="Top Zap: {sender} - {amount}">
                     <small class="setting-hint">Use {sender} and {amount}</small>
                 </div>
 
                 <div class="setting-group">
-                    <label>Min Sats to Qualify</label>
+                    <label>Min <span class="currency-unit">Sats</span> to Qualify</label>
                     <input type="number" id="topzap-min-sats" class="setting-input" min="0">
                 </div>
 
@@ -968,12 +1102,12 @@
 
                 <div class="setting-group">
                     <label>Text Template</label>
-                    <input type="text" id="topzapper-text-template" class="setting-input" placeholder="Top Zapper: {sender} - {amount} sats">
+                    <input type="text" id="topzapper-text-template" class="setting-input" placeholder="Top Zapper: {sender} - {amount}">
                     <small class="setting-hint">Use {sender} and {amount}</small>
                 </div>
 
                 <div class="setting-group">
-                    <label>Min Sats to Qualify</label>
+                    <label>Min <span class="currency-unit">Sats</span> to Qualify</label>
                     <input type="number" id="topzapper-min-sats" class="setting-input" min="0">
                 </div>
 
@@ -1619,7 +1753,7 @@
 
                 <div class="setting-group">
                     <label>Text Template</label>
-                    <input type="text" id="counter-text-template" class="setting-input" placeholder="Total: {amount} sats">
+                    <input type="text" id="counter-text-template" class="setting-input" placeholder="Total: {amount}">
                     <small class="setting-hint">Use {amount} for the sat total</small>
                 </div>
 
@@ -1632,7 +1766,7 @@
 
                 <div class="setting-group" id="counter-count-template-group">
                     <label>Count Template</label>
-                    <input type="text" id="counter-count-template" class="setting-input" placeholder="{amount} sats ({count} zaps)">
+                    <input type="text" id="counter-count-template" class="setting-input" placeholder="{amount} ({count} zaps)">
                     <small class="setting-hint">Use {amount} and {count}. Used when zap count is shown.</small>
                 </div>
 
@@ -1806,7 +1940,7 @@
 
                 <div class="setting-group">
                     <label>Entry Template</label>
-                    <input type="text" id="ticker-entry-template" class="setting-input" placeholder="{sender} zapped {amount} sats">
+                    <input type="text" id="ticker-entry-template" class="setting-input" placeholder="{sender} zapped {amount}">
                     <small class="setting-hint">Use {sender} and {amount}</small>
                 </div>
 
@@ -1835,7 +1969,7 @@
                         <input type="number" id="ticker-max-entries" class="setting-input" min="1" max="100">
                     </div>
                     <div class="setting-group">
-                        <label>Min Sats to Show</label>
+                        <label>Min <span class="currency-unit">Sats</span> to Show</label>
                         <input type="number" id="ticker-min-sats" class="setting-input" min="0">
                     </div>
                 </div>
@@ -2002,12 +2136,12 @@
                 <div class="widget-tab-actions" data-widget-type="target"></div>
 
                 <div class="setting-group">
-                    <label>Goal Amount (sats)</label>
+                    <label>Goal Amount (<span class="currency-unit">sats</span>)</label>
                     <input type="number" id="target-goal-amount" class="setting-input" min="1" step="1000">
                 </div>
 
                 <div class="setting-group">
-                    <label>Starting Amount (sats)</label>
+                    <label>Starting Amount (<span class="currency-unit">sats</span>)</label>
                     <input type="number" id="target-starting-amount" class="setting-input" min="0" step="100">
                     <small class="setting-hint">Pre-fill the bar with an initial amount</small>
                 </div>
@@ -2028,7 +2162,7 @@
 
                 <div class="setting-group">
                     <label>Text Template</label>
-                    <input type="text" id="target-text-template" class="setting-input" placeholder="{current} / {goal} sats">
+                    <input type="text" id="target-text-template" class="setting-input" placeholder="{current} / {goal}">
                     <small class="setting-hint">Use {current}, {goal}, {percent}</small>
                 </div>
 
@@ -2279,7 +2413,7 @@
 
                 <div class="setting-group">
                     <label>Winner Template</label>
-                    <input type="text" id="auction-winner-template" class="setting-input" placeholder="{winner} wins with {amount} sats!">
+                    <input type="text" id="auction-winner-template" class="setting-input" placeholder="{winner} wins with {amount}!">
                     <small class="setting-hint">Use {winner} and {amount}</small>
                 </div>
 
@@ -2555,7 +2689,7 @@
 
                 <div class="setting-group">
                     <label>Winner Template</label>
-                    <input type="text" id="poll-winner-template" class="setting-input" placeholder="{option} wins with {votes} sats!">
+                    <input type="text" id="poll-winner-template" class="setting-input" placeholder="{option} wins with {votes}!">
                     <small class="setting-hint">Use {option} and {votes}</small>
                 </div>
 
@@ -2775,7 +2909,7 @@
 
                 <div class="setting-row">
                     <div class="setting-group">
-                        <label>Goal Amount (sats)</label>
+                        <label>Goal Amount (<span class="currency-unit">sats</span>)</label>
                         <input type="number" id="hypemeter-goal-sats" class="setting-input" min="100" max="100000000">
                     </div>
                     <div class="setting-group">
@@ -2788,7 +2922,7 @@
 
                 <div class="setting-group">
                     <label>Text Template</label>
-                    <input type="text" id="hypemeter-text-template" class="setting-input" placeholder="{current} / {goal} sats">
+                    <input type="text" id="hypemeter-text-template" class="setting-input" placeholder="{current} / {goal}">
                     <small class="setting-hint">Use {current}, {goal}, {percent}</small>
                 </div>
 
@@ -3026,7 +3160,8 @@
                 <div class="modal-section">
                     <h4>Setup Guide</h4>
                     <p>For step-by-step instructions on setting up Zap Alerts with OBS, visit the setup guide:</p>
-                    <a href="/obs-guide" target="_blank" class="help-link-btn">OBS Setup Guide</a>
+                    <a href="/guide" target="_blank" class="help-link-btn" id="help-guide-link">Setup Guide & FAQ</a>
+                    <p class="help-guide-url">zapsonstream.com/guide</p>
                 </div>
                 <div class="modal-section">
                     <h4>Support</h4>
@@ -3049,7 +3184,7 @@
                     <h4>Trigger</h4>
                     <div class="form-row">
                         <label>
-                            Minimum Sats:
+                            Minimum <span class="currency-unit">Sats</span>:
                             <input type="number" id="threshold-min-sats" min="0" value="10000">
                         </label>
                     </div>
@@ -3081,7 +3216,7 @@
                         </label>
                         <label>
                             Text:
-                            <input type="text" id="threshold-text" placeholder="{sender} zapped {amount} sats!">
+                            <input type="text" id="threshold-text" placeholder="{sender} zapped {amount}!">
                         </label>
                     </div>
                 </div>
@@ -3260,8 +3395,8 @@
             </div>
             <div class="modal-body">
                 <div class="modal-section">
-                    <p>If you found this tool valuable please let me know on nostr and if you really want to make my day you can send me a zap.</p>
-                    <p>I would love to hear from you.</p>
+                    <p>No fees, no cut, no catch - just freedom tech built on open protocols.</p>
+                    <p>If Zap Alerts brings value to your stream, consider sending some value back. Or find me on Nostr and say hi - I'd like to hear from you.</p>
                     <button class="btn btn-primary" id="modal-zap-dev-btn">Zap the Dev</button>
 
                     <div class="support-npub">
@@ -3271,7 +3406,7 @@
                             <button class="btn btn-small" id="modal-copy-dev-npub">Copy</button>
                         </div>
                         <div class="support-npub-buttons">
-                            <button class="btn btn-small btn-secondary" id="modal-open-primal-btn">Open on Primal.net</button>
+                            <button class="btn btn-small btn-secondary" id="modal-open-nostrgate-btn">Open on NostrGate</button>
                             <button class="btn btn-small btn-secondary" id="modal-open-nostr-app-btn">Open in App</button>
                         </div>
                     </div>
@@ -3279,7 +3414,7 @@
                     <div id="modal-donation-panel" class="donation-panel hidden">
                         <div class="donation-amount-section">
                             <label>
-                                Amount (sats):
+                                Amount (<span class="currency-unit">sats</span>):
                                 <input type="number" id="modal-donation-amount" value="5000" min="1" max="1000000">
                             </label>
                             <div class="quick-amounts">
@@ -3336,11 +3471,11 @@
                     </div>
                     <div class="form-row two-col">
                         <label>
-                            Min Sats:
+                            Min <span class="currency-unit">Sats</span>:
                             <input type="number" id="tier-min-sats" min="0" value="0">
                         </label>
                         <label>
-                            Max Sats:
+                            Max <span class="currency-unit">Sats</span>:
                             <input type="text" id="tier-max-sats" placeholder="infinity">
                         </label>
                     </div>
@@ -3406,7 +3541,7 @@
                     <div class="form-row">
                         <label>
                             Text Template:
-                            <input type="text" id="tier-text-template" placeholder="{sender} zapped {amount} sats!">
+                            <input type="text" id="tier-text-template" placeholder="{sender} zapped {amount}!">
                         </label>
                         <p class="form-hint">Variables: {sender}, {amount}</p>
                     </div>
@@ -3601,7 +3736,7 @@
                         <div class="form-row">
                             <label>
                                 TTS Text Template:
-                                <input type="text" id="tier-tts-template" placeholder="{sender} zapped {amount} sats. {message}">
+                                <input type="text" id="tier-tts-template" placeholder="{sender} zapped {amount}. {message}">
                             </label>
                             <p class="form-hint">Variables: {sender}, {amount}, {message}</p>
                         </div>
@@ -3627,11 +3762,11 @@
             <div class="modal-body">
                 <div class="form-row two-col">
                     <label>
-                        Min Sats:
+                        Min <span class="currency-unit">Sats</span>:
                         <input type="number" id="az-tier-min-sats" min="0" value="0">
                     </label>
                     <label>
-                        Max Sats:
+                        Max <span class="currency-unit">Sats</span>:
                         <input type="text" id="az-tier-max-sats" placeholder="Infinity">
                     </label>
                 </div>
@@ -3673,7 +3808,7 @@
     <div id="confirm-reset-modal" class="modal hidden">
         <div class="modal-content help-modal-content">
             <div class="modal-header">
-                <button class="modal-close" id="confirm-reset-close">&times;</button>
+                <button class="modal-close" id="confirm-reset-modal-close">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="modal-section">
@@ -3682,7 +3817,7 @@
                     <p>Are you sure?</p>
                 </div>
                 <div class="confirm-reset-buttons">
-                    <button class="btn" id="confirm-reset-cancel">Cancel</button>
+                    <button class="btn" id="confirm-reset-modal-cancel">Cancel</button>
                     <button class="btn" id="confirm-reset-confirm">Reset</button>
                 </div>
             </div>
@@ -3711,14 +3846,14 @@
         <div class="modal-content help-modal-content">
             <div class="modal-header">
                 <h3 id="generic-confirm-title"></h3>
-                <button class="modal-close" id="generic-confirm-close">&times;</button>
+                <button class="modal-close" id="generic-confirm-modal-close">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="modal-section">
                     <p id="generic-confirm-message"></p>
                 </div>
                 <div class="confirm-reset-buttons">
-                    <button class="btn" id="generic-confirm-cancel">Cancel</button>
+                    <button class="btn" id="generic-confirm-modal-cancel">Cancel</button>
                     <button class="btn" id="generic-confirm-ok">Confirm</button>
                 </div>
             </div>
@@ -3762,6 +3897,12 @@
     <script src="js/purify.min.js"></script>
 
     <!-- Application scripts -->
+    <script src="js/constants.js"></script>
+    <script src="js/exchange-rate.js"></script>
+    <script src="js/zap-event.js"></script>
+    <script src="js/tier-matcher.js"></script>
+    <script src="js/zap-bus.js"></script>
+    <script src="js/sync-bus.js"></script>
     <script src="js/config.js"></script>
     <script src="js/sanitize.js"></script>
     <script src="js/utils.js"></script>
@@ -3773,11 +3914,18 @@
     <script src="js/filter.js"></script>
     <script src="js/profiles.js"></script>
     <script src="js/history.js"></script>
+    <script src="js/media-store.js"></script>
     <script src="js/audio-engine.js"></script>
     <script src="js/tts.js"></script>
     <script src="js/alerts.js"></script>
     <script src="js/nostr.js"></script>
     <script src="js/keyboard.js"></script>
+    <script src="js/settings-modal.js"></script>
+    <script src="js/settings-io.js"></script>
+    <script src="js/settings-payment.js"></script>
+    <script src="js/settings-tiers.js"></script>
+    <script src="js/settings-widget-schemas.js"></script>
+    <script src="js/settings-panel.js"></script>
     <script src="js/settings.js"></script>
     <script src="js/welcome.js"></script>
     <script src="js/obs-compat.js"></script>

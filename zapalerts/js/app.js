@@ -5,11 +5,9 @@
 const App = {
     settings: null,
     obsMode: false,
-    inactivityTimeout: null,
-    inactivityDelay: 3000, // 3 seconds of inactivity before hiding
     widgetWindows: [],
     streamCumulativeSats: 0,
-    MILESTONES_STORAGE_KEY: 'zap-alerts-milestones-triggered',
+    MILESTONES_STORAGE_KEY: CONSTANTS.STORAGE_KEYS.MILESTONES,
 
     /**
      * Initialize the application
@@ -48,12 +46,53 @@ const App = {
             console.error('Failed to initialize history database:', error);
         }
 
+        // One-time migration: inline data URLs → IDB media store
+        // Version 2 re-runs to fix key collision from v1
+        if (this.settings._mediaMigrated !== 2 && History.db) {
+            try {
+                const changed = await MediaStore.walkMediaFields(this.settings, async (obj, field, value, ownerId) => {
+                    if (typeof value === 'string' && value.startsWith('data:')) {
+                        const blob = MediaStore.dataUrlToBlob(value);
+                        const key = MediaStore.makeKey(ownerId, field);
+                        await MediaStore.store(key, blob, { type: blob.type, size: blob.size });
+                        return key;
+                    }
+                    // Re-migrate v1 collision keys (e.g. "media:image:image") to proper keys
+                    if (MediaStore.isMediaKey(value)) {
+                        const record = await MediaStore.getBlob(value);
+                        if (record?.blob) {
+                            const correctKey = MediaStore.makeKey(ownerId, field);
+                            if (value !== correctKey) {
+                                await MediaStore.store(correctKey, record.blob, { name: record.name, type: record.type, size: record.size });
+                                return correctKey;
+                            }
+                        }
+                    }
+                    return value;
+                });
+                this.settings._mediaMigrated = 2;
+                Storage.save(this.settings);
+                if (changed) {
+                    console.log('Media migration complete — media keys fixed');
+                }
+            } catch (e) {
+                console.warn('Media migration failed (will retry next load):', e);
+            }
+        }
+
         // Detect OBS mode (600x600 Browser Source viewport)
-        this.obsMode = (window.innerWidth === 600 && window.innerHeight === 600);
+        this.obsMode = (window.innerWidth === CONSTANTS.OBS_SETTINGS_WIDTH && window.innerHeight === CONSTANTS.OBS_SETTINGS_HEIGHT);
         if (this.obsMode) console.log('OBS mode detected (600x600 viewport)');
 
         // Detect any OBS browser source (via user agent)
         this.isOBS = this.obsMode || /OBS/i.test(navigator.userAgent);
+
+        // OBS browser source at large viewport: show migration notice
+        // (Remove this block once users have migrated to alerts.html)
+        if (/OBS/i.test(navigator.userAgent) && !this.obsMode) {
+            this._showMigrationNotice();
+            return;
+        }
 
         // Initialize modules
         AudioEngine.init(this.isOBS);
@@ -62,7 +101,7 @@ const App = {
         TTS.init(this.settings.globalSettings?.tts?.engine);
         Alerts.init(this.settings);
         Settings.init(this.settings);
-        if (this.obsMode) Settings.applyObsMode();
+        if (this.obsMode) SettingsPanel.applyObsMode();
 
         // Initialize OBS compatibility (custom dropdowns + hex color inputs)
         if (typeof ObsCompat !== 'undefined') ObsCompat.init();
@@ -76,6 +115,19 @@ const App = {
         // Initialize milestone tracking
         this.initMilestoneTracking();
 
+        // Initialize exchange rate if fiat mode is active (app.html is the sole price source)
+        const displayCurrency = this.settings.currency?.displayCurrency || 'sats';
+        if (displayCurrency !== 'sats') {
+            await ExchangeRate.getRate(displayCurrency);
+            ExchangeRate.broadcastRate();
+            ExchangeRate.startAutoRefresh(displayCurrency);
+        }
+        // Publish currency config for all widget/alert pages (even sats mode)
+        this.publishCurrencyConfig(displayCurrency);
+
+        // Register ZapBus consumers (before Nostr starts delivering zaps)
+        this._registerZapBusConsumers();
+
         // Initialize Nostr connection
         await Nostr.init(this.settings);
 
@@ -88,6 +140,11 @@ const App = {
         // Cross-instance sync (OBS dual browser-source)
         this.initCrossInstanceSync();
 
+        // One-time cleanup of legacy localStorage keys (pre-SyncBus)
+        ['zap-alerts-zap', 'zap-alerts-session-zaps', 'zap-alerts-test-alert',
+         'zap-alerts-queue-command', 'zap-alerts-queue-state', 'zap-alerts-settings-sync'
+        ].forEach(key => { try { localStorage.removeItem(key); } catch (e) {} });
+
         console.log('Zap Alerts ready!');
 
         // Apply background color
@@ -96,52 +153,6 @@ const App = {
         document.body.style.backgroundColor = color;
         document.documentElement.style.setProperty('--chroma-key', color);
 
-        // Set up auto-hide for settings toggle
-        this.setupSettingsAutoHide();
-    },
-
-    /**
-     * Set up auto-hide behavior for settings and donation toggles
-     */
-    setupSettingsAutoHide() {
-        if (this.obsMode) return; // No auto-hide in OBS mode
-
-        const settingsToggle = document.getElementById('settings-toggle');
-        const donationToggle = document.getElementById('donation-toggle');
-
-        // Activity events that should show the toggles
-        const activityEvents = ['mousemove', 'mousedown', 'touchstart', 'scroll'];
-
-        const handleActivity = () => {
-            // Show the toggles
-            settingsToggle.classList.remove('auto-hidden');
-            donationToggle.classList.remove('auto-hidden');
-
-            // Clear existing timeout
-            if (this.inactivityTimeout) {
-                clearTimeout(this.inactivityTimeout);
-            }
-
-            // Set new timeout to hide after inactivity
-            // Don't hide if settings panel or donation modal is open
-            this.inactivityTimeout = setTimeout(() => {
-                const donationModal = document.getElementById('donation-modal');
-                const isDonationModalOpen = donationModal && !donationModal.classList.contains('hidden');
-
-                if (!Settings.isOpen && !isDonationModalOpen) {
-                    settingsToggle.classList.add('auto-hidden');
-                    donationToggle.classList.add('auto-hidden');
-                }
-            }, this.inactivityDelay);
-        };
-
-        // Bind activity events
-        activityEvents.forEach(event => {
-            document.addEventListener(event, handleActivity, { passive: true });
-        });
-
-        // Start the initial timeout
-        handleActivity();
     },
 
     /**
@@ -205,99 +216,61 @@ const App = {
             senderName = senderFilterResult.filteredName
                 || (senderProfile ? Profiles.getDisplayName(senderProfile) : 'Anonymous');
         }
-        // Broadcast enriched zap data to widget pages via localStorage
-        this.broadcastZap({
+
+        // Resolve fiat fields
+        const currencySettings = this.settings.currency || {};
+        const displayCurrency = currencySettings.displayCurrency || 'sats';
+        const isFiatMode = displayCurrency !== 'sats';
+        let fiatAmount = null;
+        let fiatCurrency = null;
+        let exchangeRateUsed = null;
+        let fiatFromDonor = false;
+
+        if (isFiatMode && ExchangeRate.rate) {
+            // Check for embedded fiat claim from donor
+            if (zapData.fiatCurrency && zapData.fiatAmount != null) {
+                const tolerance = currencySettings.fiatTolerance || CONSTANTS.FIAT_TOLERANCE_PERCENT;
+                const origTolerance = CONSTANTS.FIAT_TOLERANCE_PERCENT;
+                // Temporarily use configured tolerance
+                CONSTANTS.FIAT_TOLERANCE_PERCENT = tolerance;
+                if (ExchangeRate.validateFiatClaim(zapData.fiatAmount, zapData.amountSats)) {
+                    fiatAmount = zapData.fiatAmount;
+                    fiatCurrency = zapData.fiatCurrency;
+                    fiatFromDonor = true;
+                }
+                CONSTANTS.FIAT_TOLERANCE_PERCENT = origTolerance;
+            }
+            // Fallback: compute from sats at current rate
+            if (fiatAmount == null) {
+                fiatAmount = ExchangeRate.satsToFiat(zapData.amountSats);
+                fiatCurrency = displayCurrency;
+            }
+            exchangeRateUsed = ExchangeRate.rate;
+        }
+
+        // Build canonical ZapEvent
+        const tier = Alerts.findMatchingTier(zapData.amountSats);
+        const zapEvent = ZapEvent.create({
             eventId: zapData.eventId,
+            timestamp: zapData.timestamp,
             amountSats: zapData.amountSats,
             senderPubkey: bannedProfileResult.banned ? null : zapData.senderPubkey,
-            senderProfile: senderProfile ? {
-                name: senderProfile.name,
-                displayName: senderProfile.displayName,
-                picture: senderProfile.picture,
-                nip05: senderProfile.nip05
-            } : null,
             senderName,
-            message: displayMessage,
-            timestamp: zapData.timestamp
+            senderPicture: senderProfile?.picture || null,
+            recipientPubkey: zapData.recipientPubkey || null,
+            message: zapData.message,
+            displayMessage,
+            hasProfanity: hasProfanity || bannedProfileResult.banned,
+            source: zapData.isGlobal ? 'global' : 'nostr',
+            tierMatched: tier?.id || null,
+            fiatAmount,
+            fiatCurrency,
+            exchangeRate: exchangeRateUsed,
+            fiatFromDonor,
         });
 
-        // Log to history (unless in test mode and logging disabled)
-        const isTestMode = this.settings.testMode.listenToAllZaps;
-        const logTestZaps = this.settings.testMode.logTestZaps;
-
-        if (!isTestMode || logTestZaps) {
-            try {
-                const tier = Alerts.findMatchingTier(zapData.amountSats);
-                await History.logZap(zapData, tier?.id, senderProfile);
-            } catch (error) {
-                console.error('Failed to log zap:', error);
-            }
-        }
-
-        // Determine filtered sender name for alert display
-        const alertFilteredSenderName = bannedProfileResult.banned
-            ? bannedProfileResult.replacementName
-            : senderFilterResult.filteredName;
-
-        // Check for poll vote interception
-        let isPollVote = false;
-        if (Poll.isRunning && displayMessage) {
-            const matchedOption = Poll.matchKeyword(displayMessage);
-            if (matchedOption >= 0) {
-                const maxVoters = this.settings.widgets?.poll?.maxVotersPerOption || 50;
-                Poll.addVote(matchedOption, {
-                    eventId: zapData.eventId,
-                    amountSats: zapData.amountSats,
-                    senderPubkey: zapData.senderPubkey,
-                    senderName: senderName,
-                    senderProfile: senderProfile ? { picture: senderProfile.picture } : null
-                }, maxVoters);
-                isPollVote = true;
-                console.log(`Poll vote: option ${matchedOption}, ${zapData.amountSats} sats`);
-            }
-        }
-
-        // Create alert data
-        const alertData = {
-            eventId: zapData.eventId,
-            amountSats: zapData.amountSats,
-            senderProfile,
-            filteredSenderName: alertFilteredSenderName,
-            message: zapData.message,
-            filteredMessage: displayMessage,
-            hasProfanity: hasProfanity || bannedProfileResult.banned,
-            recipientPubkey: zapData.recipientPubkey,
-            timestamp: zapData.timestamp
-        };
-
-        // Update cumulative sats and check milestones before displaying the zap
-        // so milestone alerts play first, then the original zap
-        this.streamCumulativeSats += zapData.amountSats;
-        let milestoneAlerts = [];
-        if (!isPollVote) {
-            milestoneAlerts = this.checkMilestones();
-        }
-
-        // Add to queue (skip alert display for poll votes)
-        if (!isPollVote) {
-            // Queue milestone alerts first so they play before the zap
-            for (const milestoneAlert of milestoneAlerts) {
-                if (Queue.isEnabled) {
-                    Queue.add(milestoneAlert);
-                    console.log(`Milestone alert queued: ${Utils.formatSats(milestoneAlert.milestoneAmount)} sats`);
-                } else {
-                    await Alerts.display(milestoneAlert);
-                }
-            }
-
-            if (Queue.isEnabled) {
-                Queue.add(alertData);
-                console.log(`Alert queued. Queue length: ${Queue.length}`);
-            } else {
-                // Display immediately (may overlap with existing alerts)
-                Alerts.display(alertData);
-            }
-        }
+        // Dispatch through ZapBus — consumers handle broadcast, history, poll, milestones, queue
+        await ZapBus.emit(zapEvent);
     },
 
     /**
@@ -311,60 +284,128 @@ const App = {
     },
 
     /**
-     * Broadcast zap data to widget pages.
-     * Uses postMessage (works with file:// and cross-origin) as primary,
-     * with localStorage as fallback (works on same-origin/localhost).
+     * Register ZapBus consumers — all dispatch logic lives here.
+     * Order matters: broadcast → history → poll → milestones+queue
      */
-    broadcastZap(zapData) {
-        // Primary: postMessage to tracked widget windows
-        this.widgetWindows = this.widgetWindows.filter(w => !w.closed);
-        for (const win of this.widgetWindows) {
+    _registerZapBusConsumers() {
+        // Consumer 1: Widget broadcast
+        ZapBus.on((zapEvent) => {
+            ZapBus.broadcast(zapEvent, this.widgetWindows);
+            this.widgetWindows = this.widgetWindows.filter(w => !w.closed);
+        });
+
+        // Consumer 2: History logging
+        ZapBus.on(async (zapEvent) => {
+            if (zapEvent.isMilestone) return;
+            if (zapEvent.isTest && !this.settings.testMode?.logTestZaps) return;
             try {
-                win.postMessage({ type: 'zap-alerts-zap', data: zapData }, '*');
-            } catch (e) {
-                // Window may be closed or inaccessible
+                await History.logZap({
+                    eventId: zapEvent.eventId, timestamp: zapEvent.timestamp,
+                    amountSats: zapEvent.amountSats, senderPubkey: zapEvent.senderPubkey,
+                    recipientPubkey: zapEvent.recipientPubkey, message: zapEvent.message,
+                    isTest: zapEvent.isTest || false,
+                    fiatAmount: zapEvent.fiatAmount,
+                    fiatCurrency: zapEvent.fiatCurrency,
+                    exchangeRate: zapEvent.exchangeRate,
+                    fiatFromDonor: zapEvent.fiatFromDonor,
+                }, zapEvent.tierMatched, zapEvent.senderProfile);
+            } catch (e) { console.error('Failed to log zap:', e); }
+        });
+
+        // Consumer 3: Poll vote
+        ZapBus.on((zapEvent) => {
+            if (zapEvent.isMilestone || zapEvent.source === 'replay') return;
+            if (!Poll.isRunning || !zapEvent.displayMessage) return;
+            const matchedOption = Poll.matchKeyword(zapEvent.displayMessage);
+            if (matchedOption >= 0) {
+                const maxVoters = this.settings.widgets?.poll?.maxVotersPerOption || CONSTANTS.MAX_VOTERS_PER_POLL_OPTION;
+                Poll.addVote(matchedOption, {
+                    eventId: zapEvent.eventId, amountSats: zapEvent.amountSats,
+                    senderPubkey: zapEvent.senderPubkey, senderName: zapEvent.senderName,
+                    senderProfile: zapEvent.senderProfile
+                }, maxVoters);
+                zapEvent._isPollVote = true;
             }
-        }
+        });
 
-        // Fallback: localStorage (works when pages share the same origin)
-        try {
-            localStorage.setItem('zap-alerts-zap', JSON.stringify({
-                nonce: Date.now() + '-' + Math.random().toString(36).substr(2, 9),
-                data: zapData
-            }));
-        } catch (error) {
-            console.error('Failed to broadcast zap to widgets:', error);
-        }
+        // Consumer 4: Milestones + Alert queue
+        ZapBus.on(async (zapEvent) => {
+            if (zapEvent.source === 'replay') return;
+            if (zapEvent.isMilestone) return;  // Milestones queued at creation, not here
+            if (zapEvent._isPollVote) return;
 
-        // Accumulate session zaps so late-opening widgets can catch up
-        try {
-            const list = JSON.parse(localStorage.getItem('zap-alerts-session-zaps') || '[]');
-            list.push(zapData);
-            localStorage.setItem('zap-alerts-session-zaps', JSON.stringify(list));
-        } catch (e) {}
+            this.streamCumulativeSats += zapEvent.amountSats;
+            if (zapEvent.fiatAmount != null) {
+                this.streamCumulativeFiat = (this.streamCumulativeFiat || 0) + zapEvent.fiatAmount;
+            }
+            const milestoneAlerts = this.checkMilestones(zapEvent.timestamp);
+
+            const alertData = {
+                eventId: zapEvent.eventId,
+                amountSats: zapEvent.amountSats,
+                senderProfile: zapEvent.senderProfile,
+                filteredSenderName: zapEvent.senderName,
+                message: zapEvent.message,
+                filteredMessage: zapEvent.displayMessage,
+                hasProfanity: zapEvent.hasProfanity,
+                recipientPubkey: zapEvent.recipientPubkey,
+                timestamp: zapEvent.timestamp,
+                fiatAmount: zapEvent.fiatAmount,
+                fiatCurrency: zapEvent.fiatCurrency,
+            };
+
+            for (const ma of milestoneAlerts) {
+                if (Queue.isEnabled) {
+                    Queue.add(ma);
+                } else {
+                    await Alerts.display(ma);
+                }
+            }
+
+            if (Queue.isEnabled) {
+                Queue.add(alertData);
+            } else {
+                Alerts.display(alertData);
+            }
+        });
     },
 
     /**
      * Initialize milestone tracking
-     * Reconstructs cumulative sats from session zaps and listens for stream changes
+     * Reconstructs cumulative sats from IndexedDB and listens for stream changes
      */
-    initMilestoneTracking() {
-        // Reconstruct cumulative sats from session zaps
+    async initMilestoneTracking() {
+        // Reconstruct cumulative sats from IndexedDB
         const streamState = Stream.getState();
         try {
-            const sessionZaps = JSON.parse(localStorage.getItem('zap-alerts-session-zaps') || '[]');
-            this.streamCumulativeSats = sessionZaps
-                .filter(z => z.timestamp >= streamState.startTime)
-                .reduce((sum, z) => sum + (z.amountSats || 0), 0);
+            this.streamCumulativeSats = await History.getTotalSats(streamState.startTime);
             console.log(`Milestone tracking: reconstructed ${this.streamCumulativeSats} cumulative sats`);
         } catch (e) {
             console.error('Failed to reconstruct cumulative sats:', e);
         }
 
+        // Reconstruct cumulative fiat if in fiat mode
+        const isFiatMode = (this.settings.currency?.displayCurrency || 'sats') !== 'sats';
+        if (isFiatMode) {
+            try {
+                this.streamCumulativeFiat = await History.getTotalFiat(streamState.startTime);
+                console.log(`Milestone tracking: reconstructed ${this.streamCumulativeFiat} cumulative fiat`);
+            } catch (e) {
+                console.error('Failed to reconstruct cumulative fiat:', e);
+            }
+        }
+
+        // Log session-end (placeholder for future dashboard/SessionCollector)
+        document.addEventListener('session-end', (e) => {
+            const { sessionId, duration } = e.detail;
+            console.log(`Session ended: ${sessionId}, duration ${Math.floor(duration / 60)}m ${duration % 60}s`);
+        });
+
         // Listen for stats reset to clear milestones and in-memory state
         document.addEventListener('stream-change', (e) => {
             const state = e.detail;
             this.streamCumulativeSats = 0;
+            this.streamCumulativeFiat = 0;
             this.resetTriggeredMilestones(state.startTime);
 
             // Clear recent alerts history
@@ -373,10 +414,15 @@ const App = {
             // Reset top zap tracker
             Alerts.resetTopZap();
 
+            // Cancel any in-flight alert wait and wipe the queue
+            Alerts.cancelPending();
+            Queue.clear();
+            Queue.isProcessing = false;
+
             // Clear hype meter state
             try {
-                localStorage.removeItem('zap-alerts-hype-meter');
-            } catch (e) {}
+                localStorage.removeItem(CONSTANTS.STORAGE_KEYS.HYPE_METER);
+            } catch (e) { console.warn('Failed to clear hype meter:', e); }
 
             if (window.Settings) {
                 Settings.renderQueueHistory();
@@ -442,7 +488,7 @@ const App = {
      * Check if any milestones have been crossed and return milestone alert objects
      * @returns {Array} Array of milestone alert data objects
      */
-    checkMilestones() {
+    checkMilestones(triggerTimestamp) {
         const milestoneConfig = this.settings?.specialConditions?.milestones;
         if (!milestoneConfig?.enabled) return [];
 
@@ -451,23 +497,32 @@ const App = {
 
         const triggered = this.getTriggeredMilestones();
         const milestoneAlerts = [];
+        const ts = triggerTimestamp || Math.floor(Date.now() / 1000);
+
+        const isFiat = (this.settings.currency?.displayCurrency || 'sats') !== 'sats';
+        const cumulative = isFiat ? (this.streamCumulativeFiat || 0) : this.streamCumulativeSats;
 
         for (const amount of amounts) {
-            if (this.streamCumulativeSats >= amount && !triggered.includes(amount)) {
+            if (cumulative >= amount && !triggered.includes(amount)) {
                 // Milestone crossed - persist and create alert
                 this.addTriggeredMilestone(amount);
 
-                milestoneAlerts.push({
+                const milestoneEvent = ZapEvent.create({
                     eventId: 'milestone-' + amount + '-' + Date.now(),
+                    timestamp: ts,
                     amountSats: amount,
                     isMilestone: true,
                     milestoneAmount: amount,
-                    senderProfile: null,
+                    source: 'milestone',
+                    fiatAmount: isFiat ? amount : null,
+                    fiatCurrency: isFiat ? (this.settings.currency?.displayCurrency || null) : null,
+                });
+
+                // Backward-compat fields for Alerts.display()
+                milestoneAlerts.push({
+                    ...milestoneEvent,
                     filteredSenderName: '',
-                    message: '',
                     filteredMessage: '',
-                    hasProfanity: false,
-                    timestamp: Math.floor(Date.now() / 1000)
                 });
             }
         }
@@ -486,183 +541,75 @@ const App = {
         Nostr.updateSettings(settings);
     },
 
+    /**
+     * Publish currency config via SyncBus for all widget/alert pages.
+     */
+    publishCurrencyConfig(displayCurrency) {
+        SyncBus.publish('currency-config', {
+            displayCurrency: displayCurrency || 'sats',
+            rate: ExchangeRate.rate,
+            currency: ExchangeRate.currency,
+            lastFetched: ExchangeRate.lastFetched,
+        });
+    },
+
+    // ── Migration notice (OBS large viewport) ─────────────────────
+
+    /**
+     * Show migration notice for OBS users at large viewports.
+     * Directs them to use alerts.html for the display source.
+     */
+    _showMigrationNotice() {
+        document.body.innerHTML = '';
+        const notice = document.createElement('div');
+        notice.style.cssText = 'display:flex;align-items:center;justify-content:center;height:100vh;' +
+            'background:#1a1a2e;color:#e0e0e0;font-family:sans-serif;text-align:center;padding:2rem;';
+        notice.innerHTML = '<div style="max-width:90%;">' +
+            '<h2 style="color:#fff;margin-bottom:1rem;font-size:3rem;">Zap Alerts Updated</h2>' +
+            '<p style="font-size:2rem;margin-bottom:0.5rem;">Change your <strong>Main Alerts Display</strong> (Zap Alerts Main) browser source URL to:</p>' +
+            '<code style="background:#333;padding:0.75rem 1.5rem;border-radius:8px;display:inline-block;' +
+            'margin:1rem 0;font-size:2.5rem;color:#00e5ff;word-break:break-all;">zapsonstream.com/alerts</code>' +
+            '<p style="opacity:0.7;font-size:1.5rem;margin-top:1.5rem;">Your settings source (600\u00d7600) stays the same.</p>' +
+            '</div>';
+        document.body.appendChild(notice);
+    },
+
     // ── Cross-instance sync (OBS dual browser-source) ──────────────
 
-    _syncIntervals: [],
-    _lastSyncNonces: {},
-
     /**
-     * Initialize cross-instance sync between obsMode (settings) and main display.
-     * Uses storage events (primary) + localStorage polling (fallback for OBS CEF).
+     * Initialize cross-instance sync.
+     * Queue is always local. SyncBus handles settings sync from other tabs.
      */
     initCrossInstanceSync() {
-        if (this.obsMode) {
-            // obsMode instance: listen for queue state from the display
-            this._listenForQueueState();
-        } else {
-            // Main display: listen for settings sync, queue commands, test alerts
-            this._listenForSettingsSync();
-            this._listenForQueueCommands();
-            this._listenForTestAlerts();
-            this._broadcastQueueState();
-        }
-    },
-
-    /**
-     * Create a dual listener: storage event + polling fallback.
-     * Calls handler(value) when the key changes. Deduplicates via nonce tracking.
-     */
-    _listenForKey(key, pollMs, handler) {
-        let lastValue = localStorage.getItem(key);
-
-        // Primary: storage event (fires cross-tab, zero overhead)
-        window.addEventListener('storage', (e) => {
-            if (e.key === key && e.newValue && e.newValue !== lastValue) {
-                lastValue = e.newValue;
-                handler(e.newValue);
-            }
-        });
-
-        // Fallback: polling (for OBS CEF where storage events don't fire cross-process)
-        const interval = setInterval(() => {
-            const current = localStorage.getItem(key);
-            if (current && current !== lastValue) {
-                lastValue = current;
-                handler(current);
-            }
-        }, pollMs);
-
-        this._syncIntervals.push(interval);
-    },
-
-    // ── Main display listeners ──────────────────────────────────────
-
-    /**
-     * Listen for settings sync signal from obsMode (2s poll).
-     * Reloads settings and propagates to all modules.
-     */
-    _listenForSettingsSync() {
-        this._listenForKey(Storage.SYNC_KEY, 2000, () => {
-            console.log('Cross-sync: settings changed, reloading');
-            const newSettings = Storage.load();
-            this.updateAllSettings(newSettings);
-
-            // Re-render settings UI if open
-            if (window.Settings) {
-                Settings.settings = newSettings;
-                Settings.renderAll();
-            }
-
-            // Re-apply background color
-            const transparent = newSettings.globalSettings.transparentBackground;
-            const color = transparent ? 'transparent' : newSettings.globalSettings.chromaKeyColor;
-            document.body.style.backgroundColor = color;
-            document.documentElement.style.setProperty('--chroma-key', color);
-
-            // Re-init TTS engine in case it changed
-            if (window.TTS) {
-                TTS.init(newSettings.globalSettings?.tts?.engine);
-            }
-        });
-    },
-
-    /**
-     * Listen for queue commands from obsMode (250ms poll).
-     */
-    _listenForQueueCommands() {
-        this._listenForKey('zap-alerts-queue-command', 250, (value) => {
-            try {
-                const { command, nonce } = JSON.parse(value);
-                if (this._lastSyncNonces['queue-cmd'] === nonce) return;
-                this._lastSyncNonces['queue-cmd'] = nonce;
-
-                console.log('Cross-sync: queue command:', command);
-                switch (command) {
-                    case 'pause': Queue.pause(); break;
-                    case 'resume': Queue.resume(); break;
-                    case 'next': Queue.processOne(); break;
-                    case 'clear': Queue.clear(); break;
-                }
-            } catch (e) {}
-        });
-    },
-
-    /**
-     * Listen for test alerts from obsMode (250ms poll).
-     */
-    _listenForTestAlerts() {
-        this._listenForKey('zap-alerts-test-alert', 250, (value) => {
-            try {
-                const parsed = JSON.parse(value);
-                const { data: alertData, milestones, nonce } = parsed;
-                if (this._lastSyncNonces['test-alert'] === nonce) return;
-                this._lastSyncNonces['test-alert'] = nonce;
-
-                console.log('Cross-sync: test alert received', alertData.amountSats, 'sats');
-
-                // Queue milestone alerts first so they display before the zap
-                if (milestones && milestones.length > 0) {
-                    for (const ma of milestones) {
-                        if (Queue.isEnabled) {
-                            Queue.add(ma);
-                        } else {
-                            Alerts.display(ma);
-                        }
-                    }
-                }
-
-                if (Queue.isEnabled) {
-                    Queue.add(alertData);
-                } else {
-                    Alerts.display(alertData);
-                }
-            } catch (e) {}
-        });
-    },
-
-    /**
-     * Broadcast queue state to obsMode whenever the queue changes.
-     */
-    _broadcastQueueState() {
+        // Local queue change callback for settings UI
         Queue.setOnQueueChange((data) => {
-            // Update local settings UI
             if (window.Settings) {
                 Settings.renderQueueList(data);
                 Settings.updateQueueControlButtons();
                 Settings.renderQueueHistory();
             }
-
-            // Broadcast to obsMode instance
-            try {
-                localStorage.setItem('zap-alerts-queue-state', JSON.stringify({
-                    isPaused: data.isPaused,
-                    isProcessing: data.isProcessing,
-                    length: data.length,
-                    items: data.items,
-                    recentAlerts: (Alerts.recentAlerts || []).slice(0, 50),
-                    nonce: Date.now() + '-' + Math.random().toString(36).substr(2, 9)
-                }));
-            } catch (e) {}
         });
-    },
 
-    // ── obsMode listener ────────────────────────────────────────────
+        // Settings sync from other tabs
+        SyncBus.subscribe('settings-sync', () => {
+            console.log('Cross-sync: settings changed, reloading');
+            const newSettings = Storage.load();
+            this.updateAllSettings(newSettings);
 
-    /**
-     * Listen for queue state from the main display (250ms poll).
-     */
-    _listenForQueueState() {
-        this._listenForKey('zap-alerts-queue-state', 250, (value) => {
-            try {
-                const state = JSON.parse(value);
-                if (this._lastSyncNonces['queue-state'] === state.nonce) return;
-                this._lastSyncNonces['queue-state'] = state.nonce;
+            if (window.Settings) {
+                Settings.settings = newSettings;
+                Settings.renderAll();
+            }
 
-                if (window.Settings) {
-                    Settings.applyRemoteQueueState(state);
-                }
-            } catch (e) {}
-        });
+            const transparent = newSettings.globalSettings.transparentBackground;
+            const color = transparent ? 'transparent' : newSettings.globalSettings.chromaKeyColor;
+            document.body.style.backgroundColor = color;
+            document.documentElement.style.setProperty('--chroma-key', color);
+
+            if (window.TTS) {
+                TTS.setEngine(newSettings.globalSettings?.tts?.engine);
+            }
+        }, { pollInterval: CONSTANTS.SETTINGS_SYNC_POLL_INTERVAL });
     }
 };
 

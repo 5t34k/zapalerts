@@ -3,8 +3,7 @@
  */
 
 const Storage = {
-    STORAGE_KEY: 'zap-alerts-profile-default',
-    SYNC_KEY: 'zap-alerts-settings-sync',
+    STORAGE_KEY: CONSTANTS.STORAGE_KEYS.SETTINGS,
     _settingsSyncTimer: null,
 
     /**
@@ -43,7 +42,7 @@ const Storage = {
                     textShadow: '2px 2px 4px rgba(0,0,0,0.8)',
                     position: 'top-left',
                     customPosition: { x: 50, y: 50 },
-                    textTemplate: '{sender} zapped {amount} sats!',
+                    textTemplate: '{sender} zapped {amount}!',
                     messageTemplate: '"{message}"'
                 },
                 sender: {
@@ -72,7 +71,7 @@ const Storage = {
                 },
                 tts: {
                     enabled: false,
-                    textTemplate: '{sender} zapped {amount} sats. {message}'
+                    textTemplate: '{sender} zapped {amount}. {message}'
                 }
             }
         ],
@@ -94,7 +93,7 @@ const Storage = {
                     textShadow: '0 0 10px #FFD700, 2px 2px 4px rgba(0,0,0,0.8)',
                     position: 'top-left',
                     customPosition: { x: 50, y: 50 },
-                    textTemplate: 'PALINDROME! {sender} zapped {amount} sats!',
+                    textTemplate: 'PALINDROME! {sender} zapped {amount}!',
                     messageTemplate: '"{message}"'
                 },
                 sender: {
@@ -123,7 +122,7 @@ const Storage = {
                 },
                 tts: {
                     enabled: false,
-                    textTemplate: 'Palindrome! {sender} zapped {amount} sats. {message}'
+                    textTemplate: 'Palindrome! {sender} zapped {amount}. {message}'
                 }
             },
             milestones: {
@@ -141,7 +140,7 @@ const Storage = {
                     textShadow: '0 0 15px #FFD700, 2px 2px 4px rgba(0,0,0,0.8)',
                     position: 'top-left',
                     customPosition: { x: 50, y: 50 },
-                    textTemplate: 'MILESTONE! {amount} sats reached!',
+                    textTemplate: 'MILESTONE! {amount} reached!',
                     messageTemplate: ''
                 },
                 sender: {
@@ -170,7 +169,7 @@ const Storage = {
                 },
                 tts: {
                     enabled: false,
-                    textTemplate: 'Milestone reached! {amount} sats total!'
+                    textTemplate: 'Milestone reached! {amount} total!'
                 }
             },
             newTopZap: {
@@ -189,7 +188,7 @@ const Storage = {
                     textShadow: '0 0 15px #FFD700, 2px 2px 4px rgba(0,0,0,0.8)',
                     position: 'top-left',
                     customPosition: { x: 50, y: 50 },
-                    textTemplate: 'NEW TOP ZAP! {sender} zapped {amount} sats!',
+                    textTemplate: 'NEW TOP ZAP! {sender} zapped {amount}!',
                     messageTemplate: '"{message}"'
                 },
                 sender: {
@@ -218,7 +217,7 @@ const Storage = {
                 },
                 tts: {
                     enabled: false,
-                    textTemplate: 'New top zap! {sender} zapped {amount} sats! {message}'
+                    textTemplate: 'New top zap! {sender} zapped {amount}! {message}'
                 }
             }
         },
@@ -239,7 +238,7 @@ const Storage = {
             transparentBackground: true,
             replayMode: 'full',
             tts: {
-                engine: 'browser',   // 'browser' (speechSynthesis) or 'piper'
+                engine: 'piper',     // 'piper' or 'browser' (speechSynthesis)
                 voice: 'default',
                 volume: 100,
                 rate: 1,             // speechSynthesis only
@@ -260,11 +259,18 @@ const Storage = {
             logTestZaps: false
         },
 
+        currency: {
+            displayCurrency: 'sats',
+            fiatTolerance: 5,
+            quickAmountsSats: [1000, 10000, 21000, 50000, 100000],
+            quickAmountsFiat: [1, 5, 10, 25, 50],
+        },
+
         widgets: {
             counter: {
-                textTemplate: 'Total: {amount} sats',
+                textTemplate: 'Total: {amount}',
                 showZapCount: false,
-                countTemplate: '{amount} sats ({count} zaps)',
+                countTemplate: '{amount} ({count} zaps)',
                 countAnimation: true,
                 animationDuration: 1000,
                 style: {
@@ -295,7 +301,7 @@ const Storage = {
             ticker: {
                 scrollSpeed: 50,
                 scrollDirection: 'right-to-left',
-                entryTemplate: '{sender} zapped {amount} sats',
+                entryTemplate: '{sender} zapped {amount}',
                 separator: ' \u26A1 ',
                 maxEntries: 20,
                 minSats: 0,
@@ -327,7 +333,7 @@ const Storage = {
             },
             topZap: {
                 minSats: 0,
-                textTemplate: 'Top Zap: {sender} - {amount} sats',
+                textTemplate: 'Top Zap: {sender} - {amount}',
                 showProfilePicture: true,
                 pictureSize: 48,
                 style: {
@@ -358,7 +364,7 @@ const Storage = {
             },
             topZapper: {
                 minSats: 0,
-                textTemplate: 'Top Zapper: {sender} - {amount} sats',
+                textTemplate: 'Top Zapper: {sender} - {amount}',
                 showProfilePicture: true,
                 pictureSize: 48,
                 style: {
@@ -483,7 +489,7 @@ const Storage = {
                 startingAmount: 0,
                 showValues: true,
                 showPercentage: true,
-                textTemplate: '{current} / {goal} sats',
+                textTemplate: '{current} / {goal}',
                 barStyle: 'rounded',
                 barHeight: 40,
                 fillColor: '#FFD700',
@@ -537,7 +543,7 @@ const Storage = {
                 goalSats: 100000,
                 resetOnFill: true,
                 titleText: '',
-                textTemplate: '{current} / {goal} sats',
+                textTemplate: '{current} / {goal}',
                 barHeight: 40,
                 barRadius: 4,
                 fillColor: '#FFD700',
@@ -582,7 +588,7 @@ const Storage = {
                 barHeight: 40,
                 barStyle: 'rounded',
                 barColors: ['#4FC3F7', '#FF7043', '#66BB6A', '#AB47BC', '#FFD54F', '#EF5350', '#26C6DA', '#EC407A'],
-                winnerTemplate: '{option} wins with {votes} sats!',
+                winnerTemplate: '{option} wins with {votes}!',
                 style: {
                     fontFamily: 'Arial, sans-serif',
                     fontSize: 20,
@@ -617,7 +623,7 @@ const Storage = {
                 mode: 'cumulative',
                 leaderboardPositions: 5,
                 showAmounts: true,
-                winnerTemplate: '{winner} wins with {amount} sats!',
+                winnerTemplate: '{winner} wins with {amount}!',
                 headerText: 'Zap Auction',
                 style: {
                     fontFamily: 'Arial, sans-serif',
@@ -671,6 +677,9 @@ const Storage = {
 
                 // Migration: move per-tier TTS settings to global
                 this._migrateTTSToGlobal(settings);
+
+                // Migration: remove hardcoded " sats" from templates
+                this._migrateTemplates(settings);
 
                 return settings;
             }
@@ -727,6 +736,59 @@ const Storage = {
     },
 
     /**
+     * Migrate templates to remove hardcoded " sats" — the {amount} token
+     * now includes the unit via Utils.formatAmount(). Runs once per settings blob.
+     */
+    _migrateTemplates(settings) {
+        if (settings._templatesMigrated) return;
+
+        const pattern = /\{amount\}\s+sats|\{current\}(.*?)\{goal\}\s+sats|\{votes\}\s+sats/gi;
+
+        const migrate = (str) => {
+            if (!str || typeof str !== 'string') return str;
+            return str
+                .replace(/\{amount\}\s+sats/gi, '{amount}')
+                .replace(/(\{current\}.*?\{goal\})\s+sats/gi, '$1')
+                .replace(/\{votes\}\s+sats/gi, '{votes}');
+        };
+
+        // Migrate alert tier templates
+        for (const tier of settings.alertTiers || []) {
+            if (tier.style) tier.style.textTemplate = migrate(tier.style.textTemplate);
+            if (tier.tts) tier.tts.textTemplate = migrate(tier.tts.textTemplate);
+        }
+
+        // Migrate special condition templates
+        const sc = settings.specialConditions;
+        if (sc) {
+            for (const key of ['palindrome', 'milestones', 'newTopZap']) {
+                const cond = sc[key];
+                if (cond?.style) cond.style.textTemplate = migrate(cond.style.textTemplate);
+                if (cond?.tts) cond.tts.textTemplate = migrate(cond.tts.textTemplate);
+            }
+        }
+
+        // Migrate widget templates
+        const w = settings.widgets;
+        if (w) {
+            if (w.counter) {
+                w.counter.textTemplate = migrate(w.counter.textTemplate);
+                w.counter.countTemplate = migrate(w.counter.countTemplate);
+            }
+            if (w.ticker) w.ticker.entryTemplate = migrate(w.ticker.entryTemplate);
+            if (w.topZap) w.topZap.textTemplate = migrate(w.topZap.textTemplate);
+            if (w.topZapper) w.topZapper.textTemplate = migrate(w.topZapper.textTemplate);
+            if (w.target) w.target.textTemplate = migrate(w.target.textTemplate);
+            if (w.hypemeter) w.hypemeter.textTemplate = migrate(w.hypemeter.textTemplate);
+            if (w.poll) w.poll.winnerTemplate = migrate(w.poll.winnerTemplate);
+            if (w.auction) w.auction.winnerTemplate = migrate(w.auction.winnerTemplate);
+        }
+
+        settings._templatesMigrated = true;
+        this.save(settings);
+    },
+
+    /**
      * Save settings to localStorage
      */
     save(settings) {
@@ -741,8 +803,8 @@ const Storage = {
             // Signal other instances (debounced so rapid saves coalesce)
             clearTimeout(this._settingsSyncTimer);
             this._settingsSyncTimer = setTimeout(() => {
-                localStorage.setItem(this.SYNC_KEY, Date.now().toString());
-            }, 300);
+                SyncBus.publish('settings-sync', Date.now());
+            }, CONSTANTS.STORAGE_SYNC_DEBOUNCE);
 
             return true;
         } catch (error) {

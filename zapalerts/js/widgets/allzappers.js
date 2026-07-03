@@ -2,30 +2,14 @@
  * All Zappers Widget - Shows every unique person who zapped this stream
  */
 
-const AllZappersWidget = {
-    container: null,
-    settings: null,
-    streamStartTime: null,
-    zapperTotals: new Map(), // pubkey → { name, picture, totalSats }
-    titleEl: null,
-    listEl: null,
+class AllZappersWidget extends WidgetBase {
+    constructor() {
+        super('allZappers');
+        this.initZapperTotals();
+        this.titleEl = null;
+        this.listEl = null;
+    }
 
-    /**
-     * Initialize the widget
-     */
-    async init({ container, settings, streamStartTime }) {
-        this.container = container;
-        this.settings = settings.widgets?.allZappers || {};
-        this.streamStartTime = streamStartTime;
-
-        this.buildUI();
-        await this.loadHistoricalData();
-        this.render();
-    },
-
-    /**
-     * Build the widget DOM
-     */
     buildUI() {
         const style = this.settings.style || {};
 
@@ -42,62 +26,22 @@ const AllZappersWidget = {
         this.listEl = document.createElement('div');
         this.listEl.className = 'allzappers-list';
         this.container.appendChild(this.listEl);
-    },
+    }
 
-    /**
-     * Load historical data
-     */
-    async loadHistoricalData() {
-        try {
-            const since = this.streamStartTime || 0;
-            const recentZaps = await History.getRecentZaps(10000);
-            const filtered = since > 0
-                ? recentZaps.filter(z => z.timestamp >= since)
-                : recentZaps;
-
-            this.zapperTotals.clear();
-            for (const zap of filtered) {
-                if (!zap.senderPubkey) continue;
-                const existing = this.zapperTotals.get(zap.senderPubkey);
-                if (existing) {
-                    existing.totalSats += zap.amountSats || 0;
-                    if (zap.senderName) existing.name = zap.senderName;
-                    if (zap.senderPicture) existing.picture = zap.senderPicture;
-                } else {
-                    this.zapperTotals.set(zap.senderPubkey, {
-                        name: zap.senderName || 'Anonymous',
-                        picture: zap.senderPicture || null,
-                        totalSats: zap.amountSats || 0
-                    });
-                }
-            }
-        } catch (error) {
-            console.error('Failed to load historical data:', error);
+    processHistoricalData(zaps) {
+        this.zapperTotals.clear();
+        for (const zap of zaps) {
+            this.updateZapperTotal(zap);
         }
-    },
+    }
 
-    /**
-     * Handle incoming zap
-     */
     onZap(zapData) {
-        if (this.streamStartTime && zapData.timestamp < this.streamStartTime) return;
+        if (!this.isInStreamWindow(zapData)) return;
         if (!zapData.senderPubkey) return;
 
-        const existing = this.zapperTotals.get(zapData.senderPubkey);
-        if (existing) {
-            existing.totalSats += zapData.amountSats || 0;
-            if (zapData.senderName) existing.name = zapData.senderName;
-            if (zapData.senderProfile?.picture) existing.picture = zapData.senderProfile.picture;
-        } else {
-            this.zapperTotals.set(zapData.senderPubkey, {
-                name: zapData.senderName || 'Anonymous',
-                picture: zapData.senderProfile?.picture || null,
-                totalSats: zapData.amountSats || 0
-            });
-        }
-
+        this.updateZapperTotal(zapData);
         this.render();
-    },
+    }
 
     /**
      * Find the matching tier for a given amount
@@ -113,11 +57,8 @@ const AllZappersWidget = {
             }
         }
         return tiers[0] || null; // fallback to first tier
-    },
+    }
 
-    /**
-     * Render title element
-     */
     renderTitle() {
         const titleConfig = this.settings.title || {};
 
@@ -142,11 +83,8 @@ const AllZappersWidget = {
         }
 
         this.titleEl.textContent = titleConfig.text || 'All Zappers';
-    },
+    }
 
-    /**
-     * Build HTML for a single zapper entry
-     */
     buildEntryHtml(entry, style, showPictures, pictureSize) {
         const tier = this.findTier(entry.totalSats);
         const color = tier?.color || style.fontColor || '#FFFFFF';
@@ -176,11 +114,8 @@ const AllZappersWidget = {
 
         html += '</div>';
         return html;
-    },
+    }
 
-    /**
-     * Build HTML for the "And X more" overflow indicator
-     */
     buildOverflowHtml(count, style, showPictures, pictureSize) {
         const fontSize = style.fontSize || 16;
         const itemStyle = 'display:flex;align-items:center;gap:8px;';
@@ -197,16 +132,13 @@ const AllZappersWidget = {
 
         html += '</div>';
         return html;
-    },
+    }
 
-    /**
-     * Render the zappers list
-     */
     render() {
         // Render title first
         this.renderTitle();
 
-        const entries = [...this.zapperTotals.values()].sort((a, b) => b.totalSats - a.totalSats);
+        const entries = this.getSortedZappers();
         const style = this.settings.style || {};
         const showPictures = this.settings.showProfilePictures !== false; // default true
         const layout = this.settings.layout || 'flow';
@@ -228,11 +160,8 @@ const AllZappersWidget = {
         } else {
             this.renderFlow(entries, style, showPictures, pictureSize);
         }
-    },
+    }
 
-    /**
-     * Render in flow layout (unchanged behavior)
-     */
     renderFlow(entries, style, showPictures, pictureSize) {
         this.listEl.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:center';
         this.listEl.style.fontFamily = style.fontFamily || 'Arial, sans-serif';
@@ -249,11 +178,8 @@ const AllZappersWidget = {
             ALLOWED_TAGS: ['div', 'span', 'img'],
             ALLOWED_ATTR: ['style', 'src', 'alt', 'onerror', 'referrerpolicy']
         });
-    },
+    }
 
-    /**
-     * Render in grid layout with rows/columns, fill direction, and overflow
-     */
     renderGrid(entries, style, showPictures, pictureSize) {
         const gridConfig = this.settings.grid || {};
         const maxColumns = gridConfig.maxColumns || 3;
@@ -351,11 +277,11 @@ const AllZappersWidget = {
             ALLOWED_ATTR: ['style', 'src', 'alt', 'onerror', 'referrerpolicy']
         });
     }
-};
+}
 
-// Register with widget base
-if (window.WidgetBase) {
-    WidgetBase.registerWidget(AllZappersWidget);
+// Register with widget runtime
+if (window.WidgetRuntime) {
+    WidgetRuntime.registerWidget(new AllZappersWidget());
 }
 
 window.AllZappersWidget = AllZappersWidget;

@@ -4,34 +4,24 @@
 
 const Settings = {
     settings: null,
-    panel: null,
-    isOpen: false,
-    editingTier: null,
-    editingSpecialCondition: null,
-    tierModal: null,
     azTierModal: null,
     editingAzTierIndex: null,
     donationModal: null,
     helpModal: null,
-    paymentCheckInterval: null,
-    modalPaymentCheckInterval: null,
-    authorLightningAddress: null,
-    authorLightningAddressFetching: false,
-    _remoteQueueState: null,
 
     /**
      * Initialize settings UI
      */
     init(settings) {
         this.settings = settings;
-        this.panel = document.getElementById('settings-panel');
+        SettingsPanel.init();
 
         // Populate author npub from config with highlighted username
         if (window.Config) {
             const npub = Config.AUTHOR_NPUB;
             const highlighted = npub.replace(
-                'x5t34kx',
-                '<span class="npub-highlight">x5t34kx</span>'
+                '5t34k',
+                '<span class="npub-highlight">5t34k</span>'
             );
             const devNpubEl = document.getElementById('dev-npub');
             if (devNpubEl) {
@@ -48,169 +38,42 @@ const Settings = {
         // Note: Author's lightning address is fetched lazily when needed
         // (when generating a donation invoice) to avoid concurrent relay requests
 
+        TierManager.init();
         this.bindEvents();
         this.renderAll();
     },
 
-    /**
-     * Fetch the author's lightning address from their Nostr profile.
-     * This uses the AUTHOR_NPUB from config.js and fetches their lud16 field.
-     * Called lazily when generating donation invoices to avoid concurrent relay requests.
-     */
-    async fetchAuthorLightningAddress() {
-        if (this.authorLightningAddressFetching) {
-            // Wait for existing fetch to complete
-            return new Promise((resolve) => {
-                const checkInterval = setInterval(() => {
-                    if (!this.authorLightningAddressFetching) {
-                        clearInterval(checkInterval);
-                        resolve(this.authorLightningAddress);
-                    }
-                }, 100);
-            });
-        }
-
-        if (!window.Config || !Config.AUTHOR_NPUB) {
-            console.error('Config.AUTHOR_NPUB not defined');
-            return null;
-        }
-
-        this.authorLightningAddressFetching = true;
-
-        try {
-            const authorHex = Config.getAuthorHexPubkey();
-            if (!authorHex) {
-                console.error('Failed to get author hex pubkey');
-                return null;
-            }
-
-            // Use the existing Nostr pool (should be available by the time invoices are generated)
-            const pool = window.Nostr?.getPool();
-            if (!pool) {
-                console.error('Nostr pool not available');
-                return null;
-            }
-
-            // Get enabled relays, limit to first 2 to avoid too many concurrent requests
-            const relaySettings = this.settings?.relays || [];
-            let relays = relaySettings.filter(r => r.enabled).map(r => r.url);
-            if (relays.length === 0) {
-                relays = Config.DEFAULT_PROFILE_RELAYS.slice(0, 2);
-            } else {
-                relays = relays.slice(0, 2);
-            }
-
-            // Fetch author's profile
-            const profile = await new Promise((resolve) => {
-                const timeout = setTimeout(() => {
-                    resolve(null);
-                }, 5000);
-
-                try {
-                    const sub = pool.subscribeMany(
-                        relays,
-                        [{
-                            kinds: [0],
-                            authors: [authorHex],
-                            limit: 1
-                        }],
-                        {
-                            onevent: (event) => {
-                                clearTimeout(timeout);
-                                sub.close();
-                                try {
-                                    const content = JSON.parse(event.content);
-                                    resolve(content);
-                                } catch (e) {
-                                    resolve(null);
-                                }
-                            },
-                            oneose: () => {
-                                clearTimeout(timeout);
-                                sub.close();
-                                resolve(null);
-                            }
-                        }
-                    );
-                } catch (error) {
-                    clearTimeout(timeout);
-                    console.error('Error fetching author profile:', error);
-                    resolve(null);
-                }
-            });
-
-            if (profile && profile.lud16) {
-                this.authorLightningAddress = profile.lud16;
-                console.log('Fetched author lightning address:', this.authorLightningAddress);
-                return this.authorLightningAddress;
-            } else {
-                console.warn('Author profile does not have a lud16 lightning address');
-                return null;
-            }
-        } catch (error) {
-            console.error('Failed to fetch author lightning address:', error);
-            return null;
-        } finally {
-            this.authorLightningAddressFetching = false;
-        }
-    },
-
-    /**
-     * Get the author's lightning address, fetching if not cached
-     */
     async getAuthorLightningAddress() {
-        if (this.authorLightningAddress) {
-            return this.authorLightningAddress;
-        }
-        return this.fetchAuthorLightningAddress();
+        return PaymentService.getAuthorLightningAddress(this.settings);
     },
 
     /**
      * Bind UI events
      */
     bindEvents() {
-        // Settings toggle
-        document.getElementById('settings-toggle').addEventListener('click', () => {
-            this.toggle();
-        });
+        // Panel open/close + sidebar navigation
+        SettingsPanel.bindEvents();
 
-        document.getElementById('settings-close').addEventListener('click', () => {
-            this.close();
+        // Display Alerts tab
+        document.getElementById('display-open-btn').addEventListener('click', () => {
+            window.open('alerts.html', '_blank');
         });
-
-        // Sidebar navigation
-        document.querySelectorAll('.sidebar-item').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                this.switchTab(e.target.dataset.tab);
-            });
-        });
-
-        // Sidebar section collapse/expand
-        document.querySelectorAll('.sidebar-section-header').forEach(header => {
-            header.addEventListener('click', () => {
-                header.parentElement.classList.toggle('collapsed');
+        document.getElementById('display-copy-btn').addEventListener('click', () => {
+            const url = new URL('alerts.html', window.location.href).href;
+            navigator.clipboard.writeText(url).then(() => {
+                const btn = document.getElementById('display-copy-btn');
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy URL', 2000);
             });
         });
 
         // Reset stats controls — show confirmation modal
-        const confirmResetModal = document.getElementById('confirm-reset-modal');
-        const showResetModal = () => confirmResetModal.classList.remove('hidden');
-        const hideResetModal = () => confirmResetModal.classList.add('hidden');
-
-        document.getElementById('reset-stats-btn').addEventListener('click', showResetModal);
-        document.getElementById('reset-stats-btn-tab').addEventListener('click', showResetModal);
-
+        const resetModal = ModalManager.register('confirm-reset-modal');
+        document.getElementById('reset-stats-btn').addEventListener('click', () => resetModal.show());
+        document.getElementById('reset-stats-btn-tab').addEventListener('click', () => resetModal.show());
         document.getElementById('confirm-reset-confirm').addEventListener('click', () => {
-            hideResetModal();
+            resetModal.hide();
             Stream.reset();
-        });
-        document.getElementById('confirm-reset-cancel').addEventListener('click', hideResetModal);
-        document.getElementById('confirm-reset-close').addEventListener('click', hideResetModal);
-        confirmResetModal.addEventListener('click', (e) => {
-            if (e.target === confirmResetModal) hideResetModal();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !confirmResetModal.classList.contains('hidden')) hideResetModal();
         });
 
         // OBS resize modal
@@ -219,19 +82,11 @@ const Settings = {
         document.getElementById('obs-resize-modal-continue').addEventListener('click', hideObsResizeModal);
         document.getElementById('obs-resize-modal-dismiss').addEventListener('click', () => {
             hideObsResizeModal();
-            this.close();
+            SettingsPanel.close();
         });
 
         // Export modal (OBS mode)
-        const exportModal = document.getElementById('export-modal');
-        const hideExportModal = () => exportModal.classList.add('hidden');
-        document.getElementById('export-modal-close').addEventListener('click', hideExportModal);
-        exportModal.addEventListener('click', (e) => {
-            if (e.target === exportModal) hideExportModal();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !exportModal.classList.contains('hidden')) hideExportModal();
-        });
+        ModalManager.register('export-modal');
         document.getElementById('export-modal-copy').addEventListener('click', () => {
             const textarea = document.getElementById('export-modal-text');
             navigator.clipboard.writeText(textarea.value).then(() => {
@@ -243,24 +98,13 @@ const Settings = {
         });
 
         // Generic confirm modal
-        const genericConfirmModal = document.getElementById('generic-confirm-modal');
-        const hideGenericConfirm = () => {
-            genericConfirmModal.classList.add('hidden');
-            this._genericConfirmCallback = null;
-        };
-
+        ModalManager.register('generic-confirm-modal', {
+            onClose: () => { this._genericConfirmCallback = null; }
+        });
         document.getElementById('generic-confirm-ok').addEventListener('click', () => {
             const cb = this._genericConfirmCallback;
-            hideGenericConfirm();
+            ModalManager.hide('generic-confirm-modal');
             if (cb) cb();
-        });
-        document.getElementById('generic-confirm-cancel').addEventListener('click', hideGenericConfirm);
-        document.getElementById('generic-confirm-close').addEventListener('click', hideGenericConfirm);
-        genericConfirmModal.addEventListener('click', (e) => {
-            if (e.target === genericConfirmModal) hideGenericConfirm();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !genericConfirmModal.classList.contains('hidden')) hideGenericConfirm();
         });
 
         // Auction controls
@@ -323,19 +167,27 @@ const Settings = {
         document.getElementById('threshold-image-upload-btn').addEventListener('click', () => {
             document.getElementById('threshold-image-file').click();
         });
-        document.getElementById('threshold-image-file').addEventListener('change', (e) => {
+        document.getElementById('threshold-image-file').addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                this._thresholdImageData = ev.target.result;
+            try {
+                const idx = this._editingThresholdIndex >= 0 ? this._editingThresholdIndex : 'new';
+                const key = MediaStore.makeKey(`takeover-${idx}`, 'image');
+                await MediaStore.store(key, file, { name: file.name, type: file.type, size: file.size });
+                if (MediaStore.isMediaKey(this._thresholdImageData) && this._thresholdImageData !== key) {
+                    MediaStore.remove(this._thresholdImageData);
+                }
+                this._thresholdImageData = key;
                 document.getElementById('threshold-image-name').textContent = file.name;
                 document.getElementById('threshold-image-clear').style.display = 'inline-block';
                 document.getElementById('threshold-image-url').value = '';
-            };
-            reader.readAsDataURL(file);
+            } catch (err) {
+                console.error('Failed to store threshold image:', err);
+                this.showToast('Failed to upload image — storage error', 'error');
+            }
         });
         document.getElementById('threshold-image-clear').addEventListener('click', () => {
+            if (MediaStore.isMediaKey(this._thresholdImageData)) MediaStore.remove(this._thresholdImageData);
             this._thresholdImageData = null;
             document.getElementById('threshold-image-name').textContent = 'No file selected';
             document.getElementById('threshold-image-clear').style.display = 'none';
@@ -346,19 +198,27 @@ const Settings = {
         document.getElementById('threshold-sound-upload-btn').addEventListener('click', () => {
             document.getElementById('threshold-sound-file').click();
         });
-        document.getElementById('threshold-sound-file').addEventListener('change', (e) => {
+        document.getElementById('threshold-sound-file').addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                this._thresholdSoundData = ev.target.result;
+            try {
+                const idx = this._editingThresholdIndex >= 0 ? this._editingThresholdIndex : 'new';
+                const key = MediaStore.makeKey(`takeover-${idx}`, 'sound');
+                await MediaStore.store(key, file, { name: file.name, type: file.type, size: file.size });
+                if (MediaStore.isMediaKey(this._thresholdSoundData) && this._thresholdSoundData !== key) {
+                    MediaStore.remove(this._thresholdSoundData);
+                }
+                this._thresholdSoundData = key;
                 document.getElementById('threshold-sound-name').textContent = file.name;
                 document.getElementById('threshold-sound-clear').style.display = 'inline-block';
                 document.getElementById('threshold-sound-url').value = '';
-            };
-            reader.readAsDataURL(file);
+            } catch (err) {
+                console.error('Failed to store threshold sound:', err);
+                this.showToast('Failed to upload sound — storage error', 'error');
+            }
         });
         document.getElementById('threshold-sound-clear').addEventListener('click', () => {
+            if (MediaStore.isMediaKey(this._thresholdSoundData)) MediaStore.remove(this._thresholdSoundData);
             this._thresholdSoundData = null;
             document.getElementById('threshold-sound-name').textContent = 'No file selected';
             document.getElementById('threshold-sound-clear').style.display = 'none';
@@ -432,10 +292,9 @@ const Settings = {
             });
         });
 
-        // Open on Primal.net button
-        document.getElementById('open-primal-btn').addEventListener('click', () => {
-            const npub = Config.AUTHOR_NPUB;
-            window.open(`https://primal.net/p/${npub}`, '_blank');
+        // Open on NostrGate button
+        document.getElementById('open-nostrgate-btn').addEventListener('click', () => {
+            window.open('https://nostrgate.com/#nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6', '_blank');
         });
 
         // Open in Nostr app button
@@ -500,12 +359,21 @@ const Settings = {
             }
         });
 
+        // Help guide link — copy URL in OBS mode
+        const helpGuideLink = document.getElementById('help-guide-link');
+        if (helpGuideLink && App.obsMode) {
+            helpGuideLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                navigator.clipboard.writeText('https://zapsonstream.com/guide').then(() => {
+                    const original = helpGuideLink.textContent;
+                    helpGuideLink.textContent = 'Copied!';
+                    setTimeout(() => helpGuideLink.textContent = original, 2000);
+                });
+            });
+        }
+
         // Donation modal
         this.donationModal = document.getElementById('donation-modal');
-
-        document.getElementById('donation-toggle').addEventListener('click', () => {
-            this.openDonationModal();
-        });
 
         document.getElementById('footer-support-dev-link').addEventListener('click', (e) => {
             e.preventDefault();
@@ -535,15 +403,7 @@ const Settings = {
             const panel = document.getElementById('modal-donation-panel');
             panel.classList.toggle('hidden');
             // Reset inner state but don't re-hide the panel
-            if (this.modalPaymentCheckInterval) {
-                clearInterval(this.modalPaymentCheckInterval);
-                this.modalPaymentCheckInterval = null;
-            }
-            document.getElementById('modal-invoice-section').classList.add('hidden');
-            document.getElementById('modal-invoice-error').classList.add('hidden');
-            document.getElementById('modal-invoice-loading').classList.add('hidden');
-            document.getElementById('modal-payment-success').classList.add('hidden');
-            document.getElementById('modal-donation-amount').value = '5000';
+            PaymentUI.resetPanel(PaymentUI.MODAL_CONFIG);
             // Scroll panel into view so the full donation form is visible
             if (!panel.classList.contains('hidden')) {
                 panel.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -561,8 +421,8 @@ const Settings = {
             });
         });
 
-        document.getElementById('modal-open-primal-btn').addEventListener('click', () => {
-            window.open(`https://primal.net/p/${Config.AUTHOR_NPUB}`, '_blank');
+        document.getElementById('modal-open-nostrgate-btn').addEventListener('click', () => {
+            window.open('https://nostrgate.com/#nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6', '_blank');
         });
 
         document.getElementById('modal-open-nostr-app-btn').addEventListener('click', () => {
@@ -594,21 +454,10 @@ const Settings = {
 
         // Mark as paid buttons
         document.getElementById('mark-paid-btn').addEventListener('click', () => {
-            if (this.paymentCheckInterval) {
-                clearInterval(this.paymentCheckInterval);
-                this.paymentCheckInterval = null;
-            }
-            document.getElementById('invoice-section').classList.add('hidden');
-            document.getElementById('payment-success').classList.remove('hidden');
+            PaymentUI.markPaid(PaymentUI.SIDEBAR_CONFIG);
         });
-
         document.getElementById('modal-mark-paid-btn').addEventListener('click', () => {
-            if (this.modalPaymentCheckInterval) {
-                clearInterval(this.modalPaymentCheckInterval);
-                this.modalPaymentCheckInterval = null;
-            }
-            document.getElementById('modal-invoice-section').classList.add('hidden');
-            document.getElementById('modal-payment-success').classList.remove('hidden');
+            PaymentUI.markPaid(PaymentUI.MODAL_CONFIG);
         });
 
         // Relay management
@@ -662,6 +511,59 @@ const Settings = {
             e.target.value = '';
         });
 
+        // Currency tab
+        document.getElementById('currency-display').addEventListener('change', async (e) => {
+            const displayCurrency = e.target.value;
+            this.settings.currency.displayCurrency = displayCurrency;
+            this.save();
+            this.renderCurrencySettings();
+
+            // Show currency-changed warning
+            const notice = document.getElementById('currency-changed-notice');
+            if (notice) notice.classList.remove('hidden');
+
+            // Clear stale donation URL
+            const result = document.getElementById('donate-url-result');
+            if (result) {
+                result.classList.add('hidden');
+                const urlText = document.getElementById('donate-url-text');
+                if (urlText) urlText.value = '';
+                const qr = document.getElementById('donate-url-qr');
+                if (qr) qr.innerHTML = '';
+            }
+
+            // Publish currency config so widgets/alerts update immediately
+            if (displayCurrency !== 'sats') {
+                await ExchangeRate.getRate(displayCurrency);
+                ExchangeRate.broadcastRate();
+                ExchangeRate.startAutoRefresh(displayCurrency);
+            } else {
+                ExchangeRate.stopAutoRefresh();
+            }
+            App.publishCurrencyConfig(displayCurrency);
+        });
+        document.getElementById('currency-quick-sats').addEventListener('change', (e) => {
+            const parsed = e.target.value.split(',').map(s => parseInt(s.trim(), 10)).filter(n => n > 0);
+            if (parsed.length > 0) {
+                this.settings.currency.quickAmountsSats = parsed;
+                this.save();
+            }
+        });
+        document.getElementById('currency-quick-fiat').addEventListener('change', (e) => {
+            const parsed = e.target.value.split(',').map(s => parseFloat(s.trim())).filter(n => n > 0);
+            if (parsed.length > 0) {
+                this.settings.currency.quickAmountsFiat = parsed;
+                this.save();
+            }
+        });
+        document.getElementById('currency-fiat-tolerance').addEventListener('change', (e) => {
+            const val = parseInt(e.target.value, 10);
+            if (val >= 1 && val <= 50) {
+                this.settings.currency.fiatTolerance = val;
+                this.save();
+            }
+        });
+
         // Donation URL generation
         document.getElementById('generate-donate-url-btn').addEventListener('click', () => {
             this.generateDonateUrl();
@@ -675,19 +577,9 @@ const Settings = {
             });
         });
 
-        // Getting Started — Copy URL
-        document.getElementById('guide-copy-url-btn').addEventListener('click', () => {
-            const url = new URL('./', window.location.href).href;
-            navigator.clipboard.writeText(url).then(() => {
-                const status = document.getElementById('guide-copy-url-status');
-                status.textContent = 'Copied!';
-                setTimeout(() => status.textContent = '', 2000);
-            });
-        });
-
         // Tier management
         document.getElementById('add-tier-btn').addEventListener('click', () => {
-            this.addTier();
+            TierManager.addTier();
         });
 
         // Special conditions
@@ -703,11 +595,11 @@ const Settings = {
         });
 
         document.getElementById('palindrome-edit-btn').addEventListener('click', () => {
-            this.editSpecialCondition('palindrome');
+            TierManager.editSpecialCondition('palindrome');
         });
 
         document.getElementById('palindrome-test-btn').addEventListener('click', () => {
-            this.testSpecialCondition('palindrome');
+            TierManager.testSpecialCondition('palindrome');
         });
 
         // Milestones special condition
@@ -718,19 +610,19 @@ const Settings = {
         });
 
         document.getElementById('add-milestone-btn').addEventListener('click', () => {
-            this.addMilestoneAmount();
+            TierManager.addMilestoneAmount();
         });
 
         document.getElementById('new-milestone-amount').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') this.addMilestoneAmount();
+            if (e.key === 'Enter') TierManager.addMilestoneAmount();
         });
 
         document.getElementById('milestones-edit-btn').addEventListener('click', () => {
-            this.editSpecialCondition('milestones');
+            TierManager.editSpecialCondition('milestones');
         });
 
         document.getElementById('milestones-test-btn').addEventListener('click', () => {
-            this.testSpecialCondition('milestones');
+            TierManager.testSpecialCondition('milestones');
         });
 
         // New Top Zap special condition
@@ -746,11 +638,11 @@ const Settings = {
         });
 
         document.getElementById('newtopzap-edit-btn').addEventListener('click', () => {
-            this.editSpecialCondition('newTopZap');
+            TierManager.editSpecialCondition('newTopZap');
         });
 
         document.getElementById('newtopzap-test-btn').addEventListener('click', () => {
-            this.testSpecialCondition('newTopZap');
+            TierManager.testSpecialCondition('newTopZap');
         });
 
         // Filter settings
@@ -830,54 +722,26 @@ const Settings = {
             this.save();
         });
 
-        // Queue controls — in obsMode these send commands to the main display
+        // Queue controls
         document.getElementById('queue-pause-btn').addEventListener('click', () => {
-            if (App.obsMode) {
-                this._sendQueueCommand('pause');
-            } else {
-                Queue.pause();
-            }
+            Queue.pause();
             this.updateQueueControlButtons();
         });
 
         document.getElementById('queue-next-btn').addEventListener('click', () => {
-            if (App.obsMode) {
-                this._sendQueueCommand('next');
-            } else {
-                Queue.processOne();
-            }
+            Queue.processOne();
         });
 
         document.getElementById('queue-resume-btn').addEventListener('click', () => {
-            if (App.obsMode) {
-                this._sendQueueCommand('resume');
-            } else {
-                Queue.resume();
-            }
+            Queue.resume();
             this.updateQueueControlButtons();
         });
 
         document.getElementById('queue-clear-btn').addEventListener('click', () => {
             this.showConfirm('Clear Queue', 'Clear all queued zaps?', () => {
-                if (App.obsMode) {
-                    this._sendQueueCommand('clear');
-                } else {
-                    Queue.clear();
-                }
+                Queue.clear();
             });
         });
-
-        // Set up queue change listener.
-        // In obsMode, the remote state listener handles UI updates.
-        // On the main display, App._broadcastQueueState() sets a comprehensive callback.
-        if (!App.obsMode) {
-            Queue.setOnQueueChange((data) => {
-                this.renderQueueList(data);
-                this.updateQueueControlButtons();
-                // Refresh recent alerts history after an alert is displayed
-                this.renderQueueHistory();
-            });
-        }
 
         // Global settings
         document.getElementById('chroma-color').addEventListener('change', (e) => {
@@ -964,231 +828,20 @@ const Settings = {
                     this.closeAzTierModal();
                 } else if (this.donationModal && !this.donationModal.classList.contains('hidden')) {
                     this.closeDonationModal();
-                } else if (this.tierModal && !this.tierModal.classList.contains('hidden')) {
-                    this.closeTierModal();
-                } else if (this.isOpen && !App.obsMode) {
-                    this.close();
+                } else if (TierManager.tierModal && !TierManager.tierModal.classList.contains('hidden')) {
+                    TierManager.closeTierModal();
                 }
-            }
-            if (e.key === 's' && e.ctrlKey) {
-                e.preventDefault();
-                this.toggle();
             }
         });
 
         // Tier modal events
-        this.tierModal = document.getElementById('tier-modal');
-
-        document.getElementById('tier-modal-close').addEventListener('click', () => {
-            this.closeTierModal();
-        });
-
-        document.getElementById('tier-modal-cancel').addEventListener('click', () => {
-            this.closeTierModal();
-        });
-
-        document.getElementById('tier-modal-save').addEventListener('click', () => {
-            this.saveTierFromModal();
-        });
-
-        // Position toggle
-        document.getElementById('tier-position').addEventListener('change', (e) => {
-            document.getElementById('custom-position-row').style.display =
-                e.target.value === 'custom' ? 'grid' : 'none';
-        });
-
-        // Profile picture toggle
-        document.getElementById('tier-show-picture').addEventListener('change', (e) => {
-            document.getElementById('picture-options').style.display =
-                e.target.checked ? 'grid' : 'none';
-        });
-
-        // Volume slider display
-        document.getElementById('tier-sound-volume').addEventListener('input', (e) => {
-            document.getElementById('tier-volume-display').textContent = e.target.value + '%';
-        });
-
-        // Image upload
-        document.getElementById('tier-image-upload-btn').addEventListener('click', () => {
-            document.getElementById('tier-image-file').click();
-        });
-
-        document.getElementById('tier-image-file').addEventListener('change', (e) => {
-            this.handleFileUpload(e.target.files[0], 'image');
-        });
-
-        document.getElementById('tier-image-clear').addEventListener('click', () => {
-            this.clearUploadedFile('image');
-        });
-
-        // Image URL clear button
-        document.getElementById('tier-image-url-clear').addEventListener('click', () => {
-            document.getElementById('tier-image-url').value = '';
-            document.getElementById('tier-image-url-clear').style.display = 'none';
-            if (this.editingTier?.media) {
-                this.editingTier.media.imageUrl = null;
-            }
-        });
-
-        document.getElementById('tier-image-url').addEventListener('input', (e) => {
-            document.getElementById('tier-image-url-clear').style.display = e.target.value.trim() ? 'inline-block' : 'none';
-        });
-
-        // Sound upload
-        document.getElementById('tier-sound-upload-btn').addEventListener('click', () => {
-            document.getElementById('tier-sound-file').click();
-        });
-
-        document.getElementById('tier-sound-file').addEventListener('change', (e) => {
-            this.handleFileUpload(e.target.files[0], 'sound');
-        });
-
-        document.getElementById('tier-sound-clear').addEventListener('click', () => {
-            this.clearUploadedFile('sound');
-        });
-
-        // Sound URL clear button
-        document.getElementById('tier-sound-url-clear').addEventListener('click', () => {
-            document.getElementById('tier-sound-url').value = '';
-            document.getElementById('tier-sound-url-clear').style.display = 'none';
-            if (this.editingTier?.media) {
-                this.editingTier.media.soundUrl = null;
-            }
-        });
-
-        document.getElementById('tier-sound-url').addEventListener('input', (e) => {
-            document.getElementById('tier-sound-url-clear').style.display = e.target.value.trim() ? 'inline-block' : 'none';
-        });
-
-        // TTS controls (tier modal)
-        document.getElementById('tier-tts-enabled').addEventListener('change', (e) => {
-            document.getElementById('tts-options').style.display = e.target.checked ? 'block' : 'none';
-        });
+        TierManager.bindEvents();
 
         // TTS settings tab controls
         this.bindTTSEvents();
 
-        // Close modal when clicking outside
-        this.tierModal.addEventListener('click', (e) => {
-            if (e.target === this.tierModal) {
-                this.closeTierModal();
-            }
-        });
-
-        // Counter widget settings
-        this.bindWidgetSettings('counter', [
-            { id: 'counter-text-template', key: 'textTemplate', type: 'text' },
-            { id: 'counter-show-zap-count', key: 'showZapCount', type: 'checkbox', onChange: (val) => {
-                document.getElementById('counter-count-template-group').style.display = val ? '' : 'none';
-            }},
-            { id: 'counter-count-template', key: 'countTemplate', type: 'text' },
-            { id: 'counter-count-animation', key: 'countAnimation', type: 'checkbox' },
-            { id: 'counter-animation-duration', key: 'animationDuration', type: 'number' },
-            { id: 'counter-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'counter-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'counter-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'counter-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'counter-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'counter-background', key: 'style.background', type: 'text' }
-        ]);
-        this.bindBackgroundBoxSettings('counter', 'counter');
-
-        // Ticker widget settings
-        this.bindWidgetSettings('ticker', [
-            { id: 'ticker-scroll-speed', key: 'scrollSpeed', type: 'number' },
-            { id: 'ticker-scroll-direction', key: 'scrollDirection', type: 'text' },
-            { id: 'ticker-entry-template', key: 'entryTemplate', type: 'text' },
-            { id: 'ticker-separator', key: 'separator', type: 'text' },
-            { id: 'ticker-max-entries', key: 'maxEntries', type: 'number' },
-            { id: 'ticker-min-sats', key: 'minSats', type: 'number' },
-            { id: 'ticker-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'ticker-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'ticker-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'ticker-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'ticker-sender-color', key: 'style.senderColor', type: 'color' },
-            { id: 'ticker-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'ticker-background', key: 'style.background', type: 'text' }
-        ]);
-        this.bindBackgroundBoxSettings('ticker', 'ticker');
-
-        // Top Zap widget settings
-        this.bindWidgetSettings('topZap', [
-            { id: 'topzap-text-template', key: 'textTemplate', type: 'text' },
-            { id: 'topzap-min-sats', key: 'minSats', type: 'number' },
-            { id: 'topzap-show-picture', key: 'showProfilePicture', type: 'checkbox' },
-            { id: 'topzap-picture-size', key: 'pictureSize', type: 'number' },
-            { id: 'topzap-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'topzap-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'topzap-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'topzap-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'topzap-sender-color', key: 'style.senderColor', type: 'color' },
-            { id: 'topzap-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'topzap-background', key: 'style.background', type: 'text' }
-        ]);
-        this.bindBackgroundBoxSettings('topzap', 'topZap');
-
-        // Top Zapper widget settings
-        this.bindWidgetSettings('topZapper', [
-            { id: 'topzapper-text-template', key: 'textTemplate', type: 'text' },
-            { id: 'topzapper-min-sats', key: 'minSats', type: 'number' },
-            { id: 'topzapper-show-picture', key: 'showProfilePicture', type: 'checkbox' },
-            { id: 'topzapper-picture-size', key: 'pictureSize', type: 'number' },
-            { id: 'topzapper-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'topzapper-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'topzapper-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'topzapper-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'topzapper-sender-color', key: 'style.senderColor', type: 'color' },
-            { id: 'topzapper-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'topzapper-background', key: 'style.background', type: 'text' }
-        ]);
-        this.bindBackgroundBoxSettings('topzapper', 'topZapper');
-
-        // Leaderboard widget settings
-        this.bindWidgetSettings('leaderboard', [
-            { id: 'leaderboard-header-text', key: 'headerText', type: 'text' },
-            { id: 'leaderboard-positions', key: 'positions', type: 'number' },
-            { id: 'leaderboard-show-pictures', key: 'showProfilePictures', type: 'checkbox' },
-            { id: 'leaderboard-show-amounts', key: 'showAmounts', type: 'checkbox' },
-            { id: 'leaderboard-show-ranks', key: 'showRankNumbers', type: 'checkbox' },
-            { id: 'leaderboard-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'leaderboard-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'leaderboard-header-font-size', key: 'style.headerFontSize', type: 'number' },
-            { id: 'leaderboard-name-color', key: 'style.nameColor', type: 'color' },
-            { id: 'leaderboard-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'leaderboard-rank-color', key: 'style.rankColor', type: 'color' },
-            { id: 'leaderboard-header-color', key: 'style.headerColor', type: 'color' },
-            { id: 'leaderboard-picture-size', key: 'style.pictureSize', type: 'number' },
-            { id: 'leaderboard-row-spacing', key: 'style.rowSpacing', type: 'number' },
-            { id: 'leaderboard-row-background', key: 'style.rowBackground', type: 'text' },
-            { id: 'leaderboard-background', key: 'style.background', type: 'text' }
-        ]);
-        this.bindBackgroundBoxSettings('leaderboard', 'leaderboard');
-
-        // All Zappers widget settings
-        this.bindWidgetSettings('allZappers', [
-            { id: 'allzappers-show-pictures', key: 'showProfilePictures', type: 'checkbox' },
-            { id: 'allzappers-layout', key: 'layout', type: 'text' },
-            { id: 'allzappers-picture-size', key: 'pictureSize', type: 'number' },
-            { id: 'allzappers-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'allzappers-background', key: 'style.background', type: 'text' },
-            // Grid settings
-            { id: 'allzappers-grid-columns', key: 'grid.maxColumns', type: 'number' },
-            { id: 'allzappers-grid-rows', key: 'grid.maxRows', type: 'number' },
-            { id: 'allzappers-grid-fill', key: 'grid.fillDirection', type: 'text' },
-            { id: 'allzappers-grid-size-mode', key: 'grid.sizeMode', type: 'text' },
-            // Title settings
-            { id: 'allzappers-title-enabled', key: 'title.enabled', type: 'checkbox' },
-            { id: 'allzappers-title-text', key: 'title.text', type: 'text' },
-            { id: 'allzappers-title-font-size', key: 'title.fontSize', type: 'number' },
-            { id: 'allzappers-title-font-color', key: 'title.fontColor', type: 'color' },
-            { id: 'allzappers-title-font-family', key: 'title.fontFamily', type: 'text' },
-            { id: 'allzappers-title-alignment', key: 'title.alignment', type: 'text' },
-            { id: 'allzappers-title-bold', key: 'title.bold', type: 'checkbox' },
-            { id: 'allzappers-title-italic', key: 'title.italic', type: 'checkbox' },
-            { id: 'allzappers-title-shadow', key: 'title.textShadow', type: 'checkbox' },
-            { id: 'allzappers-title-margin', key: 'title.marginBottom', type: 'number' }
-        ]);
-        this.bindBackgroundBoxSettings('allzappers', 'allZappers');
+        // Widget settings (schemas defined in settings-widget-schemas.js)
+        WidgetSchemas.bindAll();
 
         // Toggle grid settings visibility based on layout
         document.getElementById('allzappers-layout').addEventListener('change', (e) => {
@@ -1229,285 +882,6 @@ const Settings = {
             el.addEventListener('change', () => this.updateAzTierPreview());
         });
 
-        // Target widget settings
-        this.bindWidgetSettings('target', [
-            { id: 'target-goal-amount', key: 'goalAmount', type: 'number' },
-            { id: 'target-starting-amount', key: 'startingAmount', type: 'number' },
-            { id: 'target-show-values', key: 'showValues', type: 'checkbox' },
-            { id: 'target-show-percentage', key: 'showPercentage', type: 'checkbox' },
-            { id: 'target-text-template', key: 'textTemplate', type: 'text' },
-            { id: 'target-bar-style', key: 'barStyle', type: 'text' },
-            { id: 'target-bar-height', key: 'barHeight', type: 'number' },
-            { id: 'target-fill-color', key: 'fillColor', type: 'color' },
-            { id: 'target-bg-color', key: 'backgroundColor', type: 'color' },
-            { id: 'target-border-color', key: 'borderColor', type: 'color' },
-            { id: 'target-after-reached', key: 'afterReached', type: 'text' },
-            { id: 'target-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'target-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'target-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'target-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'target-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'target-background', key: 'style.background', type: 'text' }
-        ]);
-        this.bindBackgroundBoxSettings('target', 'target');
-
-        // Auction widget settings
-        this.bindWidgetSettings('auction', [
-            { id: 'auction-default-duration', key: 'defaultDuration', type: 'number' },
-            { id: 'auction-mode', key: 'mode', type: 'text' },
-            { id: 'auction-header-text', key: 'headerText', type: 'text' },
-            { id: 'auction-leaderboard-positions', key: 'leaderboardPositions', type: 'number' },
-            { id: 'auction-show-amounts', key: 'showAmounts', type: 'checkbox' },
-            { id: 'auction-winner-template', key: 'winnerTemplate', type: 'text' },
-            { id: 'auction-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'auction-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'auction-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'auction-header-font-size', key: 'style.headerFontSize', type: 'number' },
-            { id: 'auction-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'auction-name-color', key: 'style.nameColor', type: 'color' },
-            { id: 'auction-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'auction-timer-color', key: 'style.timerColor', type: 'color' },
-            { id: 'auction-header-color', key: 'style.headerColor', type: 'color' },
-            { id: 'auction-row-background', key: 'style.rowBackground', type: 'text' },
-            { id: 'auction-background', key: 'style.background', type: 'text' }
-        ]);
-        this.bindBackgroundBoxSettings('auction', 'auction');
-
-        // Poll widget settings
-        this.bindWidgetSettings('poll', [
-            { id: 'poll-default-duration', key: 'defaultDuration', type: 'number' },
-            { id: 'poll-instructions-text', key: 'instructionsText', type: 'text' },
-            { id: 'poll-show-voters', key: 'showVoters', type: 'checkbox' },
-            { id: 'poll-show-voter-names', key: 'showVoterNames', type: 'checkbox' },
-            { id: 'poll-show-voter-pictures', key: 'showVoterPictures', type: 'checkbox' },
-            { id: 'poll-max-voters', key: 'maxVotersPerOption', type: 'number' },
-            { id: 'poll-bar-height', key: 'barHeight', type: 'number' },
-            { id: 'poll-bar-style', key: 'barStyle', type: 'text' },
-            { id: 'poll-winner-template', key: 'winnerTemplate', type: 'text' },
-            { id: 'poll-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'poll-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'poll-header-font-size', key: 'style.headerFontSize', type: 'number' },
-            { id: 'poll-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'poll-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'poll-option-name-color', key: 'style.optionNameColor', type: 'color' },
-            { id: 'poll-vote-color', key: 'style.voteColor', type: 'color' },
-            { id: 'poll-timer-color', key: 'style.timerColor', type: 'color' },
-            { id: 'poll-header-color', key: 'style.headerColor', type: 'color' },
-            { id: 'poll-background', key: 'style.background', type: 'text' }
-        ]);
-        this.bindBackgroundBoxSettings('poll', 'poll');
-
-        // Hype meter widget settings
-        this.bindWidgetSettings('hypemeter', [
-            { id: 'hypemeter-enabled', key: 'enabled', type: 'checkbox' },
-            { id: 'hypemeter-goal-sats', key: 'goalSats', type: 'number' },
-            { id: 'hypemeter-reset-on-fill', key: 'resetOnFill', type: 'checkbox' },
-            { id: 'hypemeter-title-text', key: 'titleText', type: 'text' },
-            { id: 'hypemeter-text-template', key: 'textTemplate', type: 'text' },
-            { id: 'hypemeter-bar-height', key: 'barHeight', type: 'number' },
-            { id: 'hypemeter-bar-radius', key: 'barRadius', type: 'number' },
-            { id: 'hypemeter-fill-color', key: 'fillColor', type: 'color' },
-            { id: 'hypemeter-track-color', key: 'trackColor', type: 'color' },
-            { id: 'hypemeter-fill-gradient', key: 'fillGradient', type: 'checkbox' },
-            { id: 'hypemeter-fill-gradient-end', key: 'fillGradientEnd', type: 'color' },
-            { id: 'hypemeter-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'hypemeter-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'hypemeter-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'hypemeter-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'hypemeter-title-font-family', key: 'style.titleFontFamily', type: 'text' },
-            { id: 'hypemeter-title-font-size', key: 'style.titleFontSize', type: 'number' },
-            { id: 'hypemeter-title-font-weight', key: 'style.titleFontWeight', type: 'text' },
-            { id: 'hypemeter-title-color', key: 'style.titleColor', type: 'color' }
-        ]);
-        this.bindBackgroundBoxSettings('hypemeter', 'hypemeter');
-    },
-
-    /**
-     * Toggle settings panel
-     */
-    toggle() {
-        if (App.obsMode && this.isOpen) return; // Cannot close in OBS mode
-        if (App.isOBS && !App.obsMode) {
-            document.getElementById('obs-resize-modal').classList.remove('hidden');
-        }
-        if (this.isOpen) {
-            this.close();
-        } else {
-            this.open();
-        }
-    },
-
-    /**
-     * Open settings panel
-     */
-    open() {
-        this.panel.classList.remove('hidden');
-        this.isOpen = true;
-    },
-
-    /**
-     * Apply OBS mode UI changes (called once during init when 600x600 viewport detected)
-     */
-    applyObsMode() {
-        // Power CSS rules that hide elements useless in OBS (e.g. Open Widget buttons)
-        document.body.classList.add('obs-mode');
-
-        // Open settings panel immediately
-        this.open();
-
-        // Hide close button
-        document.getElementById('settings-close').style.display = 'none';
-
-        // Add OBS badge inline in the header (after the title link, before stream-controls)
-        const header = document.querySelector('.settings-header');
-        const streamControlsEl = document.querySelector('.stream-controls');
-        if (header && streamControlsEl) {
-            const badge = document.createElement('span');
-            badge.className = 'obs-badge';
-            badge.textContent = 'OBS Mode';
-            header.insertBefore(badge, streamControlsEl);
-        }
-
-        // Add Import Settings button next to Reset Stats
-        const streamControls = document.querySelector('.stream-controls');
-        if (streamControls) {
-            const importBtn = document.createElement('button');
-            importBtn.className = 'btn btn-import-settings';
-            importBtn.textContent = 'Import Settings';
-            importBtn.addEventListener('click', () => {
-                document.getElementById('import-file').click();
-            });
-            streamControls.appendChild(importBtn);
-        }
-
-        // Replace Info tab heading and description for OBS context
-        const infoTab = document.getElementById('tab-info');
-        if (infoTab) {
-            const heading = infoTab.querySelector('h3');
-            if (heading) heading.textContent = 'OBS Mode Detected';
-
-            const desc = infoTab.querySelector('.tab-description');
-            if (desc) desc.textContent = 'It looks like you\'re viewing Zap Alerts through an OBS Browser Source. The settings panel will stay open so you can always access your configuration. Use the Import Settings button at the top to quickly load your exported settings file.';
-
-            // Hide the Features info-section (first .info-section that isn't .support-section)
-            const sections = infoTab.querySelectorAll('.info-section');
-            for (const section of sections) {
-                if (!section.classList.contains('support-section')) {
-                    section.style.display = 'none';
-                    break;
-                }
-            }
-
-            // Hide Primal/App buttons (not useful inside OBS)
-            const npubButtons = infoTab.querySelector('.support-npub-buttons');
-            if (npubButtons) npubButtons.style.display = 'none';
-        }
-
-        // Convert external links to copy-to-clipboard (links can't open in OBS)
-        document.querySelectorAll('a[href*="/obs-guide"]').forEach(link => {
-            const url = link.href;
-            link.href = '#';
-            link.removeAttribute('target');
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                navigator.clipboard.writeText(url).then(() => {
-                    const original = link.textContent;
-                    link.textContent = 'Link copied!';
-                    setTimeout(() => link.textContent = original, 2000);
-                });
-            });
-        });
-
-        // Convert "Open on Primal.net" button to copy-to-clipboard in donation modal
-        const primalBtn = document.getElementById('modal-open-primal-btn');
-        if (primalBtn) {
-            const url = `https://primal.net/p/${Config.AUTHOR_NPUB}`;
-            const clone = primalBtn.cloneNode(true);
-            primalBtn.replaceWith(clone);
-            clone.addEventListener('click', () => {
-                navigator.clipboard.writeText(url).then(() => {
-                    const original = clone.textContent;
-                    clone.textContent = 'Link copied!';
-                    setTimeout(() => clone.textContent = original, 2000);
-                });
-            });
-        }
-
-        // Convert help email link to copy-to-clipboard
-        const emailLink = document.querySelector('a.help-email-link');
-        if (emailLink) {
-            const email = emailLink.textContent;
-            emailLink.href = '#';
-            emailLink.addEventListener('click', (e) => {
-                e.preventDefault();
-                navigator.clipboard.writeText(email).then(() => {
-                    const original = emailLink.textContent;
-                    emailLink.textContent = 'Email copied!';
-                    setTimeout(() => emailLink.textContent = original, 2000);
-                });
-            });
-        }
-
-        // Convert footer 5t34k link to copy-to-clipboard
-        const steakLink = document.querySelector('a[href*="5t34k.com"]');
-        if (steakLink) {
-            const url = steakLink.href;
-            steakLink.href = '#';
-            steakLink.removeAttribute('target');
-            steakLink.addEventListener('click', (e) => {
-                e.preventDefault();
-                navigator.clipboard.writeText(url).then(() => {
-                    const original = steakLink.textContent;
-                    steakLink.textContent = 'Link copied!';
-                    setTimeout(() => steakLink.textContent = original, 2000);
-                });
-            });
-        }
-    },
-
-    /**
-     * Close settings panel
-     */
-    close() {
-        if (App.obsMode) return; // Cannot close in OBS mode
-        this.panel.classList.add('hidden');
-        this.isOpen = false;
-        this.hideMonitoringChangedNotice();
-        // Trigger activity to reset auto-hide timer
-        document.dispatchEvent(new Event('mousemove'));
-    },
-
-    /**
-     * Switch to a tab
-     */
-    switchTab(tabId) {
-        this.hideMonitoringChangedNotice();
-
-        // Update sidebar items
-        document.querySelectorAll('.sidebar-item').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.tab === tabId);
-        });
-
-        // Update tab content
-        document.querySelectorAll('.tab-content').forEach(content => {
-            content.classList.toggle('active', content.id === `tab-${tabId}`);
-        });
-
-        // Scroll settings content to top
-        const settingsContent = document.querySelector('.settings-content');
-        if (settingsContent) {
-            settingsContent.scrollTop = 0;
-        }
-
-        // Refresh recent alerts when switching to queue tab
-        if (tabId === 'queue') {
-            this.renderQueueHistory();
-        }
-
-        // Refresh TTS voices when switching to TTS tab (voices may load async)
-        if (tabId === 'tts') {
-            this.renderTTSSettings();
-        }
     },
 
     /**
@@ -1519,29 +893,22 @@ const Settings = {
         this.renderPubkeys();
         this.renderEvents();
         this.renderTTSSettings();
-        this.renderTiers();
-        this.renderSpecialConditions();
+        TierManager.renderTiers();
+        TierManager.renderSpecialConditions();
         this.renderFilter();
         this.renderQueueSettings();
         this.renderGlobalSettings();
+        this.renderCurrencySettings();
         this.renderTestSettings();
         this.renderWidgetLinks();
         this.renderWidgetTabActions();
-        this.renderCounterSettings();
-        this.renderTickerSettings();
-        this.renderTopZapSettings();
-        this.renderTopZapperSettings();
-        this.renderLeaderboardSettings();
-        this.renderAllZappersSettings();
-        this.renderTargetSettings();
-        this.renderAuctionSettings();
+        this.bindGuideCopyButtons();
+        WidgetSchemas.populateAll();
         this.renderAuctionState();
-        this.renderPollSettings();
         this.renderPollState();
         this.renderPollOptions();
         this.renderTakeoverSettings();
         this.renderTakeoverThresholds();
-        this.renderHypeMeterSettings();
     },
 
     /**
@@ -1816,13 +1183,6 @@ const Settings = {
         }
     },
 
-    hideMonitoringChangedNotice() {
-        const notice = document.getElementById('monitoring-changed-notice');
-        if (notice) {
-            notice.classList.add('hidden');
-        }
-    },
-
     /**
      * Render event list
      */
@@ -2069,207 +1429,6 @@ const Settings = {
         Nostr.updateSettings(this.settings);
     },
 
-    /**
-     * Render tier list
-     */
-    renderTiers() {
-        const list = document.getElementById('tier-list');
-        list.innerHTML = '';
-
-        for (const tier of this.settings.alertTiers) {
-            const item = document.createElement('div');
-            item.className = 'tier-item';
-
-            const maxDisplay = tier.maxSats === Infinity || tier.maxSats === 'Infinity'
-                ? '∞'
-                : Utils.formatSats(tier.maxSats);
-
-            const animInfo = `${tier.animation?.entrance || 'bounceIn'} / ${tier.animation?.exit || 'fadeOut'}`;
-
-            item.innerHTML = `
-                <div class="tier-header">
-                    <div>
-                        <div class="tier-name">${Utils.escapeHtml(tier.name)}</div>
-                        <div class="tier-range">${Utils.formatSats(tier.minSats)} - ${maxDisplay} sats</div>
-                        <div class="tier-info">${animInfo} · ${tier.timing?.displayDuration || 5000}ms</div>
-                    </div>
-                    <div class="tier-actions">
-                        <label class="toggle-label">
-                            <input type="checkbox" ${tier.enabled ? 'checked' : ''}>
-                            <span>On</span>
-                        </label>
-                        <button class="btn btn-small" data-action="test" title="Test this tier">Test</button>
-                        <button class="btn btn-small" data-action="duplicate" title="Duplicate tier">Copy</button>
-                        <button class="btn btn-small" data-action="edit" title="Edit tier">Edit</button>
-                        <button class="delete-btn" data-action="delete" title="Delete tier">&times;</button>
-                    </div>
-                </div>
-            `;
-
-            // Bind events
-            item.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
-                tier.enabled = e.target.checked;
-                this.save();
-            });
-
-            item.querySelector('[data-action="test"]').addEventListener('click', () => {
-                // Test with amount in the middle of the tier's range
-                const testAmount = tier.minSats + Math.floor((Math.min(tier.maxSats, 100000) - tier.minSats) / 2);
-                Alerts.sendTestAlert(testAmount || tier.minSats + 1, 'TierTest', 'Testing this tier!');
-            });
-
-            item.querySelector('[data-action="duplicate"]').addEventListener('click', () => {
-                this.duplicateTier(tier);
-            });
-
-            item.querySelector('[data-action="edit"]').addEventListener('click', () => {
-                this.editTier(tier);
-            });
-
-            item.querySelector('[data-action="delete"]').addEventListener('click', () => {
-                this.deleteTier(tier.id);
-            });
-
-            list.appendChild(item);
-        }
-    },
-
-    /**
-     * Duplicate a tier
-     */
-    duplicateTier(tier) {
-        const newTier = Utils.deepClone(tier);
-        newTier.id = 'tier-' + Utils.generateId();
-        newTier.name = tier.name + ' (Copy)';
-
-        this.settings.alertTiers.push(newTier);
-        this.save();
-        this.renderTiers();
-    },
-
-    /**
-     * Add a new tier
-     */
-    addTier() {
-        const newTier = Utils.deepClone(Storage.defaults.alertTiers[0]);
-        newTier.id = 'tier-' + Utils.generateId();
-        newTier.name = 'New Tier';
-        newTier.minSats = 0;
-        newTier.maxSats = 999;
-
-        this.settings.alertTiers.push(newTier);
-        this.save();
-        this.renderTiers();
-
-        // Open the modal for editing
-        document.getElementById('tier-modal-title').textContent = 'Create Alert Tier';
-        this.editTier(newTier);
-    },
-
-    /**
-     * Open tier editor modal
-     */
-    editTier(tier) {
-        this.editingTier = tier;
-        document.getElementById('tier-modal-title').textContent = 'Edit Alert Tier';
-
-        // Restore fields that may have been hidden by milestone editing
-        document.querySelector('#tier-modal .modal-section:first-child').style.display = '';
-        document.getElementById('tier-message-settings-row').style.display = '';
-        document.getElementById('tier-message-template-row').style.display = '';
-        document.getElementById('tier-sender-section').style.display = '';
-
-        this.populateTierModal(tier);
-        this.tierModal.classList.remove('hidden');
-        this.tierModal.querySelector('.modal-body').scrollTop = 0;
-    },
-
-    /**
-     * Populate the tier modal with tier data
-     */
-    populateTierModal(tier) {
-        const style = tier.style || {};
-        const sender = tier.sender || {};
-        const animation = tier.animation || {};
-        const timing = tier.timing || {};
-        const media = tier.media || {};
-
-        // Basic settings
-        document.getElementById('tier-name').value = tier.name || '';
-        document.getElementById('tier-min-sats').value = tier.minSats || 0;
-        document.getElementById('tier-max-sats').value =
-            tier.maxSats === Infinity || tier.maxSats === 'Infinity' ? 'infinity' : tier.maxSats;
-
-        // Text style
-        document.getElementById('tier-font-family').value = style.fontFamily || 'Arial, sans-serif';
-        document.getElementById('tier-font-size').value = style.fontSize || 48;
-        document.getElementById('tier-font-weight').value = style.fontWeight || 'bold';
-        document.getElementById('tier-font-color').value = style.fontColor || '#FFFFFF';
-        document.getElementById('tier-sender-color').value = style.senderColor || '#00BFFF';
-        document.getElementById('tier-amount-color').value = style.amountColor || '#FFD700';
-        document.getElementById('tier-text-shadow').value = style.textShadow || '2px 2px 4px rgba(0,0,0,0.8)';
-        document.getElementById('tier-text-template').value = style.textTemplate || '{sender} zapped {amount} sats!';
-        document.getElementById('tier-message-color').value = style.messageColor || '#FFFFFF';
-        document.getElementById('tier-message-font-size').value = style.messageFontSize || 20;
-        document.getElementById('tier-message-template').value = style.messageTemplate || '"{message}"';
-
-        // Position
-        document.getElementById('tier-position').value = style.position || 'center';
-        document.getElementById('custom-position-row').style.display =
-            style.position === 'custom' ? 'grid' : 'none';
-        document.getElementById('tier-pos-x').value = style.customPosition?.x || 50;
-        document.getElementById('tier-pos-y').value = style.customPosition?.y || 50;
-
-        // Sender display
-        document.getElementById('tier-show-picture').checked = sender.showProfilePicture !== false;
-        document.getElementById('picture-options').style.display =
-            sender.showProfilePicture !== false ? 'grid' : 'none';
-        document.getElementById('tier-picture-size').value = sender.pictureSize || 64;
-        document.getElementById('tier-picture-position').value = sender.picturePosition || 'above';
-
-        // Animation
-        document.getElementById('tier-anim-entrance').value = animation.entrance || 'bounceIn';
-        document.getElementById('tier-anim-exit').value = animation.exit || 'fadeOut';
-        document.getElementById('tier-anim-entrance-duration').value = animation.entranceDuration || 500;
-        document.getElementById('tier-anim-exit-duration').value = animation.exitDuration || 500;
-
-        // Timing
-        document.getElementById('tier-display-duration').value = timing.displayDuration || 5000;
-        document.getElementById('tier-text-delay').value = timing.textDelay || 0;
-
-        // Media
-        document.getElementById('tier-image-url').value = media.imageUrl || '';
-        document.getElementById('tier-image-url-clear').style.display = media.imageUrl ? 'inline-block' : 'none';
-        document.getElementById('tier-image-position').value = media.imagePosition || 'above';
-        document.getElementById('tier-sound-url').value = media.soundUrl || '';
-        document.getElementById('tier-sound-url-clear').style.display = media.soundUrl ? 'inline-block' : 'none';
-        document.getElementById('tier-sound-volume').value = media.soundVolume || 80;
-        document.getElementById('tier-volume-display').textContent = (media.soundVolume || 80) + '%';
-
-        // File upload states
-        if (media.image) {
-            document.getElementById('tier-image-name').textContent = 'Uploaded image';
-            document.getElementById('tier-image-clear').style.display = 'inline-block';
-        } else {
-            document.getElementById('tier-image-name').textContent = 'No file selected';
-            document.getElementById('tier-image-clear').style.display = 'none';
-        }
-
-        if (media.sound) {
-            document.getElementById('tier-sound-name').textContent = 'Uploaded sound';
-            document.getElementById('tier-sound-clear').style.display = 'inline-block';
-        } else {
-            document.getElementById('tier-sound-name').textContent = 'No file selected';
-            document.getElementById('tier-sound-clear').style.display = 'none';
-        }
-
-        // TTS settings (simplified — voice/rate/pitch/volume/maxDuration are now global)
-        const tts = tier.tts || {};
-        document.getElementById('tier-tts-enabled').checked = tts.enabled || false;
-        document.getElementById('tts-options').style.display = tts.enabled ? 'block' : 'none';
-        document.getElementById('tier-tts-template').value = tts.textTemplate || '{sender} zapped {amount} sats. {message}';
-    },
-
     // populateVoiceDropdown removed — voice selection moved to global TTS tab
 
     /**
@@ -2283,44 +1442,28 @@ const Settings = {
             this.save();
 
             TTS.setEngine(engine);
+            // Hide voice-changed notice when switching engines (no longer relevant)
+            const voiceNotice = document.getElementById('tts-voice-changed-notice');
+            if (voiceNotice) voiceNotice.classList.add('hidden');
             this.renderTTSSettings();
         });
 
         // Voice change
-        document.getElementById('tts-global-voice').addEventListener('change', async (e) => {
+        document.getElementById('tts-global-voice').addEventListener('change', (e) => {
             const voiceId = e.target.value;
             this.settings.globalSettings.tts.voice = voiceId;
             this.save();
 
-            // If Piper voice selected, check if cached and auto-download if needed
+            // Show refresh notice for Piper voice changes
             if (TTS.engine === 'piper' && voiceId) {
-                const cached = await TTS.isVoiceCached(voiceId);
-                if (!cached) {
-                    const statusEl = document.getElementById('tts-voice-download-status');
-                    const progressEl = document.getElementById('tts-voice-download-progress');
-                    const textEl = document.getElementById('tts-voice-download-text');
-                    statusEl.classList.remove('hidden');
-                    textEl.textContent = 'Downloading voice...';
-                    progressEl.style.width = '0%';
-
-                    const success = await TTS.downloadVoice(voiceId, (pct) => {
-                        progressEl.style.width = pct + '%';
-                        textEl.textContent = `Downloading voice... ${pct}%`;
-                    });
-
-                    if (success) {
-                        textEl.textContent = 'Downloaded!';
-                        setTimeout(() => statusEl.classList.add('hidden'), 2000);
-                    } else {
-                        textEl.textContent = 'Download failed';
-                        setTimeout(() => statusEl.classList.add('hidden'), 3000);
-                    }
-                    this.renderVoiceManager();
-                }
-
-                // Show refresh notice for Piper voice changes
                 const notice = document.getElementById('tts-voice-changed-notice');
-                if (notice) notice.classList.remove('hidden');
+                const noticeText = document.getElementById('tts-voice-changed-text');
+                if (notice && noticeText) {
+                    noticeText.innerHTML = document.body.classList.contains('obs-mode')
+                        ? 'TTS voice changed. <strong>Right-click your alert display source in OBS</strong> and select <strong>Properties → Refresh cache of current page</strong> for the new voice to take effect.'
+                        : 'TTS voice changed. <strong>Refresh the page</strong> for the new voice to take effect.';
+                    notice.classList.remove('hidden');
+                }
             }
         });
 
@@ -2403,10 +1546,6 @@ const Settings = {
         // Max characters
         document.getElementById('tts-global-max-characters').value = globalTts.maxCharacters ?? 0;
 
-        // Hide voice-changed notice on render (fresh load or engine switch)
-        const voiceNotice = document.getElementById('tts-voice-changed-notice');
-        if (voiceNotice) voiceNotice.classList.add('hidden');
-
         // Voice manager (Piper only)
         const managerEl = document.getElementById('tts-voice-manager');
         if (engine === 'piper') {
@@ -2418,22 +1557,35 @@ const Settings = {
     },
 
     /**
-     * Populate the global TTS voice dropdown
+     * Populate the global TTS voice dropdown.
+     * For Piper: only shows downloaded voices.
      */
-    populateTTSVoiceDropdown(selectedVoice) {
+    async populateTTSVoiceDropdown(selectedVoice) {
         const select = document.getElementById('tts-global-voice');
+        const hint = document.getElementById('tts-voice-hint');
         select.innerHTML = '';
 
         if (TTS.engine === 'piper') {
-            select.innerHTML = '<option value="">None — Please select a voice</option>';
-            for (const voice of TTS.PIPER_VOICES) {
-                const option = document.createElement('option');
-                option.value = voice.id;
-                option.textContent = `${voice.name} — ${voice.quality} (${voice.size})`;
-                if (voice.id === selectedVoice) option.selected = true;
-                select.appendChild(option);
+            const cachedVoices = await TTS.getStorageInfo();
+            const cachedIds = new Set(cachedVoices.map(v => typeof v === 'string' ? v : v.id || v));
+            const available = TTS.PIPER_VOICES.filter(v => cachedIds.has(v.id));
+
+            if (available.length === 0) {
+                select.innerHTML = '<option value="">No voices downloaded</option>';
+                if (hint) hint.classList.remove('hidden');
+            } else {
+                select.innerHTML = '<option value="">Select a voice</option>';
+                if (hint) hint.classList.add('hidden');
+                for (const voice of available) {
+                    const option = document.createElement('option');
+                    option.value = voice.id;
+                    option.textContent = `${voice.name} — ${voice.quality}`;
+                    if (voice.id === selectedVoice) option.selected = true;
+                    select.appendChild(option);
+                }
             }
         } else {
+            if (hint) hint.classList.add('hidden');
             select.innerHTML = '<option value="default">System Default</option>';
             const voices = TTS.getVoices();
             for (const voice of voices) {
@@ -2497,9 +1649,11 @@ const Settings = {
                 });
                 if (success) {
                     this.renderVoiceManager();
+                    this.populateTTSVoiceDropdown(this.settings.globalSettings?.tts?.voice);
                 } else {
                     e.target.textContent = 'Failed';
                     e.target.disabled = false;
+                    this.showToast('Voice models are hosted externally and may be rate-limited — try again in a few minutes.', 'error', 6000);
                 }
             });
         });
@@ -2509,336 +1663,9 @@ const Settings = {
                 const voiceId = e.target.dataset.voice;
                 await TTS.deleteVoice(voiceId);
                 this.renderVoiceManager();
+                this.populateTTSVoiceDropdown(this.settings.globalSettings?.tts?.voice);
             });
         });
-    },
-
-    /**
-     * Close the tier modal
-     */
-    closeTierModal() {
-        this.tierModal.classList.add('hidden');
-        this.editingTier = null;
-        this.editingSpecialCondition = null;
-        // Reset file inputs
-        document.getElementById('tier-image-file').value = '';
-        document.getElementById('tier-sound-file').value = '';
-        // Show the basic settings section again (hidden for special conditions)
-        document.querySelector('#tier-modal .modal-section:first-child').style.display = 'block';
-    },
-
-    /**
-     * Save tier from modal
-     */
-    saveTierFromModal() {
-        if (!this.editingTier) return;
-
-        const tier = this.editingTier;
-        const isSpecialCondition = !!this.editingSpecialCondition;
-
-        // Basic settings (only for tiers, not special conditions)
-        if (!isSpecialCondition) {
-            tier.name = document.getElementById('tier-name').value || 'Unnamed Tier';
-            tier.minSats = parseInt(document.getElementById('tier-min-sats').value) || 0;
-
-            const maxSatsValue = document.getElementById('tier-max-sats').value.toLowerCase();
-            tier.maxSats = maxSatsValue === 'infinity' || maxSatsValue === '' ?
-                Infinity : parseInt(maxSatsValue) || 999;
-        }
-
-        // Text style
-        tier.style = tier.style || {};
-        tier.style.fontFamily = document.getElementById('tier-font-family').value;
-        tier.style.fontSize = parseInt(document.getElementById('tier-font-size').value) || 48;
-        tier.style.fontWeight = document.getElementById('tier-font-weight').value;
-        tier.style.fontColor = document.getElementById('tier-font-color').value;
-        tier.style.senderColor = document.getElementById('tier-sender-color').value;
-        tier.style.amountColor = document.getElementById('tier-amount-color').value;
-        tier.style.textShadow = document.getElementById('tier-text-shadow').value;
-        tier.style.textTemplate = document.getElementById('tier-text-template').value;
-        tier.style.messageColor = document.getElementById('tier-message-color').value;
-        tier.style.messageFontSize = parseInt(document.getElementById('tier-message-font-size').value) || 20;
-        tier.style.messageTemplate = document.getElementById('tier-message-template').value;
-
-        // Position
-        tier.style.position = document.getElementById('tier-position').value;
-        tier.style.customPosition = {
-            x: parseInt(document.getElementById('tier-pos-x').value) || 50,
-            y: parseInt(document.getElementById('tier-pos-y').value) || 50
-        };
-
-        // Sender display
-        tier.sender = tier.sender || {};
-        tier.sender.showProfilePicture = document.getElementById('tier-show-picture').checked;
-        tier.sender.pictureSize = parseInt(document.getElementById('tier-picture-size').value) || 64;
-        tier.sender.picturePosition = document.getElementById('tier-picture-position').value;
-
-        // Animation
-        tier.animation = tier.animation || {};
-        tier.animation.entrance = document.getElementById('tier-anim-entrance').value;
-        tier.animation.exit = document.getElementById('tier-anim-exit').value;
-        tier.animation.entranceDuration = parseInt(document.getElementById('tier-anim-entrance-duration').value) || 500;
-        tier.animation.exitDuration = parseInt(document.getElementById('tier-anim-exit-duration').value) || 500;
-
-        // Timing
-        tier.timing = tier.timing || {};
-        tier.timing.displayDuration = parseInt(document.getElementById('tier-display-duration').value) || 5000;
-        tier.timing.textDelay = parseInt(document.getElementById('tier-text-delay').value) || 0;
-
-        // Media - URL takes precedence if both uploaded and URL provided
-        tier.media = tier.media || {};
-        const imageUrl = document.getElementById('tier-image-url').value.trim();
-        if (imageUrl) {
-            tier.media.imageUrl = imageUrl;
-            tier.media.image = null;
-        }
-        tier.media.imagePosition = document.getElementById('tier-image-position').value;
-
-        const soundUrl = document.getElementById('tier-sound-url').value.trim();
-        if (soundUrl) {
-            tier.media.soundUrl = soundUrl;
-            tier.media.sound = null;
-        }
-        tier.media.soundVolume = parseInt(document.getElementById('tier-sound-volume').value) || 80;
-
-        // TTS settings (simplified — only enabled + template per tier)
-        tier.tts = tier.tts || {};
-        tier.tts.enabled = document.getElementById('tier-tts-enabled').checked;
-        tier.tts.textTemplate = document.getElementById('tier-tts-template').value || '{sender} zapped {amount} sats. {message}';
-
-        this.save();
-
-        // Render the appropriate list
-        if (this.editingSpecialCondition) {
-            this.renderSpecialConditions();
-        } else {
-            this.renderTiers();
-        }
-
-        this.closeTierModal();
-    },
-
-    /**
-     * Handle file upload for images/sounds
-     */
-    handleFileUpload(file, type) {
-        if (!file || !this.editingTier) return;
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const dataUrl = e.target.result;
-
-            if (type === 'image') {
-                this.editingTier.media = this.editingTier.media || {};
-                this.editingTier.media.image = dataUrl;
-                this.editingTier.media.imageUrl = null;
-                document.getElementById('tier-image-name').textContent = file.name;
-                document.getElementById('tier-image-clear').style.display = 'inline-block';
-                document.getElementById('tier-image-url').value = '';
-            } else if (type === 'sound') {
-                this.editingTier.media = this.editingTier.media || {};
-                this.editingTier.media.sound = dataUrl;
-                this.editingTier.media.soundUrl = null;
-                document.getElementById('tier-sound-name').textContent = file.name;
-                document.getElementById('tier-sound-clear').style.display = 'inline-block';
-                document.getElementById('tier-sound-url').value = '';
-            }
-        };
-        reader.readAsDataURL(file);
-    },
-
-    /**
-     * Clear uploaded file
-     */
-    clearUploadedFile(type) {
-        if (!this.editingTier) return;
-
-        if (type === 'image') {
-            if (this.editingTier.media) {
-                this.editingTier.media.image = null;
-            }
-            document.getElementById('tier-image-name').textContent = 'No file selected';
-            document.getElementById('tier-image-clear').style.display = 'none';
-            document.getElementById('tier-image-file').value = '';
-        } else if (type === 'sound') {
-            if (this.editingTier.media) {
-                this.editingTier.media.sound = null;
-            }
-            document.getElementById('tier-sound-name').textContent = 'No file selected';
-            document.getElementById('tier-sound-clear').style.display = 'none';
-            document.getElementById('tier-sound-file').value = '';
-        }
-    },
-
-    /**
-     * Preview the current tier alert
-     */
-    /**
-     * Edit a special condition's appearance
-     */
-    editSpecialCondition(conditionName) {
-        const condition = this.settings.specialConditions[conditionName];
-        if (!condition) return;
-
-        this.editingSpecialCondition = conditionName;
-        this.editingTier = condition; // Reuse tier editing for the config
-
-        const titles = {
-            palindrome: 'Edit Palindrome Alert',
-            milestones: 'Edit Milestone Alert',
-            newTopZap: 'Edit New Top Zap Alert'
-        };
-
-        document.getElementById('tier-modal-title').textContent = titles[conditionName] || 'Edit Special Alert';
-
-        // Hide min/max sats fields for special conditions
-        document.querySelector('#tier-modal .modal-section:first-child').style.display = 'none';
-
-        // Hide message and sender fields for milestones (no sender message or profile)
-        if (conditionName === 'milestones') {
-            document.getElementById('tier-message-settings-row').style.display = 'none';
-            document.getElementById('tier-message-template-row').style.display = 'none';
-            document.getElementById('tier-sender-section').style.display = 'none';
-        }
-
-        this.populateTierModal(condition);
-        this.tierModal.classList.remove('hidden');
-        this.tierModal.querySelector('.modal-body').scrollTop = 0;
-    },
-
-    /**
-     * Test a special condition alert
-     */
-    testSpecialCondition(conditionName) {
-        if (conditionName === 'milestones') {
-            // Queue a milestone alert directly (bypasses normal zap flow)
-            const amounts = this.settings.specialConditions.milestones.amounts || [];
-            const testAmount = amounts[0] || 10000;
-            const milestoneAlertData = {
-                eventId: 'milestone-test-' + Date.now(),
-                amountSats: testAmount,
-                isMilestone: true,
-                milestoneAmount: testAmount,
-                senderProfile: null,
-                filteredSenderName: '',
-                message: '',
-                filteredMessage: '',
-                hasProfanity: false,
-                timestamp: Math.floor(Date.now() / 1000)
-            };
-
-            // Broadcast milestone test alert to main display
-            try {
-                localStorage.setItem('zap-alerts-test-alert', JSON.stringify({
-                    data: milestoneAlertData,
-                    nonce: Date.now() + '-' + Math.random().toString(36).substr(2, 9)
-                }));
-            } catch (e) {}
-
-            if (Queue.isEnabled) {
-                Queue.add(milestoneAlertData);
-            } else {
-                Alerts.display(milestoneAlertData);
-            }
-            return;
-        }
-
-        const testAmounts = {
-            palindrome: 1221,
-            newTopZap: Math.max(Alerts.currentTopZap + 1000, this.settings.specialConditions.newTopZap?.minSats || 1000)
-        };
-        const amount = testAmounts[conditionName] || 1001;
-        Alerts.sendTestAlert(amount, 'TestUser', 'Testing special alert!');
-    },
-
-    /**
-     * Delete a tier
-     */
-    deleteTier(tierId) {
-        if (this.settings.alertTiers.length <= 1) {
-            this.showToast('Cannot delete the last tier', 'error');
-            return;
-        }
-
-        this.showConfirm('Delete Tier', 'Delete this tier?', () => {
-            this.settings.alertTiers = this.settings.alertTiers.filter(t => t.id !== tierId);
-            this.save();
-            this.renderTiers();
-        });
-    },
-
-    /**
-     * Render special conditions
-     */
-    renderSpecialConditions() {
-        const palindrome = this.settings.specialConditions.palindrome;
-        document.getElementById('palindrome-enabled').checked = palindrome.enabled;
-        document.getElementById('palindrome-min-sats').value = palindrome.minSats;
-        document.getElementById('palindrome-settings').classList.toggle('hidden', !palindrome.enabled);
-
-        // Milestones
-        const milestones = this.settings.specialConditions.milestones;
-        document.getElementById('milestones-enabled').checked = milestones.enabled;
-        document.getElementById('milestones-settings').classList.toggle('hidden', !milestones.enabled);
-        this.renderMilestoneAmounts();
-
-        // New Top Zap
-        const newTopZap = this.settings.specialConditions.newTopZap;
-        document.getElementById('newtopzap-enabled').checked = newTopZap.enabled;
-        document.getElementById('newtopzap-min-sats').value = newTopZap.minSats;
-        document.getElementById('newtopzap-settings').classList.toggle('hidden', !newTopZap.enabled);
-    },
-
-    /**
-     * Render milestone amounts as tags
-     */
-    renderMilestoneAmounts() {
-        const list = document.getElementById('milestone-amount-list');
-        if (!list) return;
-        list.innerHTML = '';
-
-        const amounts = this.settings.specialConditions.milestones.amounts || [];
-        for (const amount of amounts) {
-            const tag = document.createElement('span');
-            tag.className = 'milestone-tag';
-            tag.innerHTML = `${Utils.formatSats(amount)} <button data-amount="${amount}">&times;</button>`;
-            tag.querySelector('button').addEventListener('click', () => {
-                this.removeMilestoneAmount(amount);
-            });
-            list.appendChild(tag);
-        }
-    },
-
-    /**
-     * Add a milestone amount
-     */
-    addMilestoneAmount() {
-        const input = document.getElementById('new-milestone-amount');
-        const amount = parseInt(input.value);
-        if (!amount || amount <= 0) return;
-
-        const amounts = this.settings.specialConditions.milestones.amounts || [];
-        if (amounts.includes(amount)) {
-            input.value = '';
-            return;
-        }
-
-        amounts.push(amount);
-        amounts.sort((a, b) => a - b);
-        this.settings.specialConditions.milestones.amounts = amounts;
-        input.value = '';
-        this.save();
-        this.renderMilestoneAmounts();
-    },
-
-    /**
-     * Remove a milestone amount
-     */
-    removeMilestoneAmount(amount) {
-        this.settings.specialConditions.milestones.amounts =
-            (this.settings.specialConditions.milestones.amounts || []).filter(a => a !== amount);
-        this.save();
-        this.renderMilestoneAmounts();
     },
 
     /**
@@ -3083,18 +1910,8 @@ const Settings = {
         }
         document.getElementById('queue-sort-mode').value = sortMode || 'fifo';
 
-        // Initialize queue controls state
-        if (App.obsMode) {
-            // In obsMode, try loading last known remote state
-            try {
-                const stored = localStorage.getItem('zap-alerts-queue-state');
-                if (stored) this._remoteQueueState = JSON.parse(stored);
-            } catch (e) {}
-        }
         this.updateQueueControlButtons();
-        this.renderQueueList(App.obsMode && this._remoteQueueState
-            ? { items: this._remoteQueueState.items || [], length: this._remoteQueueState.length }
-            : { items: Queue.getItems(), length: Queue.length, isPaused: Queue.isPaused, isProcessing: Queue.isProcessing });
+        this.renderQueueList({ items: Queue.getItems(), length: Queue.length, isPaused: Queue.isPaused, isProcessing: Queue.isProcessing });
 
         // Render recent alerts history
         this.renderQueueHistory();
@@ -3102,7 +1919,6 @@ const Settings = {
 
     /**
      * Update queue control buttons based on current state.
-     * In obsMode, reads from _remoteQueueState instead of local Queue.
      */
     updateQueueControlButtons() {
         const pauseBtn = document.getElementById('queue-pause-btn');
@@ -3111,9 +1927,9 @@ const Settings = {
         const statusText = document.getElementById('queue-status-text');
         const queueCount = document.getElementById('queue-count');
 
-        const isPaused = App.obsMode ? (this._remoteQueueState?.isPaused ?? false) : Queue.isPaused;
-        const isProcessing = App.obsMode ? (this._remoteQueueState?.isProcessing ?? false) : Queue.isProcessing;
-        const length = App.obsMode ? (this._remoteQueueState?.length ?? 0) : Queue.length;
+        const isPaused = Queue.isPaused;
+        const isProcessing = Queue.isProcessing;
+        const length = Queue.length;
 
         if (isPaused) {
             pauseBtn.disabled = true;
@@ -3151,7 +1967,7 @@ const Settings = {
             const message = item.filteredMessage || item.message || '';
 
             const pubkey = item.senderProfile?.pubkey;
-            const senderHtml = (pubkey && pubkey !== 'test')
+            const senderHtml = (pubkey && !pubkey.startsWith('test-'))
                 ? `<a href="https://primal.net/p/${NostrTools.nip19.npubEncode(pubkey)}" target="_blank" class="queue-item-sender queue-sender-link">${Utils.escapeHtml(senderName)}</a>`
                 : `<div class="queue-item-sender">${Utils.escapeHtml(senderName)}</div>`;
 
@@ -3185,15 +2001,12 @@ const Settings = {
 
     /**
      * Render the recent alerts history list.
-     * In obsMode, reads from _remoteQueueState.recentAlerts instead of local Alerts.recentAlerts.
      */
     renderQueueHistory() {
         const container = document.getElementById('queue-history-list');
         if (!container) return;
 
-        const alerts = App.obsMode
-            ? (this._remoteQueueState?.recentAlerts || [])
-            : (Alerts.recentAlerts || []);
+        const alerts = Alerts.recentAlerts || [];
         if (alerts.length === 0) {
             container.innerHTML = '<p class="queue-empty">No alerts displayed yet</p>';
             return;
@@ -3207,7 +2020,7 @@ const Settings = {
             const ago = this.formatTimeAgo(now - alert.timestamp);
 
             const pubkey = alert.senderPubkey;
-            const senderHtml = (pubkey && pubkey !== 'test')
+            const senderHtml = (pubkey && !pubkey.startsWith('test-'))
                 ? `<a href="https://primal.net/p/${NostrTools.nip19.npubEncode(pubkey)}" target="_blank" class="queue-item-sender queue-sender-link">${Utils.escapeHtml(name)}</a>`
                 : `<div class="queue-item-sender">${Utils.escapeHtml(name)}</div>`;
 
@@ -3237,28 +2050,6 @@ const Settings = {
     },
 
     /**
-     * Send a queue command to the main display via localStorage (obsMode only)
-     */
-    _sendQueueCommand(command) {
-        try {
-            localStorage.setItem('zap-alerts-queue-command', JSON.stringify({
-                command,
-                nonce: Date.now() + '-' + Math.random().toString(36).substr(2, 9)
-            }));
-        } catch (e) {}
-    },
-
-    /**
-     * Apply remote queue state received from the main display instance
-     */
-    applyRemoteQueueState(state) {
-        this._remoteQueueState = state;
-        this.updateQueueControlButtons();
-        this.renderQueueList({ items: state.items || [], length: state.length });
-        this.renderQueueHistory();
-    },
-
-    /**
      * Render global settings
      */
     renderGlobalSettings() {
@@ -3268,6 +2059,50 @@ const Settings = {
         document.getElementById('transparent-bg').checked = !!transparent;
         document.getElementById('chroma-color').disabled = !!transparent;
         this.applyBackground();
+    },
+
+    /**
+     * Render currency settings tab
+     */
+    renderCurrencySettings() {
+        const currency = this.settings.currency || {};
+        const displayCurrency = currency.displayCurrency || 'sats';
+        const isFiat = displayCurrency !== 'sats';
+
+        document.getElementById('currency-display').value = displayCurrency;
+        document.getElementById('currency-fiat-settings').classList.toggle('hidden', !isFiat);
+        document.getElementById('currency-sats-settings').classList.toggle('hidden', isFiat);
+        document.getElementById('currency-quick-sats').value = (currency.quickAmountsSats || []).join(', ');
+        document.getElementById('currency-quick-fiat').value = (currency.quickAmountsFiat || []).join(', ');
+        document.getElementById('currency-fiat-tolerance').value = currency.fiatTolerance || 5;
+
+        if (isFiat) {
+            ExchangeRate.getRate(displayCurrency).then(rate => {
+                const el = document.getElementById('currency-rate-display');
+                if (rate) {
+                    const btcPrice = Math.round(100_000_000 / rate);
+                    el.textContent = `1 BTC ≈ ${Utils.formatFiat(btcPrice, displayCurrency)} (1 ${displayCurrency} ≈ ${Math.round(rate)} sats) — refreshes every 15 min`;
+                } else {
+                    el.textContent = 'Unable to fetch exchange rate. Will retry automatically.';
+                }
+            });
+        }
+
+        this.updateCurrencyLabels();
+    },
+
+    /**
+     * Update all .currency-unit spans to show the current currency code.
+     */
+    updateCurrencyLabels() {
+        const currency = this.settings.currency?.displayCurrency || 'sats';
+        document.querySelectorAll('.currency-unit').forEach(el => {
+            // Preserve original casing: if the element had uppercase first letter, keep it
+            const wasUpper = el.textContent.charAt(0) === el.textContent.charAt(0).toUpperCase()
+                          && el.textContent.charAt(0) !== el.textContent.charAt(0).toLowerCase();
+            const label = currency === 'sats' ? 'sats' : currency;
+            el.textContent = wasUpper ? label.charAt(0).toUpperCase() + label.slice(1) : label.toLowerCase();
+        });
     },
 
     /**
@@ -3420,6 +2255,26 @@ const Settings = {
                 navigator.clipboard.writeText(btn.dataset.url).then(() => {
                     btn.textContent = 'Copied!';
                     setTimeout(() => btn.textContent = 'Copy URL', 2000);
+                });
+            });
+        });
+    },
+
+    /**
+     * Bind copy-URL buttons in the guide panel (left side)
+     */
+    bindGuideCopyButtons() {
+        const baseUrl = new URL('./', window.location.href).href;
+        document.querySelectorAll('.guide-copy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const url = `${baseUrl}widget?type=${btn.dataset.widget}`;
+                navigator.clipboard.writeText(url).then(() => {
+                    btn.textContent = 'Copied!';
+                    btn.classList.add('copied');
+                    setTimeout(() => {
+                        btn.textContent = 'Copy';
+                        btn.classList.remove('copied');
+                    }, 1500);
                 });
             });
         });
@@ -3587,22 +2442,29 @@ const Settings = {
 
         // Upload button
         uploadBtn?.addEventListener('click', () => uploadEl?.click());
-        uploadEl?.addEventListener('change', (e) => {
+        uploadEl?.addEventListener('change', async (e) => {
             const file = e.target.files?.[0];
             if (file) {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    getSettings().backgroundImage = ev.target.result;
+                try {
+                    const key = MediaStore.makeKey(`bgbox-${widgetName}`, 'bgimage');
+                    await MediaStore.store(key, file, { name: file.name, type: file.type, size: file.size });
+                    const oldKey = getSettings().backgroundImage;
+                    if (MediaStore.isMediaKey(oldKey) && oldKey !== key) MediaStore.remove(oldKey);
+                    getSettings().backgroundImage = key;
                     getSettings().backgroundImageUrl = '';
                     this.save();
                     this.updateBgBoxImagePreview(prefix, widgetName);
-                };
-                reader.readAsDataURL(file);
+                } catch (err) {
+                    console.error('Failed to store background image:', err);
+                    this.showToast('Failed to upload image — storage error', 'error');
+                }
             }
         });
 
         // Clear image
         clearImageBtn?.addEventListener('click', () => {
+            const oldKey = getSettings().backgroundImage;
+            if (MediaStore.isMediaKey(oldKey)) MediaStore.remove(oldKey);
             getSettings().backgroundImage = null;
             getSettings().backgroundImageUrl = '';
             if (bgImageUrlEl) bgImageUrlEl.value = '';
@@ -3712,215 +2574,23 @@ const Settings = {
     /**
      * Update background box image preview
      */
-    updateBgBoxImagePreview(prefix, widgetName) {
+    async updateBgBoxImagePreview(prefix, widgetName) {
         const bgBox = this.settings.widgets?.[widgetName]?.backgroundBox || {};
         const previewEl = document.getElementById(`${prefix}-bgbox-image-preview`);
         const imgEl = previewEl?.querySelector('img');
 
-        const imageSrc = bgBox.backgroundImage || bgBox.backgroundImageUrl;
-        if (imageSrc && previewEl && imgEl) {
-            imgEl.src = imageSrc;
-            previewEl.style.display = '';
+        const rawSrc = bgBox.backgroundImage || bgBox.backgroundImageUrl;
+        if (rawSrc && previewEl && imgEl) {
+            const resolved = await MediaStore.resolve(rawSrc);
+            if (resolved) {
+                imgEl.src = resolved;
+                previewEl.style.display = '';
+            } else {
+                previewEl.style.display = 'none';
+            }
         } else if (previewEl) {
             previewEl.style.display = 'none';
         }
-    },
-
-    /**
-     * Render counter widget settings
-     */
-    renderCounterSettings() {
-        this.populateWidgetSettings('counter', [
-            { id: 'counter-text-template', key: 'textTemplate', type: 'text' },
-            { id: 'counter-show-zap-count', key: 'showZapCount', type: 'checkbox', onChange: (val) => {
-                document.getElementById('counter-count-template-group').style.display = val ? '' : 'none';
-            }},
-            { id: 'counter-count-template', key: 'countTemplate', type: 'text' },
-            { id: 'counter-count-animation', key: 'countAnimation', type: 'checkbox' },
-            { id: 'counter-animation-duration', key: 'animationDuration', type: 'number' },
-            { id: 'counter-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'counter-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'counter-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'counter-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'counter-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'counter-background', key: 'style.background', type: 'text' }
-        ]);
-        this.populateBackgroundBoxSettings('counter', 'counter');
-    },
-
-    /**
-     * Render ticker widget settings
-     */
-    renderTickerSettings() {
-        this.populateWidgetSettings('ticker', [
-            { id: 'ticker-scroll-speed', key: 'scrollSpeed', type: 'number' },
-            { id: 'ticker-scroll-direction', key: 'scrollDirection', type: 'text' },
-            { id: 'ticker-entry-template', key: 'entryTemplate', type: 'text' },
-            { id: 'ticker-separator', key: 'separator', type: 'text' },
-            { id: 'ticker-max-entries', key: 'maxEntries', type: 'number' },
-            { id: 'ticker-min-sats', key: 'minSats', type: 'number' },
-            { id: 'ticker-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'ticker-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'ticker-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'ticker-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'ticker-sender-color', key: 'style.senderColor', type: 'color' },
-            { id: 'ticker-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'ticker-background', key: 'style.background', type: 'text' }
-        ]);
-        this.populateBackgroundBoxSettings('ticker', 'ticker');
-    },
-
-    /**
-     * Render top zap widget settings
-     */
-    renderTopZapSettings() {
-        this.populateWidgetSettings('topZap', [
-            { id: 'topzap-text-template', key: 'textTemplate', type: 'text' },
-            { id: 'topzap-min-sats', key: 'minSats', type: 'number' },
-            { id: 'topzap-show-picture', key: 'showProfilePicture', type: 'checkbox' },
-            { id: 'topzap-picture-size', key: 'pictureSize', type: 'number' },
-            { id: 'topzap-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'topzap-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'topzap-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'topzap-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'topzap-sender-color', key: 'style.senderColor', type: 'color' },
-            { id: 'topzap-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'topzap-background', key: 'style.background', type: 'text' }
-        ]);
-        this.populateBackgroundBoxSettings('topzap', 'topZap');
-    },
-
-    /**
-     * Render top zapper widget settings
-     */
-    renderTopZapperSettings() {
-        this.populateWidgetSettings('topZapper', [
-            { id: 'topzapper-text-template', key: 'textTemplate', type: 'text' },
-            { id: 'topzapper-min-sats', key: 'minSats', type: 'number' },
-            { id: 'topzapper-show-picture', key: 'showProfilePicture', type: 'checkbox' },
-            { id: 'topzapper-picture-size', key: 'pictureSize', type: 'number' },
-            { id: 'topzapper-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'topzapper-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'topzapper-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'topzapper-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'topzapper-sender-color', key: 'style.senderColor', type: 'color' },
-            { id: 'topzapper-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'topzapper-background', key: 'style.background', type: 'text' }
-        ]);
-        this.populateBackgroundBoxSettings('topzapper', 'topZapper');
-    },
-
-    /**
-     * Render leaderboard widget settings
-     */
-    renderLeaderboardSettings() {
-        this.populateWidgetSettings('leaderboard', [
-            { id: 'leaderboard-header-text', key: 'headerText', type: 'text' },
-            { id: 'leaderboard-positions', key: 'positions', type: 'number' },
-            { id: 'leaderboard-show-pictures', key: 'showProfilePictures', type: 'checkbox' },
-            { id: 'leaderboard-show-amounts', key: 'showAmounts', type: 'checkbox' },
-            { id: 'leaderboard-show-ranks', key: 'showRankNumbers', type: 'checkbox' },
-            { id: 'leaderboard-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'leaderboard-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'leaderboard-header-font-size', key: 'style.headerFontSize', type: 'number' },
-            { id: 'leaderboard-name-color', key: 'style.nameColor', type: 'color' },
-            { id: 'leaderboard-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'leaderboard-rank-color', key: 'style.rankColor', type: 'color' },
-            { id: 'leaderboard-header-color', key: 'style.headerColor', type: 'color' },
-            { id: 'leaderboard-picture-size', key: 'style.pictureSize', type: 'number' },
-            { id: 'leaderboard-row-spacing', key: 'style.rowSpacing', type: 'number' },
-            { id: 'leaderboard-row-background', key: 'style.rowBackground', type: 'text' },
-            { id: 'leaderboard-background', key: 'style.background', type: 'text' }
-        ]);
-        this.populateBackgroundBoxSettings('leaderboard', 'leaderboard');
-    },
-
-    /**
-     * Render all zappers widget settings
-     */
-    renderTargetSettings() {
-        this.populateWidgetSettings('target', [
-            { id: 'target-goal-amount', key: 'goalAmount', type: 'number' },
-            { id: 'target-starting-amount', key: 'startingAmount', type: 'number' },
-            { id: 'target-show-values', key: 'showValues', type: 'checkbox' },
-            { id: 'target-show-percentage', key: 'showPercentage', type: 'checkbox' },
-            { id: 'target-text-template', key: 'textTemplate', type: 'text' },
-            { id: 'target-bar-style', key: 'barStyle', type: 'text' },
-            { id: 'target-bar-height', key: 'barHeight', type: 'number' },
-            { id: 'target-fill-color', key: 'fillColor', type: 'color' },
-            { id: 'target-bg-color', key: 'backgroundColor', type: 'color' },
-            { id: 'target-border-color', key: 'borderColor', type: 'color' },
-            { id: 'target-after-reached', key: 'afterReached', type: 'text' },
-            { id: 'target-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'target-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'target-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'target-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'target-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'target-background', key: 'style.background', type: 'text' }
-        ]);
-        this.populateBackgroundBoxSettings('target', 'target');
-    },
-
-    /**
-     * Render auction widget settings
-     */
-    renderAuctionSettings() {
-        this.populateWidgetSettings('auction', [
-            { id: 'auction-default-duration', key: 'defaultDuration', type: 'number' },
-            { id: 'auction-mode', key: 'mode', type: 'text' },
-            { id: 'auction-header-text', key: 'headerText', type: 'text' },
-            { id: 'auction-leaderboard-positions', key: 'leaderboardPositions', type: 'number' },
-            { id: 'auction-show-amounts', key: 'showAmounts', type: 'checkbox' },
-            { id: 'auction-winner-template', key: 'winnerTemplate', type: 'text' },
-            { id: 'auction-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'auction-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'auction-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'auction-header-font-size', key: 'style.headerFontSize', type: 'number' },
-            { id: 'auction-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'auction-name-color', key: 'style.nameColor', type: 'color' },
-            { id: 'auction-amount-color', key: 'style.amountColor', type: 'color' },
-            { id: 'auction-timer-color', key: 'style.timerColor', type: 'color' },
-            { id: 'auction-header-color', key: 'style.headerColor', type: 'color' },
-            { id: 'auction-row-background', key: 'style.rowBackground', type: 'text' },
-            { id: 'auction-background', key: 'style.background', type: 'text' }
-        ]);
-        this.populateBackgroundBoxSettings('auction', 'auction');
-    },
-
-    renderAllZappersSettings() {
-        this.populateWidgetSettings('allZappers', [
-            { id: 'allzappers-show-pictures', key: 'showProfilePictures', type: 'checkbox' },
-            { id: 'allzappers-layout', key: 'layout', type: 'text' },
-            { id: 'allzappers-picture-size', key: 'pictureSize', type: 'number' },
-            { id: 'allzappers-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'allzappers-background', key: 'style.background', type: 'text' },
-            // Grid settings
-            { id: 'allzappers-grid-columns', key: 'grid.maxColumns', type: 'number' },
-            { id: 'allzappers-grid-rows', key: 'grid.maxRows', type: 'number' },
-            { id: 'allzappers-grid-fill', key: 'grid.fillDirection', type: 'text' },
-            { id: 'allzappers-grid-size-mode', key: 'grid.sizeMode', type: 'text' },
-            // Title settings
-            { id: 'allzappers-title-enabled', key: 'title.enabled', type: 'checkbox' },
-            { id: 'allzappers-title-text', key: 'title.text', type: 'text' },
-            { id: 'allzappers-title-font-size', key: 'title.fontSize', type: 'number' },
-            { id: 'allzappers-title-font-color', key: 'title.fontColor', type: 'color' },
-            { id: 'allzappers-title-font-family', key: 'title.fontFamily', type: 'text' },
-            { id: 'allzappers-title-alignment', key: 'title.alignment', type: 'text' },
-            { id: 'allzappers-title-bold', key: 'title.bold', type: 'checkbox' },
-            { id: 'allzappers-title-italic', key: 'title.italic', type: 'checkbox' },
-            { id: 'allzappers-title-shadow', key: 'title.textShadow', type: 'checkbox' },
-            { id: 'allzappers-title-margin', key: 'title.marginBottom', type: 'number' }
-        ]);
-        this.populateBackgroundBoxSettings('allzappers', 'allZappers');
-
-        // Update visibility of conditional sections
-        const layout = this.settings.widgets?.allZappers?.layout || 'flow';
-        document.getElementById('allzappers-grid-settings').style.display = layout === 'grid' ? 'block' : 'none';
-
-        const titleEnabled = this.settings.widgets?.allZappers?.title?.enabled || false;
-        document.getElementById('allzappers-title-settings').style.display = titleEnabled ? 'block' : 'none';
-
-        this.renderAllZappersTiers();
     },
 
     /**
@@ -4239,6 +2909,19 @@ const Settings = {
             params.set('event', events[0].nevent);
         }
 
+        // Currency params
+        const currency = this.settings.currency || {};
+        const displayCurrency = currency.displayCurrency || 'sats';
+        if (displayCurrency !== 'sats') {
+            params.set('currency', displayCurrency);
+        }
+        const quickSats = currency.quickAmountsSats || [1000, 10000, 21000, 50000, 100000];
+        params.set('quickSats', quickSats.join(','));
+        if (displayCurrency !== 'sats') {
+            const quickFiat = currency.quickAmountsFiat || [1, 5, 10, 25, 50];
+            params.set('quickFiat', quickFiat.join(','));
+        }
+
         const baseUrl = 'https://zapsonstream.com/donate';
         const fullUrl = `${baseUrl}?${params.toString()}`;
 
@@ -4252,173 +2935,59 @@ const Settings = {
         const qrImg = document.createElement('img');
         qrImg.src = qr.createDataURL(6, 8);
         qrImg.alt = 'Donation URL QR Code';
+        qrImg.style.cursor = 'pointer';
+        qrDiv.style.position = 'relative';
+        qrDiv.style.display = 'inline-block';
+
+        function showCopiedLabel(text) {
+            const label = document.createElement('div');
+            Object.assign(label.style, {
+                position: 'absolute', top: '50%', left: '50%',
+                transform: 'translate(-50%, -50%)',
+                background: 'rgba(0,0,0,0.8)', color: '#04cbe4',
+                padding: '6px 14px', borderRadius: '6px',
+                fontSize: '14px', fontWeight: '600',
+                pointerEvents: 'none', zIndex: '10',
+                transition: 'opacity 0.3s',
+            });
+            label.textContent = text;
+            qrDiv.appendChild(label);
+            qrImg.style.outline = '3px solid #04cbe4';
+            setTimeout(() => {
+                label.style.opacity = '0';
+                qrImg.style.outline = '';
+                setTimeout(() => label.remove(), 300);
+            }, 1500);
+        }
+
+        qrImg.addEventListener('click', () => {
+            const canvas = document.createElement('canvas');
+            const img = new Image();
+            img.onload = () => {
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                canvas.getContext('2d').drawImage(img, 0, 0);
+                canvas.toBlob(blob => {
+                    navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => {
+                        showCopiedLabel('Copied!');
+                    }).catch(() => {
+                        navigator.clipboard.writeText(fullUrl);
+                        showCopiedLabel('URL copied!');
+                    });
+                }, 'image/png');
+            };
+            img.src = qrImg.src;
+        });
         qrDiv.appendChild(qrImg);
 
         resultDiv.classList.remove('hidden');
     },
 
-    /**
-     * Reset donation panel state
-     */
     resetDonationPanel() {
-        // Clear any existing payment check
-        if (this.paymentCheckInterval) {
-            clearInterval(this.paymentCheckInterval);
-            this.paymentCheckInterval = null;
-        }
-
-        document.getElementById('invoice-section').classList.add('hidden');
-        document.getElementById('invoice-error').classList.add('hidden');
-        document.getElementById('invoice-loading').classList.add('hidden');
-        document.getElementById('payment-success').classList.add('hidden');
-        document.getElementById('donation-amount').value = '5000';
+        PaymentUI.resetPanel(PaymentUI.SIDEBAR_CONFIG);
     },
-
-    /**
-     * Generate a donation invoice from Lightning address
-     * The lightning address is fetched from the author's Nostr profile (lud16 field)
-     */
-    async generateDonationInvoice() {
-        const amount = parseInt(document.getElementById('donation-amount').value) || 5000;
-        const amountMsats = amount * 1000;
-
-        const invoiceSection = document.getElementById('invoice-section');
-        const invoiceError = document.getElementById('invoice-error');
-        const invoiceLoading = document.getElementById('invoice-loading');
-        const invoiceQr = document.getElementById('invoice-qr');
-        const invoiceText = document.getElementById('invoice-text');
-        const paymentSuccess = document.getElementById('payment-success');
-
-        // Clear any existing payment check
-        if (this.paymentCheckInterval) {
-            clearInterval(this.paymentCheckInterval);
-            this.paymentCheckInterval = null;
-        }
-
-        // Reset state
-        invoiceSection.classList.add('hidden');
-        invoiceError.classList.add('hidden');
-        paymentSuccess.classList.add('hidden');
-        invoiceLoading.classList.remove('hidden');
-
-        try {
-            // Fetch author's lightning address from Nostr profile
-            const lightningAddress = await this.getAuthorLightningAddress();
-            if (!lightningAddress) {
-                throw new Error('Could not fetch lightning address from author\'s Nostr profile. Make sure the author has a lud16 address set.');
-            }
-            // Parse Lightning address
-            const [username, domain] = lightningAddress.split('@');
-            const lnurlpUrl = `https://${domain}/.well-known/lnurlp/${username}`;
-
-            // Fetch LNURL-pay endpoint
-            const lnurlResponse = await fetch(lnurlpUrl);
-            if (!lnurlResponse.ok) {
-                throw new Error('Failed to fetch Lightning address info');
-            }
-            const lnurlData = await lnurlResponse.json();
-
-            // Check amount bounds
-            if (amountMsats < lnurlData.minSendable || amountMsats > lnurlData.maxSendable) {
-                const minSats = Math.ceil(lnurlData.minSendable / 1000);
-                const maxSats = Math.floor(lnurlData.maxSendable / 1000);
-                throw new Error(`Amount must be between ${minSats} and ${maxSats} sats`);
-            }
-
-            // Request invoice
-            const callbackUrl = new URL(lnurlData.callback);
-            callbackUrl.searchParams.set('amount', amountMsats.toString());
-
-            // Add comment if supported by the endpoint
-            const comment = 'Zap Alerts - App';
-            if (lnurlData.commentAllowed && lnurlData.commentAllowed >= comment.length) {
-                callbackUrl.searchParams.set('comment', comment);
-            }
-
-            const invoiceResponse = await fetch(callbackUrl.toString());
-            if (!invoiceResponse.ok) {
-                throw new Error('Failed to generate invoice');
-            }
-            const invoiceData = await invoiceResponse.json();
-
-            if (invoiceData.status === 'ERROR') {
-                throw new Error(invoiceData.reason || 'Failed to generate invoice');
-            }
-
-            const invoice = invoiceData.pr;
-            const verifyUrl = invoiceData.verify;
-
-            // Generate QR code (using createElement for security - avoids innerHTML)
-            const qr = qrcode(0, 'M');
-            qr.addData(invoice.toUpperCase());
-            qr.make();
-            invoiceQr.innerHTML = '';
-            const qrImg = document.createElement('img');
-            qrImg.src = qr.createDataURL(4, 8);
-            qrImg.alt = 'Invoice QR Code';
-            invoiceQr.appendChild(qrImg);
-
-            // Store invoice for copy button
-            invoiceText.value = invoice;
-
-            // Show invoice section
-            invoiceLoading.classList.add('hidden');
-            invoiceSection.classList.remove('hidden');
-
-            // Scroll to show the invoice
-            setTimeout(() => {
-                invoiceSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }, 50);
-
-            // Start polling for payment verification
-            if (verifyUrl) {
-                this.startPaymentVerification(verifyUrl);
-            }
-
-        } catch (error) {
-            console.error('Failed to generate invoice:', error);
-            invoiceLoading.classList.add('hidden');
-            invoiceError.textContent = error.message || 'Failed to generate invoice';
-            invoiceError.classList.remove('hidden');
-        }
-    },
-
-    /**
-     * Start polling for payment verification
-     */
-    startPaymentVerification(verifyUrl) {
-        const invoiceSection = document.getElementById('invoice-section');
-        const paymentSuccess = document.getElementById('payment-success');
-
-        let attempts = 0;
-        const maxAttempts = 60; // 5 minutes at 5 second intervals
-
-        this.paymentCheckInterval = setInterval(async () => {
-            attempts++;
-
-            try {
-                const response = await fetch(verifyUrl);
-                if (response.ok) {
-                    const data = await response.json();
-
-                    if (data.settled || data.paid) {
-                        clearInterval(this.paymentCheckInterval);
-                        this.paymentCheckInterval = null;
-
-                        invoiceSection.classList.add('hidden');
-                        paymentSuccess.classList.remove('hidden');
-                        return;
-                    }
-                }
-            } catch (error) {
-                console.error('Payment verification error:', error);
-            }
-
-            if (attempts >= maxAttempts) {
-                clearInterval(this.paymentCheckInterval);
-                this.paymentCheckInterval = null;
-            }
-        }, 5000); // Check every 5 seconds
+    generateDonationInvoice() {
+        return PaymentUI.handleDonate(PaymentUI.SIDEBAR_CONFIG, 'Zap Alerts - App', this.settings);
     },
 
     /**
@@ -4454,169 +3023,12 @@ const Settings = {
         document.dispatchEvent(new Event('mousemove'));
     },
 
-    /**
-     * Reset modal donation panel state
-     */
     resetModalDonationPanel() {
-        if (this.modalPaymentCheckInterval) {
-            clearInterval(this.modalPaymentCheckInterval);
-            this.modalPaymentCheckInterval = null;
-        }
-
-        document.getElementById('modal-invoice-section').classList.add('hidden');
-        document.getElementById('modal-invoice-error').classList.add('hidden');
-        document.getElementById('modal-invoice-loading').classList.add('hidden');
-        document.getElementById('modal-payment-success').classList.add('hidden');
-        document.getElementById('modal-donation-amount').value = '5000';
+        PaymentUI.resetPanel(PaymentUI.MODAL_CONFIG);
         document.getElementById('modal-donation-panel').classList.add('hidden');
     },
-
-    /**
-     * Generate donation invoice for modal
-     * The lightning address is fetched from the author's Nostr profile (lud16 field)
-     */
-    async generateModalDonationInvoice() {
-        const amount = parseInt(document.getElementById('modal-donation-amount').value) || 5000;
-        const amountMsats = amount * 1000;
-
-        const invoiceSection = document.getElementById('modal-invoice-section');
-        const invoiceError = document.getElementById('modal-invoice-error');
-        const invoiceLoading = document.getElementById('modal-invoice-loading');
-        const invoiceQr = document.getElementById('modal-invoice-qr');
-        const invoiceText = document.getElementById('modal-invoice-text');
-        const paymentSuccess = document.getElementById('modal-payment-success');
-
-        // Clear any existing payment check
-        if (this.modalPaymentCheckInterval) {
-            clearInterval(this.modalPaymentCheckInterval);
-            this.modalPaymentCheckInterval = null;
-        }
-
-        // Reset state
-        invoiceSection.classList.add('hidden');
-        invoiceError.classList.add('hidden');
-        paymentSuccess.classList.add('hidden');
-        invoiceLoading.classList.remove('hidden');
-
-        try {
-            // Fetch author's lightning address from Nostr profile
-            const lightningAddress = await this.getAuthorLightningAddress();
-            if (!lightningAddress) {
-                throw new Error('Could not fetch lightning address from author\'s Nostr profile. Make sure the author has a lud16 address set.');
-            }
-
-            // Parse Lightning address
-            const [username, domain] = lightningAddress.split('@');
-            const lnurlpUrl = `https://${domain}/.well-known/lnurlp/${username}`;
-
-            // Fetch LNURL-pay endpoint
-            const lnurlResponse = await fetch(lnurlpUrl);
-            if (!lnurlResponse.ok) {
-                throw new Error('Failed to fetch Lightning address info');
-            }
-            const lnurlData = await lnurlResponse.json();
-
-            // Check amount bounds
-            if (amountMsats < lnurlData.minSendable || amountMsats > lnurlData.maxSendable) {
-                const minSats = Math.ceil(lnurlData.minSendable / 1000);
-                const maxSats = Math.floor(lnurlData.maxSendable / 1000);
-                throw new Error(`Amount must be between ${minSats} and ${maxSats} sats`);
-            }
-
-            // Request invoice
-            const callbackUrl = new URL(lnurlData.callback);
-            callbackUrl.searchParams.set('amount', amountMsats.toString());
-
-            // Add comment if supported by the endpoint
-            const comment = 'I Love Zap Alerts';
-            if (lnurlData.commentAllowed && lnurlData.commentAllowed >= comment.length) {
-                callbackUrl.searchParams.set('comment', comment);
-            }
-
-            const invoiceResponse = await fetch(callbackUrl.toString());
-            if (!invoiceResponse.ok) {
-                throw new Error('Failed to generate invoice');
-            }
-            const invoiceData = await invoiceResponse.json();
-
-            if (invoiceData.status === 'ERROR') {
-                throw new Error(invoiceData.reason || 'Failed to generate invoice');
-            }
-
-            const invoice = invoiceData.pr;
-            const verifyUrl = invoiceData.verify;
-
-            // Generate QR code (using createElement for security - avoids innerHTML)
-            const qr = qrcode(0, 'M');
-            qr.addData(invoice.toUpperCase());
-            qr.make();
-            invoiceQr.innerHTML = '';
-            const qrImg = document.createElement('img');
-            qrImg.src = qr.createDataURL(4, 8);
-            qrImg.alt = 'Invoice QR Code';
-            invoiceQr.appendChild(qrImg);
-
-            // Store invoice for copy button
-            invoiceText.value = invoice;
-
-            // Show invoice section
-            invoiceLoading.classList.add('hidden');
-            invoiceSection.classList.remove('hidden');
-
-            // Scroll to show the invoice
-            setTimeout(() => {
-                invoiceSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }, 50);
-
-            // Start polling for payment verification
-            if (verifyUrl) {
-                this.startModalPaymentVerification(verifyUrl);
-            }
-
-        } catch (error) {
-            console.error('Failed to generate invoice:', error);
-            invoiceLoading.classList.add('hidden');
-            invoiceError.textContent = error.message || 'Failed to generate invoice';
-            invoiceError.classList.remove('hidden');
-        }
-    },
-
-    /**
-     * Start polling for modal payment verification
-     */
-    startModalPaymentVerification(verifyUrl) {
-        const invoiceSection = document.getElementById('modal-invoice-section');
-        const paymentSuccess = document.getElementById('modal-payment-success');
-
-        let attempts = 0;
-        const maxAttempts = 60;
-
-        this.modalPaymentCheckInterval = setInterval(async () => {
-            attempts++;
-
-            try {
-                const response = await fetch(verifyUrl);
-                if (response.ok) {
-                    const data = await response.json();
-
-                    if (data.settled || data.paid) {
-                        clearInterval(this.modalPaymentCheckInterval);
-                        this.modalPaymentCheckInterval = null;
-
-                        invoiceSection.classList.add('hidden');
-                        paymentSuccess.classList.remove('hidden');
-                        return;
-                    }
-                }
-            } catch (error) {
-                console.error('Payment verification error:', error);
-            }
-
-            if (attempts >= maxAttempts) {
-                clearInterval(this.modalPaymentCheckInterval);
-                this.modalPaymentCheckInterval = null;
-            }
-        }, 5000);
+    generateModalDonationInvoice() {
+        return PaymentUI.handleDonate(PaymentUI.MODAL_CONFIG, 'I Love Zap Alerts', this.settings);
     },
 
     /**
@@ -4641,161 +3053,16 @@ const Settings = {
         });
     },
 
-    /**
-     * Export settings
-     */
-    exportSettings() {
-        const json = Storage.export(this.settings);
+    exportSettings() { SettingsIO.exportSettings(this.settings); },
+    resetAllSettings() { SettingsIO.resetAllSettings(); },
+    async importSettings(file) { return SettingsIO.importSettings(file); },
 
-        if (App.isOBS) {
-            document.getElementById('export-modal-text').value = json;
-            document.getElementById('export-modal').classList.remove('hidden');
-            return;
-        }
-
-        const blob = new Blob([json], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-
-        const a = document.createElement('a');
-        a.href = url;
-        const date = new Date().toISOString().slice(0, 10);
-        a.download = `zap-alerts-settings-${date}.json`;
-        a.click();
-
-        URL.revokeObjectURL(url);
-    },
-
-    /**
-     * Reset all settings to defaults
-     */
-    resetAllSettings() {
-        this.showConfirm(
-            'Reset All Settings',
-            'This will delete all your tiers, monitored accounts, and customizations. This action cannot be undone.',
-            () => {
-                this.settings = Storage.reset();
-                App.updateAllSettings(this.settings);
-                this.renderAll();
-                console.log('All settings reset to defaults');
-            },
-            'Reset'
-        );
-    },
-
-    /**
-     * Validate and sanitize imported settings to prevent XSS
-     * @param {object} imported - Raw imported settings object
-     * @returns {object} Sanitized settings object
-     */
-    validateImportedSettings(imported) {
-        const MAX_LABEL_LENGTH = 100;
-        const MAX_TEMPLATE_LENGTH = 500;
-
-        // Validate monitoredPubkeys
-        if (imported.monitoredPubkeys && Array.isArray(imported.monitoredPubkeys)) {
-            imported.monitoredPubkeys = imported.monitoredPubkeys
-                .filter(pk => pk && typeof pk === 'object')
-                .map(pk => ({
-                    ...pk,
-                    label: String(pk.label || '').substring(0, MAX_LABEL_LENGTH),
-                    hex: Sanitize.isValidHex(pk.hex, 64) ? pk.hex : null,
-                    npub: typeof pk.npub === 'string' ? pk.npub.substring(0, 100) : ''
-                }))
-                .filter(pk => pk.hex);
-        }
-
-        // Validate monitoredEvents
-        if (imported.monitoredEvents && Array.isArray(imported.monitoredEvents)) {
-            imported.monitoredEvents = imported.monitoredEvents
-                .filter(ev => ev && typeof ev === 'object')
-                .map(ev => ({
-                    ...ev,
-                    label: String(ev.label || '').substring(0, MAX_LABEL_LENGTH),
-                    id: ev.type === 'naddr' ? undefined : (Sanitize.isValidHex(ev.id, 64) ? ev.id : null),
-                    aTag: ev.type === 'naddr' ? (typeof ev.aTag === 'string' ? ev.aTag : null) : undefined
-                }))
-                .filter(ev => ev.type === 'naddr' ? ev.aTag : ev.id);
-        }
-
-        // Validate alert tiers
-        if (imported.alertTiers && Array.isArray(imported.alertTiers)) {
-            imported.alertTiers = imported.alertTiers
-                .filter(tier => tier && typeof tier === 'object')
-                .map(tier => ({
-                    ...tier,
-                    name: String(tier.name || '').substring(0, MAX_LABEL_LENGTH),
-                    style: tier.style ? {
-                        ...tier.style,
-                        textTemplate: Sanitize.template(String(tier.style.textTemplate || '').substring(0, MAX_TEMPLATE_LENGTH)),
-                        messageTemplate: Sanitize.template(String(tier.style.messageTemplate || '').substring(0, MAX_TEMPLATE_LENGTH)),
-                        senderColor: Sanitize.color(tier.style.senderColor, '#00BFFF'),
-                        amountColor: Sanitize.color(tier.style.amountColor, '#FFD700'),
-                        messageColor: Sanitize.color(tier.style.messageColor, '#ffffff'),
-                        fontColor: Sanitize.color(tier.style.fontColor, '#ffffff')
-                    } : tier.style
-                }));
-        }
-
-        // Validate filter settings
-        if (imported.filter && typeof imported.filter === 'object') {
-            if (imported.filter.bannedWords && Array.isArray(imported.filter.bannedWords)) {
-                imported.filter.bannedWords = imported.filter.bannedWords
-                    .filter(w => typeof w === 'string')
-                    .map(w => w.substring(0, 50))
-                    .filter(w => w.length > 0);
-            }
-        }
-
-        // Validate relay URLs
-        if (imported.relays && Array.isArray(imported.relays)) {
-            imported.relays = imported.relays
-                .filter(r => r && typeof r === 'object' && typeof r.url === 'string')
-                .map(r => ({
-                    ...r,
-                    url: r.url.substring(0, 200)
-                }))
-                .filter(r => r.url.startsWith('wss://') || r.url.startsWith('ws://'));
-        }
-
-        return imported;
-    },
-
-    /**
-     * Import settings
-     */
-    async importSettings(file) {
-        if (!file) return;
-
-        try {
-            const text = await file.text();
-            let imported = Storage.import(text);
-
-            if (imported) {
-                // Security: Validate and sanitize imported settings
-                imported = this.validateImportedSettings(imported);
-                this.settings = imported;
-                this.save();
-                this.renderAll();
-                App.updateAllSettings(this.settings);
-                this.showToast('Settings imported successfully', 'success');
-            } else {
-                this.showToast('Invalid settings file', 'error');
-            }
-        } catch (error) {
-            console.error('Import failed:', error);
-            this.showToast('Failed to import settings', 'error');
-        }
-    },
-
-    /**
-     * Save settings
-     */
     /**
      * Send a test trigger to the takeover widget via localStorage
      */
     testTakeoverEffect(threshold) {
         try {
-            localStorage.setItem('zap-alerts-takeover-test', JSON.stringify(threshold));
+            localStorage.setItem(CONSTANTS.STORAGE_KEYS.TAKEOVER_TEST, JSON.stringify(threshold));
         } catch (e) {
             console.error('Failed to trigger takeover test:', e);
         }
@@ -4833,7 +3100,7 @@ const Settings = {
             html += `
                 <div class="tier-preview-row" style="display:flex;align-items:center;gap:12px;padding:8px;margin-bottom:4px;background:var(--bg-tertiary);border-radius:6px;${dimStyle}">
                     <input type="checkbox" class="takeover-threshold-toggle" data-index="${i}" ${isEnabled ? 'checked' : ''} title="${isEnabled ? 'Disable' : 'Enable'} threshold" style="cursor:pointer">
-                    <span style="color:${t.color || '#FFD700'};font-weight:bold;min-width:80px">${Utils.formatSats(t.minSats)} sats</span>
+                    <span style="color:${t.color || '#FFD700'};font-weight:bold;min-width:80px">${Utils.formatSats(t.minSats)}</span>
                     <span style="color:var(--text-secondary);font-size:13px;flex:1">${effectLabels[t.effect] || t.effect}${t.spotlight ? ' + Spotlight' : ''}</span>
                     <button class="btn btn-small takeover-threshold-test" data-index="${i}" style="padding:2px 8px;font-size:11px">Test</button>
                     <button class="btn btn-small takeover-threshold-edit" data-index="${i}" style="padding:2px 8px;font-size:11px">Edit</button>
@@ -5055,39 +3322,6 @@ const Settings = {
     },
 
     /**
-     * Render hype meter widget settings
-     */
-    renderHypeMeterSettings() {
-        this.populateWidgetSettings('hypemeter', [
-            { id: 'hypemeter-enabled', key: 'enabled', type: 'checkbox' },
-            { id: 'hypemeter-goal-sats', key: 'goalSats', type: 'number' },
-            { id: 'hypemeter-reset-on-fill', key: 'resetOnFill', type: 'checkbox' },
-            { id: 'hypemeter-title-text', key: 'titleText', type: 'text' },
-            { id: 'hypemeter-text-template', key: 'textTemplate', type: 'text' },
-            { id: 'hypemeter-bar-height', key: 'barHeight', type: 'number' },
-            { id: 'hypemeter-bar-radius', key: 'barRadius', type: 'number' },
-            { id: 'hypemeter-fill-color', key: 'fillColor', type: 'color' },
-            { id: 'hypemeter-track-color', key: 'trackColor', type: 'color' },
-            { id: 'hypemeter-fill-gradient', key: 'fillGradient', type: 'checkbox' },
-            { id: 'hypemeter-fill-gradient-end', key: 'fillGradientEnd', type: 'color' },
-            { id: 'hypemeter-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'hypemeter-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'hypemeter-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'hypemeter-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'hypemeter-title-font-family', key: 'style.titleFontFamily', type: 'text' },
-            { id: 'hypemeter-title-font-size', key: 'style.titleFontSize', type: 'number' },
-            { id: 'hypemeter-title-font-weight', key: 'style.titleFontWeight', type: 'text' },
-            { id: 'hypemeter-title-color', key: 'style.titleColor', type: 'color' }
-        ]);
-        this.populateBackgroundBoxSettings('hypemeter', 'hypemeter');
-
-        // Update gradient end visibility
-        const fillGradient = this.settings.widgets?.hypemeter?.fillGradient !== false;
-        const gradientGroup = document.getElementById('hypemeter-gradient-end-group');
-        if (gradientGroup) gradientGroup.style.display = fillGradient ? '' : 'none';
-    },
-
-    /**
      * Handle poll start button
      */
     handlePollStart() {
@@ -5218,39 +3452,6 @@ const Settings = {
         container.appendChild(row);
     },
 
-    /**
-     * Render poll widget settings
-     */
-    renderPollSettings() {
-        this.populateWidgetSettings('poll', [
-            { id: 'poll-default-duration', key: 'defaultDuration', type: 'number' },
-            { id: 'poll-instructions-text', key: 'instructionsText', type: 'text' },
-            { id: 'poll-show-voters', key: 'showVoters', type: 'checkbox' },
-            { id: 'poll-show-voter-names', key: 'showVoterNames', type: 'checkbox' },
-            { id: 'poll-show-voter-pictures', key: 'showVoterPictures', type: 'checkbox' },
-            { id: 'poll-max-voters', key: 'maxVotersPerOption', type: 'number' },
-            { id: 'poll-bar-height', key: 'barHeight', type: 'number' },
-            { id: 'poll-bar-style', key: 'barStyle', type: 'text' },
-            { id: 'poll-winner-template', key: 'winnerTemplate', type: 'text' },
-            { id: 'poll-font-family', key: 'style.fontFamily', type: 'text' },
-            { id: 'poll-font-size', key: 'style.fontSize', type: 'number' },
-            { id: 'poll-header-font-size', key: 'style.headerFontSize', type: 'number' },
-            { id: 'poll-font-weight', key: 'style.fontWeight', type: 'text' },
-            { id: 'poll-font-color', key: 'style.fontColor', type: 'color' },
-            { id: 'poll-option-name-color', key: 'style.optionNameColor', type: 'color' },
-            { id: 'poll-vote-color', key: 'style.voteColor', type: 'color' },
-            { id: 'poll-timer-color', key: 'style.timerColor', type: 'color' },
-            { id: 'poll-header-color', key: 'style.headerColor', type: 'color' },
-            { id: 'poll-background', key: 'style.background', type: 'text' }
-        ]);
-        this.populateBackgroundBoxSettings('poll', 'poll');
-
-        // Update voter settings visibility
-        const showVoters = this.settings.widgets?.poll?.showVoters || false;
-        const voterSettings = document.getElementById('poll-voter-settings');
-        if (voterSettings) voterSettings.style.display = showVoters ? '' : 'none';
-    },
-
     save() {
         Storage.save(this.settings);
         // Update other modules with new settings
@@ -5267,7 +3468,7 @@ const Settings = {
         document.getElementById('generic-confirm-message').textContent = message;
         document.getElementById('generic-confirm-ok').textContent = confirmLabel || 'Confirm';
         this._genericConfirmCallback = onConfirm;
-        document.getElementById('generic-confirm-modal').classList.remove('hidden');
+        ModalManager.show('generic-confirm-modal');
     },
 
     /**

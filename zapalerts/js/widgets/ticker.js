@@ -2,35 +2,24 @@
  * Ticker Widget - Scrolling horizontal ticker of recent zaps
  */
 
-const TickerWidget = {
-    container: null,
-    settings: null,
-    streamStartTime: null,
-    entries: [],
-    trackEl: null,
-    animationFrame: null,
-    scrollPos: 0,
-    trackWidth: 0,
-    contentWidth: 0,
-    isPaused: false,
+class TickerWidget extends WidgetBase {
+    constructor() {
+        super('ticker');
+        this.entries = [];
+        this.trackEl = null;
+        this.wrapperEl = null;
+        this.animationFrame = null;
+        this.scrollPos = 0;
+        this.contentWidth = 0;
+        this.isPaused = false;
+    }
 
-    /**
-     * Initialize the ticker widget
-     */
-    async init({ container, settings, streamStartTime }) {
-        this.container = container;
-        this.settings = settings.widgets?.ticker || {};
-        this.streamStartTime = streamStartTime;
-
-        this.buildUI();
-        await this.loadHistoricalData();
-        this.renderTrack();
+    // Custom init: adds startScroll() after standard lifecycle
+    async init(options) {
+        await super.init(options);
         this.startScroll();
-    },
+    }
 
-    /**
-     * Build the widget DOM
-     */
     buildUI() {
         const style = this.settings.style || {};
         const fontSize = style.fontSize || 24;
@@ -63,49 +52,40 @@ const TickerWidget = {
 
         this.wrapperEl.appendChild(this.trackEl);
         this.container.appendChild(this.wrapperEl);
-    },
+    }
 
-    /**
-     * Load historical zaps from IndexedDB
-     */
-    async loadHistoricalData() {
-        try {
-            const maxEntries = this.settings.maxEntries || 20;
-            const minSats = this.settings.minSats || 0;
-            const since = this.streamStartTime || 0;
+    // Override: ticker fetches fewer records than the default 10000
+    async getFilteredHistory() {
+        const maxEntries = this.settings.maxEntries || 20;
+        return super.getFilteredHistory(maxEntries * 2);
+    }
 
-            const recentZaps = await History.getRecentZaps(maxEntries * 2);
-            const filtered = recentZaps
-                .filter(z => {
-                    if (since > 0 && z.timestamp < since) return false;
-                    if (z.amountSats < minSats) return false;
-                    return true;
-                })
-                .slice(0, maxEntries);
+    processHistoricalData(zaps) {
+        const maxEntries = this.settings.maxEntries || 20;
+        const minSats = this.settings.minSats || 0;
 
-            this.entries = filtered.map(z => ({
+        this.entries = zaps
+            .filter(z => z.amountSats >= minSats)
+            .slice(0, maxEntries)
+            .map(z => ({
                 senderName: z.senderName || 'Anonymous',
-                amountSats: z.amountSats
+                amountSats: z.amountSats,
+                fiatAmount: z.fiatAmount ?? null,
             }));
-        } catch (error) {
-            console.error('Failed to load historical data:', error);
-        }
-    },
+    }
 
-    /**
-     * Handle incoming zap
-     */
     onZap(zapData) {
         const minSats = this.settings.minSats || 0;
         if (zapData.amountSats < minSats) return;
 
-        if (this.streamStartTime && zapData.timestamp < this.streamStartTime) return;
+        if (!this.isInStreamWindow(zapData)) return;
 
         const maxEntries = this.settings.maxEntries || 20;
 
         this.entries.unshift({
             senderName: zapData.senderName || 'Anonymous',
-            amountSats: zapData.amountSats
+            amountSats: zapData.amountSats,
+            fiatAmount: zapData.fiatAmount ?? null,
         });
 
         if (this.entries.length > maxEntries) {
@@ -113,11 +93,13 @@ const TickerWidget = {
         }
 
         this.renderTrack();
-    },
+    }
 
-    /**
-     * Render the ticker track content
-     */
+    // render() delegates to renderTrack() so base class init lifecycle works
+    render() {
+        this.renderTrack();
+    }
+
     renderTrack() {
         if (this.entries.length === 0) {
             this.trackEl.innerHTML = '';
@@ -125,14 +107,14 @@ const TickerWidget = {
         }
 
         const style = this.settings.style || {};
-        const template = this.settings.entryTemplate || '{sender} zapped {amount} sats';
+        const template = this.settings.entryTemplate || '{sender} zapped {amount}';
         const separator = this.settings.separator || ' \u26A1 ';
         const senderColor = style.senderColor || '#00BFFF';
         const amountColor = style.amountColor || '#FFD700';
 
         const items = this.entries.map(entry => {
             const sender = `<span style="color:${senderColor}">${Utils.escapeHtml(entry.senderName)}</span>`;
-            const amount = `<span style="color:${amountColor}">${Utils.formatSats(entry.amountSats)}</span>`;
+            const amount = `<span style="color:${amountColor}">${this.formatDisplayAmount(entry.amountSats, entry.fiatAmount)}</span>`;
             return template
                 .replace('{sender}', sender)
                 .replace('{amount}', amount);
@@ -161,11 +143,8 @@ const TickerWidget = {
         }
 
         this.contentWidth = segmentWidth;
-    },
+    }
 
-    /**
-     * Start the scrolling animation
-     */
     startScroll() {
         const speed = this.settings.scrollSpeed || 50; // pixels per second
         const direction = this.settings.scrollDirection || 'right-to-left';
@@ -205,11 +184,11 @@ const TickerWidget = {
 
         this.animationFrame = requestAnimationFrame(step);
     }
-};
+}
 
-// Register with widget base
-if (window.WidgetBase) {
-    WidgetBase.registerWidget(TickerWidget);
+// Register with widget runtime
+if (window.WidgetRuntime) {
+    WidgetRuntime.registerWidget(new TickerWidget());
 }
 
 window.TickerWidget = TickerWidget;

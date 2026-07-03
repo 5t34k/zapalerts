@@ -164,9 +164,9 @@ const Nostr = {
         this.seenEvents.add(event.id);
 
         // Limit seen events set size
-        if (this.seenEvents.size > 1000) {
+        if (this.seenEvents.size > CONSTANTS.MAX_SEEN_EVENTS) {
             const iterator = this.seenEvents.values();
-            for (let i = 0; i < 500; i++) {
+            for (let i = 0; i < CONSTANTS.SEEN_EVENTS_EVICTION_COUNT; i++) {
                 this.seenEvents.delete(iterator.next().value);
             }
         }
@@ -185,6 +185,11 @@ const Nostr = {
         if (zapData.amountSats < minSats) {
             console.log(`Zap below minimum threshold (${zapData.amountSats} < ${minSats})`);
             return;
+        }
+
+        // Tag global zaps so they can be distinguished from targeted zaps
+        if (this.settings?.testMode?.listenToAllZaps) {
+            zapData.isGlobal = true;
         }
 
         // Trigger callback

@@ -1,15 +1,15 @@
 /**
  * Stream session management
- * Tracks a start time for session-based widgets and stats.
+ * Tracks a start time and sessionId for session-based widgets and stats.
  * Always active - use reset() to clear stats and start fresh.
  */
 
 const Stream = {
-    STORAGE_KEY: 'zap-alerts-stream',
+    STORAGE_KEY: CONSTANTS.STORAGE_KEYS.STREAM,
 
     /**
      * Get current stream state from localStorage.
-     * Auto-initializes if no state exists.
+     * Auto-initializes if no state exists (including sessionId).
      */
     getState() {
         try {
@@ -17,6 +17,11 @@ const Stream = {
             if (stored) {
                 const state = JSON.parse(stored);
                 if (state.active && state.startTime) {
+                    // Ensure sessionId exists (migration for pre-existing state)
+                    if (!state.sessionId) {
+                        state.sessionId = this._generateSessionId();
+                        this.saveState(state);
+                    }
                     return state;
                 }
             }
@@ -24,7 +29,11 @@ const Stream = {
             console.error('Failed to read stream state:', error);
         }
         // Auto-initialize: always active
-        const state = { active: true, startTime: Math.floor(Date.now() / 1000) };
+        const state = {
+            active: true,
+            startTime: Math.floor(Date.now() / 1000),
+            sessionId: this._generateSessionId()
+        };
         this.saveState(state);
         return state;
     },
@@ -55,17 +64,24 @@ const Stream = {
     },
 
     /**
-     * Reset stats - clears session zaps and sets a new start time.
+     * Get the current session ID
+     */
+    get sessionId() {
+        return this.getState().sessionId;
+    },
+
+    /**
+     * Reset stats - ends current session and starts a new one.
      */
     reset() {
-        // Clear session zaps
-        try {
-            localStorage.removeItem('zap-alerts-session-zaps');
-        } catch (e) { console.warn('Failed to remove session zaps:', e); }
+        // Emit session-end BEFORE clearing
+        const oldState = this.getState();
+        this._emitSessionEnd(oldState);
 
         const state = {
             active: true,
-            startTime: Math.floor(Date.now() / 1000)
+            startTime: Math.floor(Date.now() / 1000),
+            sessionId: this._generateSessionId()
         };
         this.saveState(state);
         this.emitChange(state);
@@ -79,6 +95,35 @@ const Stream = {
         document.dispatchEvent(new CustomEvent('stream-change', {
             detail: state
         }));
+    },
+
+    /**
+     * Emit session-end event with session summary
+     */
+    _emitSessionEnd(state) {
+        const endTime = Math.floor(Date.now() / 1000);
+        document.dispatchEvent(new CustomEvent('session-end', {
+            detail: {
+                sessionId: state.sessionId,
+                startTime: state.startTime,
+                endTime,
+                duration: endTime - state.startTime
+            }
+        }));
+    },
+
+    /**
+     * Generate a unique session ID
+     */
+    _generateSessionId() {
+        if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+            return crypto.randomUUID();
+        }
+        // Fallback UUID v4
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+            const r = Math.random() * 16 | 0;
+            return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+        });
     }
 };
 

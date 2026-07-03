@@ -21,6 +21,7 @@ const TakeoverWidget = {
     async init({ container, settings }) {
         this.container = container;
         this.settings = settings.widgets?.takeover || {};
+        this.settings.currency = settings.currency;
 
         // Override the background box — takeover is full-viewport
         const bgBox = document.getElementById('widget-bgbox');
@@ -62,13 +63,18 @@ const TakeoverWidget = {
         const thresholds = this.settings.thresholds || [];
         if (thresholds.length === 0) return;
 
-        const sats = zapData.amountSats || 0;
+        // Use fiat display amount when in fiat mode
+        const isFiat = this.settings.currency?.displayCurrency &&
+            this.settings.currency.displayCurrency !== 'sats';
+        const displayAmount = (isFiat && zapData.fiatAmount != null)
+            ? Math.round(zapData.fiatAmount)
+            : (zapData.amountSats || 0);
 
         // Find highest matching enabled threshold
         let bestThreshold = null;
         for (const t of thresholds) {
             if (t.enabled === false) continue;
-            if (sats >= (t.minSats || 0)) {
+            if (displayAmount >= (t.minSats || 0)) {
                 if (!bestThreshold || t.minSats > bestThreshold.minSats) {
                     bestThreshold = t;
                 }
@@ -85,6 +91,7 @@ const TakeoverWidget = {
      */
     onSettingsChanged(settings) {
         this.settings = settings.widgets?.takeover || {};
+        this.settings.currency = settings.currency;
     },
 
     /**
@@ -92,13 +99,13 @@ const TakeoverWidget = {
      */
     checkHypeMeter() {
         try {
-            const raw = localStorage.getItem('zap-alerts-hype-meter');
+            const raw = localStorage.getItem(CONSTANTS.STORAGE_KEYS.HYPE_METER);
             if (!raw) return;
             const state = JSON.parse(raw);
             if (state.filled) {
                 // Clear the filled flag
                 state.filled = false;
-                localStorage.setItem('zap-alerts-hype-meter', JSON.stringify(state));
+                localStorage.setItem(CONSTANTS.STORAGE_KEYS.HYPE_METER, JSON.stringify(state));
 
                 // Trigger the hype effect on its own overlay (plays simultaneously with thresholds)
                 const hypeEffect = this.settings.hypeEffect || { effect: 'confetti', color: '#FFD700', duration: 5 };
@@ -114,7 +121,7 @@ const TakeoverWidget = {
                     spotlight: false
                 });
             }
-        } catch (e) {}
+        } catch (e) { console.warn('Failed to check hype meter:', e); }
     },
 
     /**
@@ -122,10 +129,10 @@ const TakeoverWidget = {
      */
     checkTestTrigger() {
         try {
-            const raw = localStorage.getItem('zap-alerts-takeover-test');
+            const raw = localStorage.getItem(CONSTANTS.STORAGE_KEYS.TAKEOVER_TEST);
             if (!raw) return;
             // Clear immediately
-            localStorage.removeItem('zap-alerts-takeover-test');
+            localStorage.removeItem(CONSTANTS.STORAGE_KEYS.TAKEOVER_TEST);
             const threshold = JSON.parse(raw);
             // Use mock zap data for spotlight
             const mockZap = {
@@ -134,7 +141,7 @@ const TakeoverWidget = {
                 senderProfile: { picture: 'assets/profile.png' }
             };
             this.executeTakeover(threshold, mockZap);
-        } catch (e) {}
+        } catch (e) { console.warn('Failed to process takeover test:', e); }
     },
 
     /**
@@ -148,7 +155,11 @@ const TakeoverWidget = {
      * Execute a takeover effect — creates a fresh overlay that self-destructs after duration.
      * Multiple effects layer on top of each other simultaneously.
      */
-    executeTakeover(threshold, zapData) {
+    async executeTakeover(threshold, zapData) {
+        // Resolve media keys to usable URLs
+        if (threshold.imageData) threshold.imageData = await MediaStore.resolve(threshold.imageData);
+        if (threshold.soundData) threshold.soundData = await MediaStore.resolve(threshold.soundData);
+
         // Create a new overlay for this effect
         const effectOverlay = document.createElement('div');
         effectOverlay.className = 'takeover-overlay active';
@@ -206,7 +217,11 @@ const TakeoverWidget = {
      * Uses a self-contained approach: builds all effect elements into hypeOverlay directly,
      * without relying on the shared effect methods (which reference this.overlay).
      */
-    executeHypeEffect(threshold) {
+    async executeHypeEffect(threshold) {
+        // Resolve media keys to usable URLs
+        if (threshold.imageData) threshold.imageData = await MediaStore.resolve(threshold.imageData);
+        if (threshold.soundData) threshold.soundData = await MediaStore.resolve(threshold.soundData);
+
         this.hypeOverlay.innerHTML = '';
         this.hypeOverlay.classList.add('active');
         this._hypeActive = true;
@@ -1008,17 +1023,27 @@ const TakeoverWidget = {
                 pic.alt = '';
                 pic.referrerPolicy = 'no-referrer';
                 pic.onerror = () => pic.style.display = 'none';
+                if (threshold.color) {
+                    const rgb = this._hexToRgb(threshold.color);
+                    pic.style.borderColor = threshold.color;
+                    pic.style.boxShadow = `0 0 30px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.5)`;
+                }
                 spot.appendChild(pic);
             }
 
             const name = document.createElement('div');
             name.className = 'takeover-spotlight-name';
             name.textContent = zapData.senderName || 'Anonymous';
+            if (threshold.color) {
+                const rgb = this._hexToRgb(threshold.color);
+                name.style.color = threshold.color;
+                name.style.textShadow = `0 0 10px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.5), 0 0 20px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.3)`;
+            }
             spot.appendChild(name);
 
             const amount = document.createElement('div');
             amount.className = 'takeover-spotlight-amount';
-            amount.textContent = `${Utils.formatSats(zapData.amountSats)} sats`;
+            amount.textContent = Utils.formatAmount(zapData.amountSats, zapData.fiatAmount, zapData.fiatCurrency || ((window._widgetCurrencySettings || {}).displayCurrency || 'sats'));
             spot.appendChild(amount);
 
             content.appendChild(spot);
@@ -1033,7 +1058,7 @@ const TakeoverWidget = {
             if (zapData) {
                 text = text
                     .replace('{sender}', zapData.senderName || 'Anonymous')
-                    .replace('{amount}', Utils.formatSats(zapData.amountSats || 0));
+                    .replace('{amount}', Utils.formatAmount(zapData.amountSats || 0, zapData.fiatAmount, zapData.fiatCurrency || ((window._widgetCurrencySettings || {}).displayCurrency || 'sats')));
             }
             textEl.textContent = text;
             if (threshold.color) {
@@ -1064,9 +1089,9 @@ const TakeoverWidget = {
     }
 };
 
-// Register with widget base
-if (window.WidgetBase) {
-    WidgetBase.registerWidget(TakeoverWidget);
+// Register with widget runtime
+if (window.WidgetRuntime) {
+    WidgetRuntime.registerWidget(TakeoverWidget);
 }
 
 window.TakeoverWidget = TakeoverWidget;

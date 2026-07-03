@@ -1,7 +1,7 @@
 /* Main styles for Nostr Zap Alerts */
 
 :root {
-    --chroma-key: #00FF00;
+    --chroma-key: transparent;
     --primary-color: #fd732b;
     --primary-hover: #fc5904;
     --bg-dark: #1d1d1f;

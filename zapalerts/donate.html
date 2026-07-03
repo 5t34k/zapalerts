@@ -92,15 +92,9 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="donate-amount">Amount <span class="label-hint">(sats)</span></label>
+                            <label for="donate-amount">Amount <span id="amount-unit-hint" class="label-hint">(sats)</span></label>
                             <input type="number" id="donate-amount" value="2100" min="1" max="100000000">
-                            <div class="quick-amounts">
-                                <button class="quick-amount-btn" data-amount="1000">1k</button>
-                                <button class="quick-amount-btn" data-amount="10000">10k</button>
-                                <button class="quick-amount-btn" data-amount="21000">21k</button>
-                                <button class="quick-amount-btn" data-amount="50000">50k</button>
-                                <button class="quick-amount-btn" data-amount="100000">100k</button>
-                            </div>
+                            <div id="quick-amounts" class="quick-amounts"></div>
                         </div>
 
                         <div class="form-group">

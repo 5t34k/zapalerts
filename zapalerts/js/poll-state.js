@@ -4,7 +4,7 @@
  */
 
 const Poll = {
-    STORAGE_KEY: 'zap-alerts-poll',
+    STORAGE_KEY: CONSTANTS.STORAGE_KEYS.POLL,
 
     /**
      * Get current poll state from localStorage
@@ -120,7 +120,7 @@ const Poll = {
         option.votes += zapData.amountSats || 0;
 
         // Track voter info (capped to avoid localStorage bloat)
-        const max = maxVoters || 50;
+        const max = maxVoters || CONSTANTS.MAX_VOTERS_PER_POLL_OPTION;
         if (option.voters.length < max) {
             option.voters.push({
                 pubkey: zapData.senderPubkey || null,

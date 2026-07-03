@@ -2,30 +2,14 @@
  * Top Zapper Widget - Shows the user who has sent the most cumulative sats this stream
  */
 
-const TopZapperWidget = {
-    container: null,
-    settings: null,
-    streamStartTime: null,
-    zapperTotals: new Map(), // pubkey → { name, picture, totalSats }
-    topZapper: null, // { pubkey, name, picture, totalSats }
-    contentEl: null,
+class TopZapperWidget extends WidgetBase {
+    constructor() {
+        super('topZapper');
+        this.initZapperTotals();
+        this.topZapper = null;
+        this.contentEl = null;
+    }
 
-    /**
-     * Initialize the widget
-     */
-    async init({ container, settings, streamStartTime }) {
-        this.container = container;
-        this.settings = settings.widgets?.topZapper || {};
-        this.streamStartTime = streamStartTime;
-
-        this.buildUI();
-        await this.loadHistoricalData();
-        this.render();
-    },
-
-    /**
-     * Build the widget DOM
-     */
     buildUI() {
         const style = this.settings.style || {};
 
@@ -41,42 +25,15 @@ const TopZapperWidget = {
         this.contentEl.style.gap = '16px';
         this.contentEl.style.transition = 'opacity 0.3s ease';
         this.container.appendChild(this.contentEl);
-    },
+    }
 
-    /**
-     * Load historical data and compute top zapper
-     */
-    async loadHistoricalData() {
-        try {
-            const since = this.streamStartTime || 0;
-            const recentZaps = await History.getRecentZaps(10000);
-            const filtered = since > 0
-                ? recentZaps.filter(z => z.timestamp >= since)
-                : recentZaps;
-
-            this.zapperTotals.clear();
-            for (const zap of filtered) {
-                if (!zap.senderPubkey) continue;
-                const existing = this.zapperTotals.get(zap.senderPubkey);
-                if (existing) {
-                    existing.totalSats += zap.amountSats || 0;
-                    // Update name/picture if we have better data
-                    if (zap.senderName) existing.name = zap.senderName;
-                    if (zap.senderPicture) existing.picture = zap.senderPicture;
-                } else {
-                    this.zapperTotals.set(zap.senderPubkey, {
-                        name: zap.senderName || 'Anonymous',
-                        picture: zap.senderPicture || null,
-                        totalSats: zap.amountSats || 0
-                    });
-                }
-            }
-
-            this.updateTopZapper();
-        } catch (error) {
-            console.error('Failed to load historical data:', error);
+    processHistoricalData(zaps) {
+        this.zapperTotals.clear();
+        for (const zap of zaps) {
+            this.updateZapperTotal(zap);
         }
-    },
+        this.updateTopZapper();
+    }
 
     /**
      * Update who the top zapper is
@@ -95,27 +52,13 @@ const TopZapperWidget = {
         }
 
         this.topZapper = top ? { pubkey: topPubkey, ...top } : null;
-    },
+    }
 
-    /**
-     * Handle incoming zap
-     */
     onZap(zapData) {
-        if (this.streamStartTime && zapData.timestamp < this.streamStartTime) return;
+        if (!this.isInStreamWindow(zapData)) return;
         if (!zapData.senderPubkey) return;
 
-        const existing = this.zapperTotals.get(zapData.senderPubkey);
-        if (existing) {
-            existing.totalSats += zapData.amountSats || 0;
-            if (zapData.senderName) existing.name = zapData.senderName;
-            if (zapData.senderProfile?.picture) existing.picture = zapData.senderProfile.picture;
-        } else {
-            this.zapperTotals.set(zapData.senderPubkey, {
-                name: zapData.senderName || 'Anonymous',
-                picture: zapData.senderProfile?.picture || null,
-                totalSats: zapData.amountSats || 0
-            });
-        }
+        this.updateZapperTotal(zapData);
 
         const prevTop = this.topZapper?.pubkey;
         this.updateTopZapper();
@@ -130,11 +73,8 @@ const TopZapperWidget = {
         } else {
             this.render();
         }
-    },
+    }
 
-    /**
-     * Render the display
-     */
     render() {
         if (!this.topZapper) {
             this.contentEl.innerHTML = '';
@@ -156,9 +96,9 @@ const TopZapperWidget = {
         }
 
         // Text
-        const template = this.settings.textTemplate || 'Top Zapper: {sender} - {amount} sats';
+        const template = this.settings.textTemplate || 'Top Zapper: {sender} - {amount}';
         const sender = `<span style="color:${senderColor}">${Utils.escapeHtml(this.topZapper.name)}</span>`;
-        const amount = `<span style="color:${amountColor}">${Utils.formatSats(this.topZapper.totalSats)}</span>`;
+        const amount = `<span style="color:${amountColor}">${this.formatDisplayAmount(this.topZapper.totalSats, this.topZapper.totalFiat)}</span>`;
         const text = template.replace('{sender}', sender).replace('{amount}', amount);
 
         html += `<div style="font-family:${style.fontFamily || 'Arial, sans-serif'};font-size:${style.fontSize || 32}px;font-weight:${style.fontWeight || 'bold'};color:${style.fontColor || '#FFFFFF'};${style.textShadow ? 'text-shadow:' + style.textShadow : ''}">${text}</div>`;
@@ -168,11 +108,11 @@ const TopZapperWidget = {
             ALLOWED_ATTR: ['style', 'src', 'alt', 'onerror', 'referrerpolicy']
         });
     }
-};
+}
 
-// Register with widget base
-if (window.WidgetBase) {
-    WidgetBase.registerWidget(TopZapperWidget);
+// Register with widget runtime
+if (window.WidgetRuntime) {
+    WidgetRuntime.registerWidget(new TopZapperWidget());
 }
 
 window.TopZapperWidget = TopZapperWidget;

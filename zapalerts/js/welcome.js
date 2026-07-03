@@ -6,7 +6,7 @@
  */
 
 const Welcome = {
-    STORAGE_KEY: 'zap-alerts-seen-version',
+    STORAGE_KEY: CONSTANTS.STORAGE_KEYS.WELCOME,
     modal: null,
 
     /**
@@ -56,6 +56,28 @@ const Welcome = {
                 {
                     heading: 'Bug Fixes UX improvements',
                     content: 'Many bugs fixed. Lots of UX changes.'
+                }
+            ]
+        },
+        '1.2.0': {
+            isUpdate: true,
+            title: "What's New in v1.2.0",
+            sections: [
+                {
+                    heading: 'Local Currency Support',
+                    content: 'Display zap amounts in USD, EUR, GBP, and more across all alerts, widgets, and donation pages. Exchange rates update automatically.'
+                },
+                {
+                    heading: 'Cross-Tab Sync Overhaul',
+                    content: 'Unified pub/sub system replaces scattered localStorage polling. Settings, queue commands, and zap events now sync reliably across all browser sources.'
+                },
+                {
+                    heading: 'Architecture Refactor',
+                    content: 'Major internal rewrite — centralized constants, unified zap data flow, widget base class, settings decomposition, and session lifecycle management. Everything is faster and more stable.'
+                },
+                {
+                    heading: 'Alert Display Moved',
+                    content: 'The main alert display now runs from its own dedicated page (alerts.html) instead of sharing the app page. Update your alert browser source URL from Widget Links if you set up manually.'
                 }
             ]
         }
@@ -108,8 +130,8 @@ const Welcome = {
         const seenVersion = localStorage.getItem(this.STORAGE_KEY);
 
         if (seenVersion === null) {
-            // First visit — show welcome intro
-            this.show('1.0.0', true);
+            // First visit — mark as seen without showing (no settings cog on app page)
+            this.markAsSeen(currentVersion);
         } else if (seenVersion !== currentVersion) {
             // Returning user with outdated version — silently update
             this.markAsSeen(currentVersion);

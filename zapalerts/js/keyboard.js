@@ -25,11 +25,11 @@ const Keyboard = {
      */
     handleKeyDown(e) {
         // Disabled when settings panel is open
-        if (Settings.isOpen) {
+        if (SettingsPanel.isOpen) {
             // Escape closes settings
             if (e.key === 'Escape') {
                 e.preventDefault();
-                Settings.close();
+                SettingsPanel.close();
             }
             return;
         }

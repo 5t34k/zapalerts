@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBS Import Files - Zap Alerts</title>
+    <meta name="description" content="Download a pre-built OBS scene collection for Zap Alerts. All browser sources and widgets preconfigured — import and go live in minutes.">
+    <link rel="canonical" href="https://zapsonstream.com/obsimport">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zapsonstream.com/obsimport">
+    <meta property="og:title" content="OBS Import Files - Zap Alerts">
+    <meta property="og:description" content="Download a pre-built OBS scene collection for Zap Alerts. All browser sources and widgets preconfigured.">
+    <meta property="og:image" content="assets/ZAicon.png">
+    <meta property="og:site_name" content="Zap Alerts">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="OBS Import Files - Zap Alerts">
+    <meta name="twitter:description" content="Download a pre-built OBS scene collection for Zap Alerts. All browser sources and widgets preconfigured.">
+    <link rel="icon" type="image/png" href="assets/ZAicon.png">
+    <link rel="stylesheet" href="css/landing.css">
+    <style>
+        /* obsimport-specific styles not shared with other pages */
+        .import-cards {
+            max-width: 700px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .import-card {
+            padding: 32px 28px;
+        }
+
+        .import-card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .import-card > p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .btn-download {
+            display: inline-block;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #04cbe4 0%, #0094c6 100%);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 12px rgba(4, 203, 228, 0.25);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(4, 203, 228, 0.35);
+        }
+
+        .btn-download:active {
+            transform: translateY(0);
+        }
+
+        .btn-download--orange {
+            background: linear-gradient(135deg, #ff9a44 0%, #fd732b 35%, #e55a14 100%);
+            box-shadow: 0 2px 12px rgba(253, 115, 43, 0.25);
+        }
+
+        .btn-download--orange:hover {
+            box-shadow: 0 4px 20px rgba(253, 115, 43, 0.35);
+        }
+
+        .input-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-solid);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-group input[type="text"]::placeholder {
+            color: var(--text-dim);
+        }
+
+        .input-group input[type="text"]:focus {
+            outline: none;
+            border-color: rgba(4, 203, 228, 0.45);
+            box-shadow: 0 0 0 3px rgba(4, 203, 228, 0.08);
+        }
+
+        .input-error {
+            color: var(--orange);
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .import-card {
+                padding: 20px 16px;
+            }
+
+            .btn-download {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────── -->
+
+<header class="site-header scrolled">
+    <div class="container">
+        <a href="/" class="header-brand">
+            <img src="assets/ZAicon.png" alt="Zap Alerts" class="header-icon">
+            <span class="header-title" data-text="Zap Alerts">Zap Alerts</span>
+        </a>
+        <nav class="header-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+        </nav>
+        <a href="/setup" class="btn-header-cta">Get Started</a>
+        <button class="nav-toggle" aria-label="Toggle navigation">
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <nav class="mobile-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+            <a href="/setup">Get Started</a>
+        </nav>
+    </div>
+</header>
+
+<!-- ── Hero ────────────────────────────────────────────────────────── -->
+
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-hero-title reveal">OBS Import Files</h1>
+        <p class="page-hero-subtitle reveal">Quick setup files to get Zap Alerts running in OBS. The scene collection comes preconfigured with all browser sources and widgets ready to go.</p>
+    </div>
+</section>
+
+<!-- ── Import Cards ───────────────────────────────────────────────── -->
+
+<section class="section">
+    <div class="container">
+        <div class="import-cards">
+
+            <!-- Card 1: OBS Scene Collection -->
+            <div class="import-card glass-card reveal">
+                <h2>Scene Collection</h2>
+                <p>A pre-built OBS scene collection with all the Zap Alerts browser sources already configured.
+                   Import it in OBS via <strong>Scene Collection &gt; Import</strong>.</p>
+                <button id="download-scene-btn" class="btn-download btn-download--orange">Download Scene Collection</button>
+            </div>
+
+            <!-- Card 2: Profile / Event File Generator -->
+            <div class="import-card glass-card reveal">
+                <h2>Profile & Event File</h2>
+                <p>Create a .txt file containing your npub, nevent, or naddr.
+                   Import it in the OBS mode settings menu.</p>
+                <div class="input-group">
+                    <label for="import-input" class="input-label">Paste your npub, nevent, or naddr</label>
+                    <input type="text" id="import-input"
+                           placeholder="npub1... / nevent1... / naddr1..."
+                           spellcheck="false" autocomplete="off">
+                    <p id="input-error" class="input-error hidden">
+                        Please paste a valid npub, nevent, or naddr.
+                    </p>
+                </div>
+                <button id="download-txt-btn" class="btn-download">Download .txt File</button>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── Next Steps ─────────────────────────────────────────────────── -->
+
+<section class="bottom-cta reveal">
+    <div class="glow-orb glow-orb--cta-orange"></div>
+    <div class="glow-orb glow-orb--cta-cyan"></div>
+    <h2>Need Help Importing?</h2>
+    <p class="subtitle">Check the setup guide for step-by-step instructions.</p>
+    <div class="bottom-cta-actions">
+        <a href="/guide" class="btn-primary">Help & Tutorials</a>
+    </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────────────── -->
+
+<footer class="site-footer">
+    <nav class="footer-nav">
+        <span class="footer-nav-group">
+            <a href="/">Home</a>
+            <a href="/showcase">Showcase</a>
+        </span>
+        <span class="footer-nav-group">
+            <a href="/setup">Setup</a>
+            <a href="/guide">Guide</a>
+        </span>
+    </nav>
+    <p>Built by <a href="https://nostrgate.com/#nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
+    <p><a href="mailto:contact@zapsonstream.com">contact@zapsonstream.com</a></p>
+</footer>
+
+<!-- ── JS ──────────────────────────────────────────────────────────── -->
+
+<script>
+    // Mobile nav toggle
+    const navToggle = document.querySelector('.nav-toggle');
+    const mobileNav = document.querySelector('.mobile-nav');
+    if (navToggle && mobileNav) {
+        navToggle.addEventListener('click', () => {
+            navToggle.classList.toggle('open');
+            mobileNav.classList.toggle('open');
+        });
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Download scene collection
+    document.getElementById('download-scene-btn').addEventListener('click', function() {
+        fetch('assets/config-files/zap-alerts-obs-scene-collection.json')
+            .then(function(res) { return res.blob(); })
+            .then(function(blob) {
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'zap-alerts-obs-scene-collection.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+    });
+
+    // Download txt file
+    const input = document.getElementById('import-input');
+    const errorMsg = document.getElementById('input-error');
+    const downloadBtn = document.getElementById('download-txt-btn');
+    const validPrefixes = ['npub1', 'nevent1', 'naddr1'];
+
+    input.addEventListener('input', function() {
+        errorMsg.classList.add('hidden');
+    });
+
+    downloadBtn.addEventListener('click', function() {
+        const value = input.value.trim();
+        const prefix = validPrefixes.find(function(p) {
+            return value.startsWith(p);
+        });
+
+        if (!value || !prefix) {
+            errorMsg.classList.remove('hidden');
+            return;
+        }
+
+        errorMsg.classList.add('hidden');
+
+        const filename = prefix.replace('1', '') + '.txt';
+        const blob = new Blob([value], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    });
+</script>
+
+</body>
+</html>

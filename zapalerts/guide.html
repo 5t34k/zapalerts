@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zap Alerts Help - Tutorials, Guides & FAQ</title>
+    <meta name="description" content="Learn how to set up and use Zap Alerts. Step-by-step guides for OBS setup, alert tiers, widgets, donation links, and Nostr Lightning basics.">
+    <link rel="canonical" href="https://zapsonstream.com/guide">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zapsonstream.com/guide">
+    <meta property="og:title" content="Zap Alerts Help - Tutorials, Guides & FAQ">
+    <meta property="og:description" content="Step-by-step guides for OBS setup, alert tiers, widgets, donation links, and Nostr Lightning basics.">
+    <meta property="og:image" content="assets/ZAicon.png">
+    <meta property="og:site_name" content="Zap Alerts">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Zap Alerts Help - Tutorials, Guides & FAQ">
+    <meta name="twitter:description" content="Step-by-step guides for OBS setup, alert tiers, widgets, donation links, and Nostr Lightning basics.">
+    <link rel="icon" type="image/png" href="assets/ZAicon.png">
+    <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────── -->
+
+<header class="site-header scrolled">
+    <div class="container">
+        <a href="/" class="header-brand">
+            <img src="assets/ZAicon.png" alt="Zap Alerts" class="header-icon">
+            <span class="header-title" data-text="Zap Alerts">Zap Alerts</span>
+        </a>
+        <nav class="header-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide" class="active">Guide</a>
+        </nav>
+        <a href="/setup" class="btn-header-cta">Get Started</a>
+        <button class="nav-toggle" aria-label="Toggle navigation">
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <nav class="mobile-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide" class="active">Guide</a>
+            <a href="/setup">Get Started</a>
+        </nav>
+    </div>
+</header>
+
+<!-- ── Hero ────────────────────────────────────────────────────────── -->
+
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-hero-title reveal">Help & Tutorials</h1>
+        <p class="page-hero-subtitle reveal">Everything you need to get the most out of Zap Alerts — from first-time setup to advanced customization.</p>
+    </div>
+</section>
+
+<!-- ── Video Section ──────────────────────────────────────────────── -->
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-heading reveal"><span class="gradient-text">Video Walkthrough</span></h2>
+        <div class="section-subheading reveal">Watch a full setup walkthrough to see how it all comes together.</div>
+
+        <div class="video-embed reveal">
+            <video controls preload="metadata" style="width: 100%; border-radius: var(--radius, 12px); box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
+                <source src="https://blossom.primal.net/78efd56e2a996e1da20ebd819cc595ad9554ec51a5bf58d0c2eb5f804887baee.mp4" type="video/mp4">
+            </video>
+        </div>
+    </div>
+</section>
+
+<!-- ── Step-by-Step Guides ────────────────────────────────────────── -->
+
+<section class="section section--glow-top">
+    <div class="container">
+        <h2 class="section-heading reveal"><span class="gradient-text">Step-by-Step Guides</span></h2>
+        <div class="section-subheading reveal">Click any section to expand it.</div>
+
+        <div class="accordion-list">
+
+            <!-- Guide 1: Adding Browser Sources to OBS -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Adding Browser Sources to OBS</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p><strong>Tip:</strong> The fastest way to get started is to <a href="/setup">import a pre-built OBS scene collection</a> from the Getting Started page. It comes with all the browser sources already configured and positioned — alerts, widgets, everything. All you need to do is add your npub or event in the settings source and you're ready to go. The video walkthrough above shows this quick setup method step by step.</p>
+
+                    <p>If you'd prefer to set things up manually, follow the steps below.</p>
+
+                    <h4>1. Add the Settings Source</h4>
+                    <ol>
+                        <li>In OBS, click the <strong>+</strong> button in the Sources panel and select <strong>Browser</strong>.</li>
+                        <li>Name it something like "Zap Alerts Settings" and click OK.</li>
+                        <li>Set the URL to <code>https://zapsonstream.com/app</code></li>
+                        <li>Set Width to <strong>600</strong> and Height to <strong>600</strong>.</li>
+                        <li>Click OK. This source is your control panel.</li>
+                        <li>Reduce the size of the settings source and drag it off the canvas. You won't want it showing on stream.</li>
+                    </ol>
+
+                    <h4>2. Configure Your Settings</h4>
+                    <ol>
+                        <li>Right-click the settings source in OBS and select <strong>Interact</strong>.</li>
+                        <li>Under <strong>Accounts</strong> add your <strong>npub</strong> or <strong>event</strong> to start monitoring your zaps.</li>
+                        <li>Set up your alert tiers, widgets, and any other preferences.</li>
+                    </ol>
+                    <p>If you already configured settings in your browser, you can export them from the browser (Global Settings &gt; Export Settings) and then import the file in the OBS Interact window (Global Settings &gt; Import Settings). Note any large images, gifs or audio files previously uploaded will not transfer across with your settings.</p>
+
+                    <h4>3. Add Alert and Widget Sources</h4>
+                    <ol>
+                        <li>In the settings source Interact window, go to <strong>Widget Links</strong> in the sidebar.</li>
+                        <li>Copy the URL for each alert or widget you want to display.</li>
+                        <li>In OBS, add a new <strong>Browser</strong> source for each one and paste its URL.</li>
+                        <li>Be sure to check <strong>Control Audio via OBS</strong> if you want that widget or alert to be able to play sound.</li>
+                    </ol>
+                </div>
+            </details>
+
+            <!-- Guide 2: Monitoring Multiple Accounts and Events -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Monitoring Multiple Accounts and Events</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>Zap Alerts can monitor more than one npub at a time, or watch for zaps on specific Nostr events like a live stream or a post.</p>
+
+                    <h4>Monitor Accounts</h4>
+                    <p>This is the default mode — alerts fire for any zap sent to the npubs in your list.</p>
+                    <ol>
+                        <li>Go to <strong>Accounts</strong> in the settings sidebar.</li>
+                        <li>Make sure <strong>Monitor Accounts</strong> is selected at the top.</li>
+                        <li>Paste an npub into the input field and click <strong>Add Account</strong>. Repeat for each account you want to monitor.</li>
+                    </ol>
+                    <p><strong>Note:</strong> Pasting may not work in OBS. If so, save your npub in a <strong>.txt</strong> file and use the <strong>Import from file</strong> button instead.</p>
+
+                    <h4>Monitor Events</h4>
+                    <p>Use this mode to only show zaps on a specific Nostr event — perfect for tracking zaps on a live stream, a specific note or a selection of notes.</p>
+                    <ol>
+                        <li>Go to <strong>Accounts</strong> and switch to <strong>Monitor Events</strong> at the top.</li>
+                        <li>Paste a <code>nevent1...</code>, <code>note1...</code>, or <code>naddr1...</code> identifier and add it.</li>
+                        <li>Or click <strong>Add Latest Stream</strong> to automatically find and monitor the most recent live stream from your first listed npub.</li>
+                    </ol>
+                    <p><strong>Note:</strong> Pasting may not work in OBS. If so, save your event ID in a <strong>.txt</strong> file and use the <strong>Import from file</strong> button instead.</p>
+                    <p><strong>Note:</strong> Switching between account and event monitoring will change what your donation link points to, so you'll need to regenerate it if you share one.</p>
+                </div>
+            </details>
+
+            <!-- Guide 3: Creating and Customizing Alert Tiers -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Creating and Customizing Alert Tiers</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>Alert tiers let you show different visual styles based on the zap amount.</p>
+                    <ol>
+                        <li>Interact with the settings source and go to <strong>Alert Tiers</strong> in the sidebar.</li>
+                        <li>Default tiers are already set up. Click <strong>Edit</strong> on any tier to customize it.</li>
+                        <li>For each tier, you can configure:
+                            <ul>
+                                <li><strong>Name</strong> — a label for the tier (e.g. "Small Zap", "Mega Zap")</li>
+                                <li><strong>Sats or fiat range</strong> — the minimum and maximum zap amount for this tier</li>
+                                <li><strong>Colors</strong> — accent colors for the alert display</li>
+                                <li><strong>Animation</strong> — entry and exit animation styles</li>
+                                <li><strong>Sound</strong> — custom sound played with each alert</li>
+                                <li><strong>Image</strong> — custom image or gif displayed with the alert</li>
+                                <li><strong>Enable TTS</strong> — text-to-speech voice for reading zap messages aloud</li>
+                            </ul>
+                        </li>
+                        <li>Click <strong>Add Tier</strong> at the bottom to create new tiers.</li>
+                        <li>Use the <strong>Test</strong> button on any tier to preview how it looks and sounds.</li>
+                    </ol>
+                </div>
+            </details>
+
+            <!-- Guide 4: Setting Up Text-to-Speech -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Setting Up Text-to-Speech (TTS)</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>TTS reads zap alerts aloud on your stream — the sender name, the amount, and their message.</p>
+
+                    <h4>1. Choose an Engine</h4>
+                    <p>Go to <strong>Text-to-Speech</strong> in the settings sidebar. You'll see two engine options:</p>
+                    <ul>
+                        <li><strong>Piper (recommended)</strong> — high-quality neural voices that run locally in the browser. These work reliably in OBS and sound natural.</li>
+                        <li><strong>Browser</strong> — uses your operating system's built-in voices. These do <em>not</em> work in OBS browser sources since the audio bypasses OBS entirely. These will only work in your web browser and will be different based on your system.</li>
+                    </ul>
+                    <p>If you're using OBS, use Piper.</p>
+
+                    <h4>2. Download and Select a Voice</h4>
+                    <p>Scroll down to the voice list and download a voice. Once downloaded, it will appear in the dropdown for selection. Low quality voices may load faster on slower hardware. You only need to download each voice once. Voices are hosted externally — if a download fails, there may be a rate limit so try again later. Use the <strong>Test Voice</strong> button to preview before going live.</p>
+
+                    <h4>3. Adjust Settings</h4>
+                    <ul>
+                        <li><strong>Volume</strong> — TTS playback loudness.</li>
+                        <li><strong>Max Duration</strong> — auto-cutoff time in seconds so long messages don't run forever.</li>
+                        <li><strong>Max Characters</strong> — truncate the message portion after this many characters. Set to 0 for unlimited.</li>
+                        <li><strong>Text Template</strong> — controls what's spoken. Default is <code>{sender} zapped {amount}. {message}</code>. Rearrange or remove variables to suit your style.</li>
+                    </ul>
+
+                    <h4>4. Enable Per Tier</h4>
+                    <p>TTS is toggled on or off for each alert tier individually. Edit a tier and check <strong>Enable TTS</strong> to turn it on. You can also override the text template per tier if you want different phrasing for big zaps vs small ones.</p>
+                </div>
+            </details>
+
+            <!-- Guide 5: Content Filtering and Moderation -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Content Filtering and Moderation</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>Zap Alerts includes a built-in content filter that lets you block or censor messages and profiles before they appear on stream.</p>
+
+                    <h4>Enable the Word Filter</h4>
+                    <ol>
+                        <li>Go to <strong>Content Filter</strong> in the settings sidebar.</li>
+                        <li>Toggle the word filter on.</li>
+                        <li>Add words to the banned list — type them into the input field separated by commas and click <strong>Add</strong>. Matching is case-insensitive and catches partial words.</li>
+                    </ol>
+
+                    <h4>Choose a Filter Action</h4>
+                    <p>When a banned word is found in a message or sender name, one of three things happens depending on your chosen action:</p>
+                    <ul>
+                        <li><strong>Replace with asterisks</strong> (default) — the banned word is replaced with asterisks and the alert still displays. TTS will read the censored version.</li>
+                        <li><strong>Hide message</strong> — the message text is removed entirely but the alert still shows the sender and amount.</li>
+                        <li><strong>Block alert entirely</strong> — the alert is dropped completely and never appears on stream.</li>
+                    </ul>
+
+                    <h4>Mute TTS on Profanity</h4>
+                    <p>When enabled (on by default), text-to-speech is skipped entirely for any alert that contains a banned word — even if the word was already censored. Turn this off if you'd rather TTS read the filtered version of the message.</p>
+
+                    <h4>Blocking Profiles</h4>
+                    <p>You can block specific senders by their Nostr public key.</p>
+                    <ol>
+                        <li>Scroll down to <strong>Banned Profiles</strong> in the Content Filter settings.</li>
+                        <li>Paste one or more npubs separated by commas and click <strong>Add</strong>.</li>
+                        <li>Choose what happens when a banned profile sends a zap:</li>
+                    </ol>
+                    <ul>
+                        <li><strong>Hide alert entirely</strong> (default) — the zap is silently ignored.</li>
+                        <li><strong>Show alert with hidden identity</strong> — the alert displays but the sender name is replaced (default: "Blocked") and the message is hidden.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <!-- Guide 6: Using Widgets -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Using Widgets</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>Zap Alerts includes 11 widgets that each run as a standalone browser source.</p>
+                    <ol>
+                        <li>Open the settings panel and go to <strong>Widget Links</strong> in the sidebar.</li>
+                        <li>You'll see all available widgets listed. Click <strong>Copy URL</strong> to copy a widget's browser source URL. Copying may not work in OBS on some systems — if so, copy the URL from your browser at <a href="/app">zapsonstream.com/app</a> instead.</li>
+                        <li>In OBS, add a new <strong>Browser</strong> source and paste the widget URL.</li>
+                        <li>Set appropriate width and height for the widget.</li>
+                    </ol>
+                    <p>Each widget has its own settings section accessible in the settings source where you can customize fonts, colors, layout, and behavior.</p>
+                    <p>Widgets available: Counter, Top Zap, Top Zapper, Leaderboard, All Zappers, Ticker, Target/Goal, Poll, Auction, Hype Meter, and Screen Takeover. See the <a href="/showcase">widget showcase</a> for details on each.</p>
+                </div>
+            </details>
+
+            <!-- Guide 7: Displaying Amounts in Local Currency -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Displaying Amounts in Local Currency</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>By default, zap amounts are shown in sats. You can switch to a local fiat currency so your audience sees dollar, euro, or other familiar amounts instead.</p>
+                    <ol>
+                        <li>Open the settings panel and go to <strong>Currency</strong> in the sidebar.</li>
+                        <li>Select your preferred currency from the dropdown (USD, EUR, GBP, CAD, AUD, JPY, and more).</li>
+                        <li>Exchange rates are fetched automatically and refresh every 15 minutes.</li>
+                    </ol>
+                    <p>Once set, all amounts across alerts, widgets, and your donation page will display in your chosen currency. The actual payments are still in Bitcoin — this only changes how amounts appear on screen.</p>
+                    <p><strong>Important:</strong> When you switch currency, your tier thresholds don't automatically convert. A tier set at 1,000 sats will read as $1,000 after switching to USD. You'll need to go into <strong>each alert and widget</strong> and update the ranges to sensible fiat values.</p>
+                </div>
+            </details>
+
+            <!-- Guide 8: Managing the Alert Queue -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Managing the Alert Queue</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>When multiple zaps come in at once, they line up in a queue and play one at a time. You can control how the queue behaves.</p>
+                    <p>Pause the queue while you are streaming and go through zaps one by one in a question or donation segment.</p>
+
+                    <h4>Queue Settings</h4>
+                    <p>Go to <strong>Controls</strong> in the settings sidebar to find these options:</p>
+                    <ul>
+                        <li><strong>Minimum Zap Amount</strong> — zaps below this threshold won't be queued (they'll still trigger if nothing else is playing).</li>
+                        <li><strong>Delay Between Alerts</strong> — time in milliseconds to wait between finishing one alert and starting the next.</li>
+                        <li><strong>Max Queue Size</strong> — the maximum number of zaps that can be queued. When full, the oldest zap is dropped.</li>
+                        <li><strong>Queue Order</strong> — choose between <em>Oldest first</em> (FIFO) or <em>Highest value first</em> to prioritize big zaps.</li>
+                    </ul>
+
+                    <h4>Live Controls</h4>
+                    <p>While streaming, use the queue controls to manage the flow:</p>
+                    <ul>
+                        <li><strong>Pause</strong> — stop processing alerts. New zaps still enter the queue.</li>
+                        <li><strong>Next Zap</strong> — manually play the next alert while paused.</li>
+                        <li><strong>Resume</strong> — continue normal playback.</li>
+                        <li><strong>Clear Queue</strong> — discard all pending zaps.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <!-- Guide 9: Setting Up Donation Links -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Setting Up Donation Links</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>Donation links let anyone send you zaps from their browser — no Nostr account needed.</p>
+                    <ol>
+                        <li>Open the settings panel and go to <strong>Donation Link</strong> in the sidebar.</li>
+                        <li>Your donation URL is generated automatically based on your chosen monitoring target and currency choice.</li>
+                        <li>Click <strong>Copy URL</strong> to copy the link.</li>
+                        <li>Share it anywhere — in your stream description, social media, or directly with viewers.</li>
+                    </ol>
+                    <p>When someone opens the link, they see a clean donation page with your profile info, an amount field, and a Lightning QR code. They just need any app that lets them pay lightning invoices — no Nostr account required.</p>
+                    <p><strong>Note:</strong> The QR code shown on the donation link page is a link to the donation page URL — it is not a Lightning invoice and cannot be scanned directly by a wallet. Viewers scan the QR to open the donation page, where they can then generate and pay a Lightning invoice.</p>
+                </div>
+            </details>
+
+            <!-- Guide 10: Importing/Exporting Settings -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Importing and Exporting Settings</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>You can export your entire Zap Alerts configuration as a JSON file and import it elsewhere — useful for moving settings between your browser and OBS, or backing up your configuration.</p>
+                    <ol>
+                        <li>Open the settings panel and go to <strong>Global Settings</strong>.</li>
+                        <li>Click <strong>Export Settings</strong> to download a JSON file with all your settings.</li>
+                        <li>To import, click <strong>Import Settings</strong> and select your saved JSON file.</li>
+                    </ol>
+                    <p>This is especially useful when setting up OBS Browser Sources — configure everything in your browser first, export, then import into the OBS browser source via the Interact window.</p>
+                </div>
+            </details>
+
+            <!-- Guide 11: Understanding Nostr and Lightning -->
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Understanding Nostr and Lightning Basics</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <h4>What is Nostr?</h4>
+                    <p>Nostr (Notes and Other Stuff Transmitted by Relays) is a decentralized protocol for social communication. Instead of one company controlling everything, messages are sent through independent relays. Your identity is a cryptographic key pair — you own it, and no one can take it away.</p>
+
+                    <h4>What is an npub?</h4>
+                    <p>Your <strong>npub</strong> is your Nostr public identifier. It starts with <code>npub1...</code> and is what you add to Zap Alerts so it can listen for zaps sent to your profile.</p>
+
+                    <h4>What are Lightning Zaps?</h4>
+                    <p>Zaps are Bitcoin payments sent through the Lightning Network and broadcast on Nostr. They settle in seconds with minimal fees. When someone zaps you, Zap Alerts detects it and fires your configured alert.</p>
+
+                    <h4>What wallet do I need?</h4>
+                    <p>You need a Lightning-enabled wallet that supports Nostr zaps. Your Nostr profile needs a <strong>Lightning address</strong> (like an email for payments) linked to it. Most Nostr clients help you set this up.</p>
+                </div>
+            </details>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── FAQ ─────────────────────────────────────────────────────────── -->
+
+<section class="section section--glow-top">
+    <div class="container">
+        <h2 class="section-heading reveal"><span class="gradient-text">Frequently Asked Questions</span></h2>
+
+        <div class="accordion-list">
+
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Do I need to create an account?</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>Not with Zap Alerts — there's no signup, no login, no password. Just paste your Nostr public key (npub) and go. All settings are stored locally in your browser.</p>
+                    <p>You <em>do</em> need a Nostr identity with a Lightning address attached, but that's not an account in the traditional sense. Nobody runs Nostr — you generate a cryptographic key pair that belongs to you and no platform can take away. A Nostr client just helps you create that key and link a Lightning address to it so you can receive zaps. See the <a href="/setup">Get Started</a> page for recommended clients and wallets.</p>
+                </div>
+            </details>
+
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Do my viewers need Nostr to send zaps?</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>No! Share your donation link and anyone with a Lightning wallet can zap you directly from their browser. They don't need a Nostr account or any special software — just a wallet like Wallet of Satoshi, Zeus, or Cash App.</p>
+                </div>
+            </details>
+
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>What if I don't want Bitcoin and my viewers don't have it?</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>You don't have to think in Bitcoin at all. Zap Alerts has a <strong>local currency mode</strong> that displays everything — alerts, widgets, and donation pages — in your chosen fiat currency like USD, EUR, or GBP.</p>
+                    <p>On the receiving side, apps and exchanges can automatically convert incoming Bitcoin into your local currency so your balance stays in dollars or whatever you prefer. On the sending side, your viewers can use apps that let them pay from a fiat balance — the conversion to Bitcoin happens behind the scenes.</p>
+                    <p>Bitcoin Lightning is just the payment rail running in the background. It's what makes the payments global, instant, cheap, and permissionless — no payment processor, no platform cut, no country restrictions. But everyone involved can hold and see their balance in their local currency if that's what they're comfortable with. It's their choice.</p>
+                </div>
+            </details>
+
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Can I filter or block messages?</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>Yes. Zap Alerts has a built-in word filter that can censor, hide, or block messages containing specific words. You can also block individual Nostr profiles entirely. See the <a href="#" onclick="document.querySelectorAll('.accordion-item')[4].open=true;document.querySelectorAll('.accordion-item')[4].scrollIntoView({behavior:'smooth',block:'start'});return false;">Content Filtering and Moderation</a> guide above for setup details.</p>
+                </div>
+            </details>
+
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Why can't I copy, paste, or export inside OBS?</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>OBS browser sources use a stripped-down browser engine with limited clipboard access. Depending on your operating system, you may not be able to paste text, copy URLs, or trigger file downloads from inside the Interact window.</p>
+                    <p>This is an OBS limitation, not a Zap Alerts issue. Here's how we work around it:</p>
+                    <ul>
+                        <li><strong>Importing npub/settings:</strong> Instead of pasting, Zap Alerts lets you upload text files. Go to Accounts &gt; Import from file to load your npub, or Global Settings &gt; Import Settings to load a settings JSON file.</li>
+                        <li><strong>Exporting settings:</strong> If the export download doesn't work inside OBS, configure everything in your regular browser first, export from there, then import the file into the OBS source.</li>
+                        <li><strong>Custom images and sounds:</strong> Where a field asks for a URL to an image or sound, you can upload a .txt file containing the URL instead.</li>
+                        <li><strong>Widget URLs:</strong> Open <a href="/app">the app</a> in your regular browser, go to Widget Links in the settings sidebar, and copy the URLs from there to paste into OBS browser source properties. Or skip this entirely by using the <a href="/setup">pre-built OBS scene collection import</a> which has all the sources already set up.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Why aren't my alerts showing up?</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>Common causes:</p>
+                    <ul>
+                        <li><strong>Wrong npub:</strong> Double-check that the npub you pasted matches your Nostr profile.</li>
+                        <li><strong>Relays:</strong> Make sure you have working relays configured. The default relays should work for most people.</li>
+                        <li><strong>Lightning address:</strong> Your Nostr profile needs a Lightning address set up to receive zaps. Check your Nostr client's settings.</li>
+                        <li><strong>Missing settings source:</strong> Alerts and widgets don't work on their own — the main settings source (<code>zapsonstream.com/app</code>) must be in your scene and running. It connects to relays and sends zap data to the other sources.</li>
+                        <li><strong>Missing alert/widget sources:</strong> The settings source alone doesn't display anything on stream. You need separate browser sources for the alert display and each widget. Check Widget Links in the settings sidebar for the correct URLs.</li>
+                        <li><strong>Widget disabled:</strong> Make sure the alert or widget source is visible (eye icon) in OBS and not accidentally hidden.</li>
+                        <li><strong>Source ordering:</strong> If your alert source is behind another source in OBS, it will be hidden. Make sure alert and widget sources are above overlays, cameras, and other scene elements in the sources list.</li>
+                        <li><strong>Source size or position:</strong> The browser source might be off-screen or too small to see. Check that it's positioned within your canvas and sized correctly.</li>
+                        <li><strong>OBS cache:</strong> If you changed settings but the OBS browser source isn't updating, right-click the source in OBS, click Properties, and click "Refresh cache of current page".</li>
+                        <li><strong>Settings not imported:</strong> Each OBS browser source has its own storage. If you configured in your browser but didn't export and import settings into the OBS source, it won't have your npub or tiers.</li>
+                    </ul>
+                    <p>Use the <strong>Test</strong> button in alert tier settings to verify your alerts are working before going live.</p>
+                </div>
+            </details>
+
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Why can't I hear alert sounds or TTS in OBS?</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>If your alerts play visually but you get no sound, check these three things:</p>
+                    <ul>
+                        <li><strong>Use a Piper voice for TTS:</strong> Make sure your TTS voice is set to one of the Piper voices. Other voice options may not work in OBS browser sources.</li>
+                        <li><strong>OBS audio monitoring:</strong> In OBS, go to the <strong>Audio Mixer</strong>, click the three dots (or gear icon) on your browser source's audio, and open <strong>Advanced Audio Properties</strong>. Set <strong>Audio Monitoring</strong> to "Monitor and Output" so you can hear the sound and it goes to stream.</li>
+                        <li><strong>Browser source audio permission:</strong> In OBS, right-click your browser source, open <strong>Properties</strong>, and make sure <strong>"Control audio via OBS"</strong> is checked. This allows the browser source to route audio through OBS.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>Why aren't my widget changes showing up?</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>Most settings sync automatically, but some changes require a manual refresh of the browser source in OBS. Right-click the widget or alert source, select <strong>Properties</strong>, and click <strong>"Refresh cache of current page"</strong>. This forces the source to reload with your latest settings.</p>
+                </div>
+            </details>
+
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>How do I reset my settings?</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>Open the settings panel, go to <strong>Global Settings</strong>, and click <strong>Reset Settings</strong>. This clears all your configuration and restores defaults. Make sure to export your settings first if you want to keep a backup.</p>
+
+                </div>
+            </details>
+
+            <details class="accordion-item glass-card reveal">
+                <summary class="accordion-summary">
+                    <h3>How does Zap Alerts make money?</h3>
+                    <span class="accordion-arrow"></span>
+                </summary>
+                <div class="accordion-body">
+                    <p>It doesn't. Please consider <a href="javascript:void(0)" class="donation-link">donating</a>.</p>
+                </div>
+            </details>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── Bottom CTA ─────────────────────────────────────────────────── -->
+
+<section class="bottom-cta reveal">
+    <div class="glow-orb glow-orb--cta-orange"></div>
+    <div class="glow-orb glow-orb--cta-cyan"></div>
+    <img src="assets/ZAicon.png" alt="Zap Alerts" class="bottom-cta-icon">
+    <h2>Ready to Go?</h2>
+    <p class="subtitle">Get set up in minutes and bring Lightning zaps to your stream.</p>
+    <a href="/setup" class="btn-primary">Get Started</a>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────────────── -->
+
+<footer class="site-footer">
+    <nav class="footer-nav">
+        <span class="footer-nav-group">
+            <a href="/">Home</a>
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+        </span>
+        <span class="footer-nav-group">
+            <a href="/setup">Setup</a>
+            <a href="/guide">Guide</a>
+        </span>
+    </nav>
+    <p>Built by <a href="https://nostrgate.com/#nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
+    <p><a href="mailto:contact@zapsonstream.com">contact@zapsonstream.com</a></p>
+</footer>
+
+<!-- ── Donation Toggle ─────────────────────────────────────────────── -->
+
+<a class="donation-toggle" title="Support Development" href="javascript:void(0)">&#9889;</a>
+
+<!-- ── Donation Modal ─────────────────────────────────────────────── -->
+
+<div id="donation-modal" class="modal hidden">
+    <div class="modal-content donation-modal-content">
+        <div class="modal-header">
+            <h3>Support Development</h3>
+            <button class="modal-close" id="donation-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p class="donation-intro">Thank you for supporting Zap Alerts</p>
+
+            <div id="modal-donation-panel" class="modal-donation-panel">
+                <div class="donation-amount-section">
+                    <label>
+                        Amount (sats):
+                        <input type="number" id="modal-donation-amount" value="5000" min="1" max="1000000">
+                    </label>
+                    <div class="quick-amounts">
+                        <button class="btn btn-small modal-quick-amount" data-amount="1000">1k</button>
+                        <button class="btn btn-small modal-quick-amount" data-amount="5000">5k</button>
+                        <button class="btn btn-small modal-quick-amount" data-amount="10000">10k</button>
+                        <button class="btn btn-small modal-quick-amount" data-amount="21000">21k</button>
+                        <button class="btn btn-small modal-quick-amount" data-amount="100000">100k</button>
+                        <button class="btn btn-small modal-quick-amount" data-amount="210000">210k</button>
+                    </div>
+                    <button class="btn btn-primary" id="modal-generate-invoice-btn">Generate Invoice</button>
+                </div>
+
+                <div id="modal-invoice-section" class="invoice-section hidden">
+                    <div id="modal-invoice-qr" class="invoice-qr"></div>
+                    <button class="btn" id="modal-copy-invoice-btn">Copy Invoice</button>
+                    <p class="invoice-hint">Scan QR code or copy invoice to pay</p>
+                    <button class="mark-paid-btn" id="modal-mark-paid-btn">I've Paid</button>
+                </div>
+                <input type="hidden" id="modal-invoice-text">
+
+                <div id="modal-payment-success" class="payment-success hidden">
+                    <div class="success-icon">&#10003;</div>
+                    <h4>Thank You!</h4>
+                    <p>Your support means a lot and helps keep this project going!</p>
+                </div>
+
+                <div id="modal-invoice-error" class="invoice-error hidden"></div>
+                <div id="modal-invoice-loading" class="invoice-loading hidden">Generating invoice...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── JS ──────────────────────────────────────────────────────────── -->
+
+<script src="https://unpkg.com/nostr-tools@2.10.4/lib/nostr.bundle.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="js/config.js"></script>
+<script src="js/guide-donate.js"></script>
+
+<script>
+    // Mobile nav toggle
+    const navToggle = document.querySelector('.nav-toggle');
+    const mobileNav = document.querySelector('.mobile-nav');
+    if (navToggle && mobileNav) {
+        navToggle.addEventListener('click', () => {
+            navToggle.classList.toggle('open');
+            mobileNav.classList.toggle('open');
+        });
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

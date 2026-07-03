@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accept Donations from Anyone - Zap Alerts</title>
+    <meta name="description" content="Accept Lightning donations from any viewer on any streaming platform. Bitcoin wallets, fiat-balance apps, or Nostr clients - one link, every audience. Zero fees, instant settlement, no chargebacks.">
+    <link rel="canonical" href="https://zapsonstream.com/open-donations">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zapsonstream.com/open-donations">
+    <meta property="og:title" content="Accept Donations from Anyone - Zap Alerts">
+    <meta property="og:description" content="Accept Lightning donations from any viewer on any streaming platform. Bitcoin, fiat-balance apps, or Nostr - one link, every audience.">
+    <meta property="og:image" content="assets/ZAicon.png">
+    <meta property="og:site_name" content="Zap Alerts">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Accept Donations from Anyone - Zap Alerts">
+    <meta name="twitter:description" content="Accept Lightning donations from any viewer on any streaming platform. Bitcoin, fiat-balance apps, or Nostr - one link, every audience.">
+    <link rel="icon" type="image/png" href="assets/ZAicon.png">
+    <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────── -->
+
+<header class="site-header scrolled">
+    <div class="container">
+        <a href="/" class="header-brand">
+            <img src="assets/ZAicon.png" alt="Zap Alerts" class="header-icon">
+            <span class="header-title" data-text="Zap Alerts">Zap Alerts</span>
+        </a>
+        <nav class="header-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations" class="active">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+        </nav>
+        <a href="/setup" class="btn-header-cta">Get Started</a>
+        <button class="nav-toggle" aria-label="Toggle navigation">
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <nav class="mobile-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations" class="active">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+            <a href="/setup">Get Started</a>
+        </nav>
+    </div>
+</header>
+
+<!-- ── Hero ────────────────────────────────────────────────────────── -->
+
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-hero-title reveal">Accept Donations from Anyone</h1>
+        <p class="page-hero-subtitle reveal">One donation link. Every viewer. Whether they're zapping sats from a Nostr client, paying a Lightning invoice directly from a Bitcoin wallet, or sending from a fiat-balance app - it all arrives the same way, instantly.</p>
+    </div>
+</section>
+
+<!-- ── The Donate Page ────────────────────────────────────────────── -->
+
+<section class="section section--glow-top">
+    <div class="container">
+        <h2 class="section-heading reveal"><span class="gradient-text">The Donate Page</span></h2>
+        <div class="section-subheading reveal">A single shareable link that works for every viewer - no account, no app download, no sign-up.</div>
+
+        <div class="feature-row reveal">
+            <div class="feature-text">
+                <div class="feature-badge--green feature-badge">Sharing</div>
+                <h3>One Link for Everyone</h3>
+                <p>Generate a donate link from the Zap Alerts app. Share it in your stream description, chat, or social media. When a viewer opens it, they see your profile, choose an amount, add a message, and get a Lightning invoice to pay - from any Lightning enabled app or wallet.</p>
+                <ul class="feature-bullets">
+                    <li>No sign-up required - viewers just scan and pay</li>
+                    <li>Custom quick-amount buttons (sats or fiat)</li>
+                    <li>Optional donor name and message that appear on stream</li>
+                    <li>Works in any browser, on any device</li>
+                </ul>
+            </div>
+            <div class="feature-media">
+                <img src="assets/screenshot-donate.png" alt="Donation page with recipient profile, amount input, donor name field, and Lightning QR code" class="screenshot-img-simple">
+            </div>
+        </div>
+
+        <div class="feature-row reversed reveal">
+            <div class="feature-text">
+                <div class="feature-badge">Display</div>
+                <h3>Sats or Fiat - Your Call</h3>
+                <p>Configure the donate page to show amounts in sats, dollars, euros, or any currency. Viewers see familiar numbers in a currency they understand. Under the hood, it's all Lightning - but the experience feels native to your audience.</p>
+                <ul class="feature-bullets">
+                    <li>Quick-amount buttons in sats or fiat</li>
+                    <li>Live exchange rate conversion shown on the page</li>
+                    <li>Streamer controls the display currency from settings</li>
+                    <li>All 11 stream widgets also support local currency display</li>
+                </ul>
+            </div>
+            <div class="feature-media">
+                <div class="currency-cloud">
+                    <span class="currency-symbol currency-symbol--xl" style="--x: 8%; --y: 12%;">₿</span>
+                    <span class="currency-symbol currency-symbol--xl" style="--x: 48%; --y: 2%;">$</span>
+                    <span class="currency-symbol currency-symbol--lg" style="--x: 72%; --y: 18%;">€</span>
+                    <span class="currency-symbol currency-symbol--lg" style="--x: 22%; --y: 38%;">£</span>
+                    <span class="currency-symbol currency-symbol--md" style="--x: 58%; --y: 42%;">¥</span>
+                    <span class="currency-symbol currency-symbol--md" style="--x: 5%; --y: 60%;">₹</span>
+                    <span class="currency-symbol currency-symbol--sm" style="--x: 40%; --y: 62%;">₩</span>
+                    <span class="currency-symbol currency-symbol--sm" style="--x: 70%; --y: 58%;">R$</span>
+                    <span class="currency-symbol currency-symbol--sm" style="--x: 28%; --y: 78%;">CHF</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── How Viewers Can Pay ────────────────────────────────────────── -->
+
+<section class="section section--glow-top">
+    <div class="container">
+        <h2 class="section-heading reveal"><span class="gradient-text">How Viewers Can Pay</span></h2>
+        <div class="section-subheading reveal">Zap Alerts generates Lightning invoices. Here's every way your viewers can pay one.</div>
+
+        <div class="donate-paths reveal-stagger">
+
+            <div class="donate-path glass-card reveal">
+                <div class="donate-path-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                </div>
+                <div class="feature-badge--purple feature-badge">Nostr Native</div>
+                <h3>Zap from Nostr</h3>
+                <p>Viewers on Nostr zap directly from their client - Primal, Damus, Amethyst, Zap.Stream, or any Nostr app with Lightning wallet support. The full native experience: zap messages, sender profiles, and amounts all flow straight to your stream.</p>
+                <div class="donate-path-apps">Primal &middot; Damus &middot; Amethyst &middot; Zap.Stream</div>
+                <div class="donate-path-apps">and many more</div>
+            </div>
+
+            <div class="donate-path glass-card reveal">
+                <div class="donate-path-icon">
+                    <span style="font-size: 28px; font-weight: 700;">₿</span>
+                </div>
+                <div class="feature-badge--orange feature-badge">Bitcoin</div>
+                <h3>Pay with a Lightning Wallet</h3>
+                <p>Any viewer with a Lightning enabled wallet can open your donate link, scan the QR code or copy the invoice, and pay. Self-custodial or custodial - it doesn't matter. If the app can pay a Lightning invoice, it works.</p>
+                <div class="donate-path-apps">Phoenix &middot; Zeus &middot; Alby &middot; Wallet of Satoshi</div>
+                <div class="donate-path-apps">and many more</div>
+            </div>
+
+            <div class="donate-path glass-card reveal">
+                <div class="donate-path-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div class="feature-badge--green feature-badge">Fiat-Balance Apps</div>
+                <h3>Send from Dollar Balance</h3>
+                <p>Some popular apps let users pay Lightning invoices directly from a dollar (or other fiat) balance. Viewers using these apps can donate without ever buying or holding Bitcoin - they see dollars in, dollars out, and dollars on your stream. The Lightning Network handles the transfer.</p>
+                <div class="donate-path-apps">Strike &middot; CashApp</div>
+                <p class="donate-path-note">Fiat-to-Lightning support depends on the viewer's app, not Zap Alerts. We generate the Lightning invoice - how the viewer pays it is up to them and their wallet.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── Works on Any Platform ─────────────────────────────────────── -->
+
+<section class="section section--glow-top">
+    <div class="container">
+        <h2 class="section-heading reveal"><span class="gradient-text">Works on Any Platform</span></h2>
+        <div class="section-subheading reveal">Zap Alerts widgets are browser sources. Wherever you stream, they work.</div>
+
+        <div class="value-prose reveal">
+            <p>Zap Alerts isn't tied to any streaming platform. The widgets run as OBS browser sources - and OBS works with <strong>every</strong> streaming platform. YouTube, Twitch, Kick, Rumble, X, Nostr, your own website, or anywhere else you go live.</p>
+            <p>Your donation link is just a URL. It doesn't care what platform your viewers found you on. Share it in a Twitch chat, a YouTube description, a tweet, a Nostr note - anyone who clicks it can donate. You're not locked into any platform's donation system, and you don't need partner status or a minimum follower count to start accepting donations.</p>
+        </div>
+
+        <div class="platform-grid reveal">
+            <div class="platform-tag">YouTube</div>
+            <div class="platform-tag">Twitch</div>
+            <div class="platform-tag">Kick</div>
+            <div class="platform-tag">Rumble</div>
+            <div class="platform-tag">Nostr</div>
+            <div class="platform-tag">X / Twitter</div>
+            <div class="platform-tag">Your Own Site</div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Why This Works ────────────────────────────────────────────── -->
+
+<section class="section section--glow-top">
+    <div class="container">
+        <h2 class="section-heading section-heading--no-line reveal"><span class="gradient-text">Why This Works</span></h2>
+
+        <div class="benefit-grid reveal-stagger">
+            <div class="faq-card glass-card reveal">
+                <h4>Zero Fees</h4>
+                <p>100% of every donation reaches you. No platform cut, no payment processor fee. The Lightning Network routes payments directly from viewer to streamer.</p>
+            </div>
+            <div class="faq-card glass-card reveal">
+                <h4>Auto-Convert to Your Currency</h4>
+                <p>Some Lightning wallets and apps can automatically convert incoming payments to your local currency the moment they arrive. You never have to hold Bitcoin if you don't want to - or you can keep every sat. Your wallet, your rules.</p>
+            </div>
+            <div class="faq-card glass-card reveal">
+                <h4>No Minimums</h4>
+                <p>You don't need a subscriber count, partner status, or approval from any platform. If you can stream, you can accept donations. Day one. No permission needed.</p>
+            </div>
+            <div class="faq-card glass-card reveal">
+                <h4>Instant Settlement</h4>
+                <p>Donations arrive in under a second. No holding periods, no pending balances. When someone pays, you have it immediately.</p>
+            </div>
+            <div class="faq-card glass-card reveal">
+                <h4>No Chargebacks</h4>
+                <p>Lightning payments are final. Once a donation is sent, it's settled. No surprise reversals days or weeks later.</p>
+            </div>
+            <div class="faq-card glass-card reveal">
+                <h4>No Viewer Account Required</h4>
+                <p>Viewers don't need to create an account on any platform. They just need a Lightning wallet - open the link, scan, and send.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Bottom CTA ────────────────────────────────────────────────── -->
+
+<section class="bottom-cta reveal">
+    <div class="glow-orb glow-orb--cta-orange"></div>
+    <div class="glow-orb glow-orb--cta-cyan"></div>
+    <img src="assets/ZAicon.png" alt="Zap Alerts" class="bottom-cta-icon">
+    <h2>Ready to Accept Donations?</h2>
+    <p class="subtitle">Zero fees. Instant settlement. Any platform. Any viewer.</p>
+    <a href="/setup" class="btn-primary">Get Started</a>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────────────────── -->
+
+<footer class="site-footer">
+    <nav class="footer-nav">
+        <span class="footer-nav-group">
+            <a href="/">Home</a>
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+        </span>
+        <span class="footer-nav-group">
+            <a href="/setup">Setup</a>
+            <a href="/guide">Guide</a>
+        </span>
+    </nav>
+    <p>Built by <a href="https://nostrgate.com/#nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
+    <p><a href="mailto:contact@zapsonstream.com">contact@zapsonstream.com</a></p>
+</footer>
+
+<!-- ── Lightbox ────────────────────────────────────────────────────── -->
+
+<div class="lightbox-overlay" id="lightbox">
+    <button class="lightbox-close">&times;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- ── JS ─────────────────────────────────────────────────────────── -->
+
+<script>
+    // Mobile nav toggle
+    const navToggle = document.querySelector('.nav-toggle');
+    const mobileNav = document.querySelector('.mobile-nav');
+    if (navToggle && mobileNav) {
+        navToggle.addEventListener('click', () => {
+            navToggle.classList.toggle('open');
+            mobileNav.classList.toggle('open');
+        });
+    }
+
+    // Lightbox
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+
+    document.querySelectorAll('.screenshot-img-simple').forEach(img => {
+        img.style.cursor = 'pointer';
+        img.addEventListener('click', () => {
+            lightboxImg.src = img.src;
+            lightboxImg.alt = img.alt;
+            lightbox.classList.add('active');
+        });
+    });
+
+    lightbox.addEventListener('click', e => {
+        if (e.target === lightbox || e.target.classList.contains('lightbox-close')) {
+            lightbox.classList.remove('active');
+        }
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') lightbox.classList.remove('active');
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

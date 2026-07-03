@@ -20,9 +20,10 @@ const TTS = {
     piperLoaded: false,
     piperLoading: false,
     piperEngine: null,
+    _piperLoadPromise: null,
 
     // Current engine: 'browser' or 'piper'
-    engine: 'browser',
+    engine: 'piper',
 
     // Current audio element (for stop functionality)
     currentAudio: null,
@@ -41,10 +42,10 @@ const TTS = {
         { id: 'en_US-kristin-medium', name: 'Kristin (Female)', quality: 'medium', size: '63 MB' },
         { id: 'en_US-hfc_female-medium', name: 'HFC Female', quality: 'medium', size: '63 MB' },
         { id: 'en_US-hfc_male-medium', name: 'HFC Male', quality: 'medium', size: '63 MB' },
-        { id: 'en_US-lessac-low', name: 'Lessac Low (Female)', quality: 'low', size: '15 MB' },
-        { id: 'en_US-amy-low', name: 'Amy Low (Female)', quality: 'low', size: '15 MB' },
-        { id: 'en_US-danny-low', name: 'Danny Low (Male)', quality: 'low', size: '15 MB' },
-        { id: 'en_US-ryan-low', name: 'Ryan Low (Male)', quality: 'low', size: '15 MB' }
+        { id: 'en_US-amy-low', name: 'Amy Low (Female)', quality: 'low', size: '63 MB' },
+        { id: 'en_US-kathleen-low', name: 'Kathleen Low (Female)', quality: 'low', size: '63 MB' },
+        { id: 'en_US-danny-low', name: 'Danny Low (Male)', quality: 'low', size: '63 MB' },
+        { id: 'en_US-ryan-low', name: 'Ryan Low (Male)', quality: 'low', size: '63 MB' }
     ],
 
     /**
@@ -80,7 +81,7 @@ const TTS = {
         this.stop();
         this._preparedAudio.clear();
 
-        if (engine === 'piper' && !this.piperLoaded && !this.piperLoading) {
+        if (engine === 'piper' && !this.piperLoaded) {
             await this._loadPiper();
         }
     },
@@ -144,7 +145,7 @@ const TTS = {
         if (!tierTts?.enabled) return;
 
         const template = tierTts.textTemplate || globalTts?.textTemplate ||
-                         '{sender} zapped {amount} sats. {message}';
+                         '{sender} zapped {amount}. {message}';
         const text = this.buildText(template, alertData, globalTts?.maxCharacters);
         if (!text) return;
 
@@ -172,10 +173,11 @@ const TTS = {
      */
     async prepareAlert(alertData, tierTts, globalTts) {
         if (!tierTts?.enabled) return;
-        if (this.engine !== 'piper' || !this.piperLoaded) return;
+        const effectiveEngine = globalTts?.engine || this.engine;
+        if (effectiveEngine !== 'piper' || !this.piperLoaded) return;
 
         const template = tierTts.textTemplate || globalTts?.textTemplate ||
-                         '{sender} zapped {amount} sats. {message}';
+                         '{sender} zapped {amount}. {message}';
         const text = this.buildText(template, alertData, globalTts?.maxCharacters);
         if (!text || this._preparedAudio.has(text)) return;
 
@@ -188,8 +190,8 @@ const TTS = {
             console.warn('TTS: Failed to pre-generate audio', e);
         }
 
-        // Evict old entries (keep max 5)
-        if (this._preparedAudio.size > 5) {
+        // Evict old entries
+        if (this._preparedAudio.size > CONSTANTS.MAX_TTS_PREPARED) {
             const oldest = [...this._preparedAudio.entries()]
                 .sort((a, b) => a[1].timestamp - b[1].timestamp)[0];
             if (oldest) {
@@ -212,7 +214,7 @@ const TTS = {
         if (!tierTts?.enabled) return null;
 
         const template = tierTts.textTemplate || globalTts?.textTemplate ||
-                         '{sender} zapped {amount} sats. {message}';
+                         '{sender} zapped {amount}. {message}';
         const text = this.buildText(template, alertData, globalTts?.maxCharacters);
         if (!text) return null;
 
@@ -223,14 +225,30 @@ const TTS = {
             return { engine: 'piper', blob: cached.blob, volume: (globalTts?.volume ?? 100) / 100, maxDuration: globalTts?.maxDuration };
         }
 
-        if (this.engine === 'piper' && this.piperLoaded) {
+        const effectiveEngine = globalTts?.engine || this.engine;
+        if (effectiveEngine === 'piper') {
+            // On-demand Piper load if hub says piper but we never started loading
+            if (!this.piperLoaded && !this._piperLoadPromise) {
+                console.log('TTS: On-demand Piper load triggered by alert');
+                this._loadPiper();
+            }
+            if (!this.piperLoaded && this._piperLoadPromise) {
+                await this._piperLoadPromise;
+            }
+            if (!this.piperLoaded) {
+                console.error('TTS: Piper failed to load — no TTS will play. Check console for import errors.');
+                return null;
+            }
             try {
                 const wav = await this._piperPredict(text, globalTts?.voice);
                 if (wav) {
                     return { engine: 'piper', blob: wav, volume: (globalTts?.volume ?? 100) / 100, maxDuration: globalTts?.maxDuration };
                 }
+                console.error('TTS: Piper predict returned no audio (voice:', globalTts?.voice, ')');
+                return null;
             } catch (e) {
-                console.warn('TTS: prepareAlertAudio piper failed', e);
+                console.error('TTS: Piper predict failed (voice:', globalTts?.voice, ')', e);
+                return null;
             }
         }
 
@@ -332,9 +350,15 @@ const TTS = {
             displayMessage = lastSpace > 0 ? truncated.slice(0, lastSpace) : truncated;
         }
 
+        const amountText = Utils.formatAmount(
+            alertData.amountSats,
+            alertData.fiatAmount ?? null,
+            alertData.fiatCurrency ?? null
+        );
+
         return template
             .replace('{sender}', senderName)
-            .replace('{amount}', alertData.amountSats.toString())
+            .replace('{amount}', amountText)
             .replace('{message}', displayMessage);
     },
 
@@ -400,19 +424,26 @@ const TTS = {
      * Uses dynamic import() so the library's internal chunk imports resolve correctly.
      */
     async _loadPiper() {
-        if (this.piperLoaded || this.piperLoading) return;
-        this.piperLoading = true;
+        if (this.piperLoaded) return;
+        // Return existing promise so all callers await the same load
+        if (this._piperLoadPromise) return this._piperLoadPromise;
 
-        try {
-            const mod = await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/dist/piper-tts-web.js');
-            this.piperEngine = mod;
-            this.piperLoaded = true;
-            console.log('TTS: Piper engine loaded');
-        } catch (e) {
-            console.error('TTS: Failed to load Piper engine', e);
-        } finally {
-            this.piperLoading = false;
-        }
+        this.piperLoading = true;
+        this._piperLoadPromise = (async () => {
+            try {
+                const mod = await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/dist/piper-tts-web.js');
+                this.piperEngine = mod;
+                this.piperLoaded = true;
+                console.log('TTS: Piper engine loaded');
+            } catch (e) {
+                console.error('TTS: Failed to load Piper engine', e);
+            } finally {
+                this.piperLoading = false;
+                this._piperLoadPromise = null;
+            }
+        })();
+
+        return this._piperLoadPromise;
     },
 
     /**
@@ -426,12 +457,86 @@ const TTS = {
 
         if (!voiceId) return null;
         const voice = voiceId;
-        const cleaned = this._replaceEmojis(text);
+        let cleaned = this._replaceEmojis(text);
+        cleaned = this._currencyToSpoken(cleaned);
+        cleaned = this._stripNumberCommas(cleaned);
         const wav = await this.piperEngine.predict({
             text: cleaned,
             voiceId: voice
         });
         return wav;
+    },
+
+    /**
+     * Currency symbol → spoken name map.
+     * Each entry: { symbol, regex, major, minor, minorPer }
+     */
+    CURRENCY_SPOKEN_NAMES: {
+        USD: { symbol: '$', major: 'dollars', minor: 'cents', minorPer: 100 },
+        EUR: { symbol: '€', major: 'euros', minor: 'cents', minorPer: 100 },
+        GBP: { symbol: '£', major: 'pounds', minor: 'pence', minorPer: 100 },
+        CAD: { symbol: 'CA$', major: 'Canadian dollars', minor: 'cents', minorPer: 100 },
+        AUD: { symbol: 'A$', major: 'Australian dollars', minor: 'cents', minorPer: 100 },
+        JPY: { symbol: '¥', major: 'yen', minor: null, minorPer: 1 },
+        CHF: { symbol: 'CHF', major: 'Swiss francs', minor: 'centimes', minorPer: 100 },
+        BRL: { symbol: 'R$', major: 'reais', minor: 'centavos', minorPer: 100 },
+        MXN: { symbol: 'MX$', major: 'Mexican pesos', minor: 'centavos', minorPer: 100 },
+        INR: { symbol: '₹', major: 'rupees', minor: 'paise', minorPer: 100 },
+        KRW: { symbol: '₩', major: 'won', minor: null, minorPer: 1 },
+    },
+
+    /**
+     * Convert currency-formatted text like "$10" or "€5.50" to spoken words
+     * for Piper TTS which can't handle currency symbols well.
+     */
+    _currencyToSpoken(text) {
+        if (!text) return text;
+        // Match patterns like $10, €5.50, ¥1000, £3, ₹500, R$25, etc.
+        // Also handles Intl-formatted strings like "US$10.00", "CA$5"
+        return text.replace(
+            /(?:(?:US|CA|A|MX|R)?\$|€|£|¥|₹|₩|CHF)\s?[\d,]+(?:\.\d{1,2})?/g,
+            (match) => {
+                // Extract numeric part
+                const numMatch = match.match(/([\d,]+(?:\.\d{1,2})?)/);
+                if (!numMatch) return match;
+                const numStr = numMatch[1].replace(/,/g, '');
+                const num = parseFloat(numStr);
+                if (isNaN(num)) return match;
+
+                // Determine currency from symbol
+                let info = null;
+                if (match.includes('€')) info = this.CURRENCY_SPOKEN_NAMES.EUR;
+                else if (match.includes('£')) info = this.CURRENCY_SPOKEN_NAMES.GBP;
+                else if (match.includes('¥')) info = this.CURRENCY_SPOKEN_NAMES.JPY;
+                else if (match.includes('₹')) info = this.CURRENCY_SPOKEN_NAMES.INR;
+                else if (match.includes('₩')) info = this.CURRENCY_SPOKEN_NAMES.KRW;
+                else if (match.startsWith('R$')) info = this.CURRENCY_SPOKEN_NAMES.BRL;
+                else if (match.startsWith('MX$')) info = this.CURRENCY_SPOKEN_NAMES.MXN;
+                else if (match.startsWith('CA$')) info = this.CURRENCY_SPOKEN_NAMES.CAD;
+                else if (match.startsWith('A$')) info = this.CURRENCY_SPOKEN_NAMES.AUD;
+                else if (match.includes('CHF')) info = this.CURRENCY_SPOKEN_NAMES.CHF;
+                else if (match.includes('$')) info = this.CURRENCY_SPOKEN_NAMES.USD;
+
+                if (!info) return match;
+
+                // Build spoken form
+                const whole = Math.floor(num);
+                const frac = Math.round((num - whole) * 100);
+
+                if (frac > 0 && info.minor) {
+                    return `${whole} ${info.major} and ${frac} ${info.minor}`;
+                }
+                return `${whole} ${info.major}`;
+            }
+        );
+    },
+
+    /**
+     * Strip commas from numbers for Piper TTS ("1,500" → "1500").
+     */
+    _stripNumberCommas(text) {
+        if (!text) return text;
+        return text.replace(/(\d),(\d)/g, '$1$2');
     },
 
     /**
@@ -587,6 +692,10 @@ const TTS = {
      * Generates WAV audio and plays through AudioEngine (OBS compatible)
      */
     async _speakPiper(text, globalTts) {
+        // Wait for in-progress Piper load before falling back
+        if (!this.piperLoaded && this._piperLoadPromise) {
+            await this._piperLoadPromise;
+        }
         if (!this.piperLoaded) {
             console.warn('TTS: Piper not loaded, falling back to browser');
             return this._speakBrowser(text, globalTts);

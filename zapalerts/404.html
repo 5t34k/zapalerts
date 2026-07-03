@@ -102,29 +102,6 @@
             align-items: center;
         }
 
-        .btn-secondary {
-            display: inline-flex;
-            align-items: center;
-            padding: 14px 32px;
-            background: transparent;
-            color: var(--blue);
-            border: 1px solid rgba(4, 203, 228, 0.3);
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.3s ease;
-        }
-
-        .btn-secondary:hover {
-            color: var(--blue);
-            background: rgba(4, 203, 228, 0.06);
-            border-color: rgba(4, 203, 228, 0.5);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 24px rgba(4, 203, 228, 0.12);
-        }
-
         @media (max-width: 600px) {
             .error-code {
                 font-size: 100px;
@@ -153,7 +130,22 @@
             <img src="assets/ZAicon.png" alt="Zap Alerts" class="header-icon">
             <span class="header-title" data-text="Zap Alerts">Zap Alerts</span>
         </a>
-        <a href="/app" class="btn-header-cta">Get Started</a>
+        <nav class="header-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+        </nav>
+        <a href="/setup" class="btn-header-cta">Get Started</a>
+        <button class="nav-toggle" aria-label="Toggle navigation">
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <nav class="mobile-nav">
+            <a href="/showcase">Showcase</a>
+            <a href="/open-donations">Donations from Any Viewer</a>
+            <a href="/guide">Guide</a>
+            <a href="/setup">Get Started</a>
+        </nav>
     </div>
 </header>
 
@@ -163,16 +155,36 @@
 
     <div class="error-code" data-text="404">404</div>
     <div class="error-message">Zap Not Found</div>
-    <p class="error-description">This page doesn't exist. It might have been moved, or you may have followed a broken link.</p>
+    <p class="error-description">This page doesn't exist. It might have been moved, or you may have followed a broken link. Try the <a href="/setup">setup guide</a> or <a href="/showcase">widget showcase</a>.</p>
     <div class="error-actions">
         <a href="/" class="btn-primary">Back to Home</a>
-        <a href="/app" class="btn-secondary">Open App</a>
     </div>
 </main>
 
 <footer class="site-footer">
-    <p>Built by <a href="https://primal.net/p/nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
+    <nav class="footer-nav">
+        <span class="footer-nav-group">
+            <a href="/">Home</a>
+            <a href="/showcase">Showcase</a>
+        </span>
+        <span class="footer-nav-group">
+            <a href="/setup">Setup</a>
+            <a href="/guide">Guide</a>
+        </span>
+    </nav>
+    <p>Built by <a href="https://nostrgate.com/#nprofile1qqsr29c6mrxlzaa20qvw8q63pjqjz4n46uaztg2pwsexw79z4hnxywsyrnlz6" target="_blank" rel="noopener noreferrer">5t34k</a> · Powered by Lightning and Nostr</p>
 </footer>
+
+<script>
+    const navToggle = document.querySelector('.nav-toggle');
+    const mobileNav = document.querySelector('.mobile-nav');
+    if (navToggle && mobileNav) {
+        navToggle.addEventListener('click', () => {
+            navToggle.classList.toggle('open');
+            mobileNav.classList.toggle('open');
+        });
+    }
+</script>
 
 </body>
 </html>

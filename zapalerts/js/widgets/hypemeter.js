@@ -7,6 +7,7 @@ const HypeMeterWidget = {
     container: null,
     settings: null,
     currentSats: 0,
+    currentFiat: 0,
     goalSats: 100000,
     titleEl: null,
     trackEl: null,
@@ -14,7 +15,7 @@ const HypeMeterWidget = {
     textEl: null,
     _streamStartTime: null,
 
-    STORAGE_KEY: 'zap-alerts-hype-meter',
+    STORAGE_KEY: CONSTANTS.STORAGE_KEYS.HYPE_METER,
 
     /**
      * Initialize the widget
@@ -131,8 +132,10 @@ const HypeMeterWidget = {
                 // Only restore if same stream
                 if (state.streamStartTime === this._streamStartTime) {
                     this.currentSats = state.currentSats || 0;
+                    this.currentFiat = state.currentFiat || 0;
                 } else {
                     this.currentSats = 0;
+                    this.currentFiat = 0;
                 }
             }
         } catch (e) {
@@ -147,6 +150,7 @@ const HypeMeterWidget = {
         try {
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
                 currentSats: this.currentSats,
+                currentFiat: this.currentFiat,
                 goalSats: this.goalSats,
                 filled: false,
                 streamStartTime: this._streamStartTime
@@ -166,7 +170,10 @@ const HypeMeterWidget = {
         if (options?.replay) return;
 
         const sats = zapData.amountSats || 0;
+        const fiat = zapData.fiatAmount != null ? zapData.fiatAmount
+            : (typeof ExchangeRate !== 'undefined' && ExchangeRate.rate ? ExchangeRate.satsToFiat(sats) : 0);
         this.currentSats += sats;
+        this.currentFiat += fiat;
 
         // Check if meter filled
         if (this.currentSats >= this.goalSats) {
@@ -174,6 +181,7 @@ const HypeMeterWidget = {
             const resetOnFill = this.settings.resetOnFill !== false;
             if (resetOnFill) {
                 this.currentSats = 0;
+                this.currentFiat = 0;
             }
 
             // Signal takeover widget — write filled: true LAST
@@ -181,11 +189,12 @@ const HypeMeterWidget = {
             try {
                 localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
                     currentSats: this.currentSats,
+                    currentFiat: this.currentFiat,
                     goalSats: this.goalSats,
                     filled: true,
                     streamStartTime: this._streamStartTime
                 }));
-            } catch (e) {}
+            } catch (e) { console.warn('Failed to save hype meter state:', e); }
 
             this.render();
             return;
@@ -214,18 +223,19 @@ const HypeMeterWidget = {
         this.fillEl.style.width = `${pct}%`;
 
         // Update text
-        const template = this.settings.textTemplate || '{current} / {goal} sats';
+        const template = this.settings.textTemplate || '{current} / {goal}';
+        const currency = (window._widgetCurrencySettings || {}).displayCurrency || 'sats';
         const text = template
-            .replace('{current}', Utils.formatSats(this.currentSats))
-            .replace('{goal}', Utils.formatSats(this.goalSats))
+            .replace('{current}', Utils.formatAmount(this.currentSats, this.currentFiat, currency))
+            .replace('{goal}', Utils.formatAmount(this.goalSats, null, currency))
             .replace('{percent}', `${Math.floor(pct)}%`);
         this.textEl.textContent = text;
     }
 };
 
-// Register with widget base
-if (window.WidgetBase) {
-    WidgetBase.registerWidget(HypeMeterWidget);
+// Register with widget runtime
+if (window.WidgetRuntime) {
+    WidgetRuntime.registerWidget(HypeMeterWidget);
 }
 
 window.HypeMeterWidget = HypeMeterWidget;
